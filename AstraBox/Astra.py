@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 basic_folder = {
     'DATA'         : "dat/",
-    'RADIAL_DATA'  : "dat/XData/" 
+    'RADIAL_DATA'  : "dat/XData/"
 }
 
 data_folder = {
@@ -12,12 +12,13 @@ data_folder = {
     'MAXWELL'      : 'lhcd/maxwell/',
     'F_DERIVATIVE' : 'lhcd/f_derivative/',
     'MAXWELL_fij0' : 'lhcd/maxwell_fij0/',
+    'FP_2D'        : 'lhcd/fp_2d/',
     'DISTRIBUTION' : 'lhcd/distribution/',
     'TRAJECTROY'   : 'lhcd/traj/',
     'TRAJ_POS'     : 'lhcd/traj/pos/',
     'TRAJ_NEG'     : 'lhcd/traj/neg/',
     'POWER_POS'    : 'lhcd/lhcd_power/pos/',
-    'POWER_NEG'    : 'lhcd/lhcd_power/neg/',    
+    'POWER_NEG'    : 'lhcd/lhcd_power/neg/',
     'RT_RESULT'    : 'lhcd/rt-result/',
     'DC'           : 'lhcd/driven_current/',
     'lhcd_out'     : 'lhcd/out/',
