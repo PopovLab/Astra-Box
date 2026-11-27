@@ -17,7 +17,6 @@ from AstraBox.Pages.ExpPage import ExpPage
 from AstraBox.Pages.TextPage import TextPage
 from AstraBox.Pages.RacePage import RacePage
 from AstraBox.Pages.RunAstraPage import RunAstraPage
-import AstraBox.Models.ModelFactory as ModelFactory
 from astra_box.workspace_compat import WorkspaceAdapter
 
 
@@ -115,13 +114,13 @@ class Windows(tk.Toplevel):
         return main_menu     
 
     def create_FRTC_configuration(self):
-        model = ModelFactory.create_model('FRTCModel')
+        model = self.work_space.nav.create('FRTCModel')
         self.work_space.save_model(model)
         self.work_space.refresh_folder('FRTCModel') 
 
     def create_spectrum(self, spectrum_type:str):
         print('create_gauss_spectrum')
-        model = ModelFactory.create_spectrum_model(spectrum_type)
+        model = self.work_space.nav.create('SpectrumModel', spectrum_type)
         self.work_space.save_model(model)
         self.work_space.refresh_folder('SpectrumModel') 
 
@@ -162,7 +161,7 @@ class Windows(tk.Toplevel):
             case 'RaceModel':
                 page = RacePage(self.content_frame, folder_item)                 
             case 'RTModel':
-                model = ModelFactory.load(folder_item)
+                model = self.work_space.nav.load(folder_item.path)
                 page = RayTracingPage(self.content_frame, folder_item, model)                  
             case 'FRTCModel':
                 page = FRTCPage(self.content_frame, folder_item)                    

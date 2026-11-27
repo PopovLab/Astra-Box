@@ -4,7 +4,6 @@ import tkinter
 import tkinter.ttk as ttk
 
 from returns.pipeline import is_successful
-import AstraBox.WorkSpace as WorkSpace
 
 from matplotlib import cm
 import matplotlib.pyplot as plt

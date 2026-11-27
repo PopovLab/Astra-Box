@@ -6,13 +6,10 @@ from returns.pipeline import is_successful
 
 from AstraBox.Models import SpectrumModel_v2
 import AstraBox.Models.RootModel as RootModel
-from AstraBox.Models.SpectrumModel_v1 import SpectrumModel_v1
-from AstraBox.Models.RTModel import RTModel
 from AstraBox.Views.HeaderPanel import HeaderPanel
 from AstraBox.Views.SpectrumView import GaussianSpectrumView, ScatterSpectrumView, Spectrum1DView, Spectrum2DView
 import AstraBox.Widgets as Widgets
 from AstraBox.Views.FRTCView import FRTCView
-import AstraBox.Models.ModelFactory as ModelFactory
 
 
 class SpectrumPage(ttk.Frame):

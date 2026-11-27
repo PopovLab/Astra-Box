@@ -3,7 +3,6 @@ import json
 import tkinter as tk
 import tkinter
 import tkinter.ttk as ttk
-import AstraBox.WorkSpace as WorkSpace
 from AstraBox.Dialogs.Setting import PlotSetting
 from AstraBox.Dialogs.Setting import SubPlot
 

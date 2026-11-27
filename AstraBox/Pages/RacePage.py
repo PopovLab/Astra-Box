@@ -7,8 +7,6 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from returns.pipeline import is_successful
 
-import AstraBox.Models.ModelFactory as ModelFactory
-
 from AstraBox.Pages.InfoPanel import InfoPanel
 from AstraBox.Pages.TaskPage import TaskPage
 from AstraBox.RaceTab.DiffusionTabView import DiffusionTabView

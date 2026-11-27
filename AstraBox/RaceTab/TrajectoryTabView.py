@@ -9,7 +9,6 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from returns.pipeline import is_successful
 
-from AstraBox import WorkSpace
 from AstraBox.Models.RaceModel import RaceModel
 from AstraBox.Models.TrajectoryModel import TrajectoryModel
 from AstraBox.Models.TrajectoryModel import path_to_time

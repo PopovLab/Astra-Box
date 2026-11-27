@@ -2,8 +2,6 @@ from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, Field
 
-import AstraBox.WorkSpace as WorkSpace
-
 class SubPlot(BaseModel):
     name: str
     title: str = ''

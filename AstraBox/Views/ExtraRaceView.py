@@ -10,7 +10,6 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
 from AstraBox.Views.HeaderPanel import HeaderPanel
-import AstraBox.Models.ModelFactory as ModelFactory
 
 class ExtraRaceView(ttk.Frame):
  

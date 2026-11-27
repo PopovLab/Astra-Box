@@ -2,7 +2,6 @@ import json
 import tkinter as tk
 import tkinter
 import tkinter.ttk as ttk
-import AstraBox.WorkSpace as WorkSpace
 
 from matplotlib import cm
 import matplotlib.pyplot as plt

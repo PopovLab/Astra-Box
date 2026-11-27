@@ -2,7 +2,6 @@ import numpy as np
 import os
 from math import fsum
 from pathlib import Path
-import AstraBox.WorkSpace as WorkSpace
 
 def defaultRotatedGaussian():
     return {
@@ -223,7 +222,11 @@ class SpectrumModel_v1():
         if len(fn) < 1 : return None
         p = Path(fn)
         if not p.is_absolute():
-            p =  WorkSpace.get_location_path() / 'spectrum_data' / p
+            raise NotImplementedError(
+                "Старый формат спектра (_v1) не поддерживается: "
+                "'spectrum_data' больше не резолвится относительно workspace. "
+                "Используйте спектр нового формата (SpectrumModel_v2)."
+            )
         if p.exists():
             return p
         else: 

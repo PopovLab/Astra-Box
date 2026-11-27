@@ -7,7 +7,6 @@ from returns.pipeline import is_successful
 from returns.result import Failure
 
 from AstraBox import Astra
-from AstraBox.Models import ModelFactory
 from AstraBox.Models.EquModel import EquModel
 from AstraBox.Models.ExpModel import ExpModel
 from AstraBox.WorkSpace import WorkSpace
@@ -91,7 +90,7 @@ def prepare_task_zip(work_space: WorkSpace, task: Task, zip_file):
         zip.writestr(f"equ/{task.equ}", equ_model.text)            
 
         if task.rt is not None: # старая версия модели v1
-            rt_model =  ModelFactory.get('RTModel', task.rt)
+            rt_model = work_space.nav.layer_for('RTModel').load(task.rt)
             if rt_model:
                 models  = {
                 'ExpModel' : exp_model.data,
