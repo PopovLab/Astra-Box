@@ -95,7 +95,8 @@ src/astra_box/
 2. Реализовать `navigator.py` (`Navigator`/`LayerNavigator`/`WorkspaceNavigator`) —
    чистый, полностью тестируемый headless код, рядом со старым.
 3. `storage.py` (IO моделей) + **адаптер** совместимости со старым
-   `WorkSpace` поверх `WorkspaceNavigator`.
+   `WorkSpace` поверх `WorkspaceNavigator` — дизайн в
+   [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md).
 4. Переключать потребителей по одному: `App` → `Window` → `Pages` → `Views`
    (здесь умирает observer).
 5. Удалить старые `WorkSpace`/`App`, оформить packaging и запись в `AGENTS.md`.
@@ -206,6 +207,7 @@ src/astra_box/
 ## Связь
 
 - Дизайн фазы 2: [`navigator-phase-2-design.md`](navigator-phase-2-design.md).
+- Дизайн фазы 3: [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md).
 - Внешний образец: `D:\Code\Wave2D\wave2d-visualizer\src\common`
   (`navigator.py`, `settings.py`, `fsprobe.py`, `shell.py`, `wsl.py`).
 - `AGENTS.md` — карта кода, конвенции, «Активная vs устаревшая реализация».
