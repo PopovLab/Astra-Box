@@ -53,16 +53,18 @@ src/astra_box/
 ├── common/            # портируется из wave2d
 │   ├── fsprobe.py     # as-is: таймаут-проверки ФС (сетевые шары/WSL)
 │   ├── shell.py       # as-is: open_folder / open_in_default_app
-│   ├── wsl.py         # as-is: обнаружение дистрибутивов → UNC-корни
-│   └── settings.py    # адаптировать (или оставить History/Config — см. вопрос 4)
-├── navigator.py       # Navigator(base) + LayerNavigator + AstraNavigator(фасад)
+│   └── wsl.py         # as-is: обнаружение дистрибутивов → UNC-корни
+├── navigator.py       # Navigator(base) + LayerNavigator + WorkspaceNavigator(фасад)
 ├── storage.py         # IO моделей: save/load/spectrum (заменяет IO в WorkSpace)
 └── app.py             # новый App (шов входа)
 ```
 
+`settings.py` из Wave2D не переносим — остаются наши `History.py`/`Config.py`
+(решение 4).
+
 Маппинг домена AstraBox на `Navigator`:
 
-- `AstraNavigator(root=workspace)` — фасад, как `DataNavigator`. Слои:
+- `WorkspaceNavigator(root=workspace)` — фасад, как `DataNavigator`. Слои:
   `.exp`, `.equ`, `.sbr`, `.rt`, `.frtc`, `.spectrum`, `.races`
   (+ `.tmp`, `.spectrum_data`, `.doc`).
 - exp/equ/sbr/rt/frtc/spectrum — обобщённый `LayerNavigator(SUBDIR, EXT)`;
@@ -74,13 +76,13 @@ src/astra_box/
 
 | Сейчас | Станет |
 |---|---|
-| `WorkSpace(loc)`, `.location` | `AstraNavigator(root)`, `.root` |
+| `WorkSpace(loc)`, `.location` | `WorkspaceNavigator(root)`, `.root` |
 | `.folder()`, `.folders`, `.folder_content()` | `.exp`, `.equ`, … + `layer.items()` |
-| `.get_path(type, sub)` | `layer.dir()` / `layer.path(sub)` |
+| `.get_path(type, sub)` | `layer.path(sub)` (без аргументов — папка слоя) |
 | `.save_model` / `.load_model` | `storage.save(model)` / `storage.load(path)` |
 | `.refresh_folder` | удаляется → GUI зовёт `populate()` |
 | `.get_last_task/save_last_task` | `races`-навигатор или `storage` |
-| `.get_help_path/get_ReadMe` | `AstraNavigator.help_path()/readme()` |
+| `.get_help_path/get_ReadMe` | `WorkspaceNavigator.help_path()/readme()` |
 | `.load_spectrum_data` | `storage.load_spectrum(...)` |
 | `Folder.attach/raise_event` | удаляется → `populate()` |
 | `FolderItem` | обычный `Path` (вью строит GUI) |
@@ -90,10 +92,10 @@ src/astra_box/
 0. Завести `pytest` + тесты на текущий `WorkSpace` (зафиксировать поведение).
 1. Портировать `common/` (`fsprobe`, `shell`, `wsl` — как есть; `settings` —
    решить) в `src/astra_box/`. Нулевой риск, ничего не подключено.
-2. Реализовать `navigator.py` (`Navigator`/`LayerNavigator`/`AstraNavigator`) —
+2. Реализовать `navigator.py` (`Navigator`/`LayerNavigator`/`WorkspaceNavigator`) —
    чистый, полностью тестируемый headless код, рядом со старым.
 3. `storage.py` (IO моделей) + **адаптер** совместимости со старым
-   `WorkSpace` поверх `AstraNavigator`.
+   `WorkSpace` поверх `WorkspaceNavigator`.
 4. Переключать потребителей по одному: `App` → `Window` → `Pages` → `Views`
    (здесь умирает observer).
 5. Удалить старые `WorkSpace`/`App`, оформить packaging и запись в `AGENTS.md`.
@@ -137,7 +139,7 @@ src/astra_box/
    Навигатор вернёт `Path` — либо тонкая вью-модель, либо правки всех `Pages`.
 3. **`comment` из zip** (в `races`) в `Path` не влезает — нужна обёртка.
 4. **Совместимость со старым UI.** Чтобы старый `Window` заработал поверх
-   `AstraNavigator`, нужен адаптер (duck-typed под старый `WorkSpace`) — это и
+   `WorkspaceNavigator`, нужен адаптер (duck-typed под старый `WorkSpace`) — это и
    позволяет мигрировать по одному потребителю.
 5. **`messagebox` в модели** уходит в UI — перенос кода заметен, но правилен.
 

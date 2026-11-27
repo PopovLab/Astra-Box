@@ -27,4 +27,4 @@
 | [`legacy-duplicate-modules.md`](legacy-duplicate-modules.md) | Мёртвые дубли `AstraBox/Kernel.py`, `AstraBox/WSL.py` | `[ ]` |
 | [`main-py-unused-imports.md`](main-py-unused-imports.md) | Неиспользуемые импорты в `main.py` | `[ ]` |
 | [`src-astra-box-navigator.md`](src-astra-box-navigator.md) | Пакет `src/astra_box` и замена `WorkSpace` на `Navigator` (фазы 0–5) | `[~]` |
-| [`navigator-phase-2-design.md`](navigator-phase-2-design.md) | Фаза 2: дизайн `Navigator`/`LayerNavigator`/`AstraNavigator` | `[ ]` |
+| [`navigator-phase-2-design.md`](navigator-phase-2-design.md) | Фаза 2: дизайн `Navigator`/`LayerNavigator`/`WorkspaceNavigator` | `[ ]` |

@@ -1,4 +1,4 @@
-# Фаза 2: дизайн `navigator.py` (`Navigator` / `LayerNavigator` / `AstraNavigator`)
+# Фаза 2: дизайн `navigator.py` (`Navigator` / `LayerNavigator` / `WorkspaceNavigator`)
 
 Статус: `[ ]` — дизайн на согласовании. Родительская тема —
 [`src-astra-box-navigator.md`](src-astra-box-navigator.md).
@@ -61,17 +61,16 @@ class LayerNavigator(Navigator):
     REQUIRED: bool = False
     EXT: tuple[str, ...] = ()           # допустимые расширения; () — любые
 
-    @property
-    def dir(self) -> Path:              # = self.root (папка слоя)
-        return self.root
-
     def exists(self) -> bool: ...       # self.root.is_dir()
     def ensure(self) -> Path: ...       # mkdir(parents=True, exist_ok=True)
 
-    def items(self) -> list[Path]:
-        """Файлы слоя с допустимыми расширениями, отсортированы по имени."""
+    def items(self, reverse: bool = False) -> list[Path]:
+        """Файлы слоя с допустимыми расширениями, сортировка по имени.
 
-    def names(self) -> list[str]: ...   # [p.name for p in items()]
+        ``reverse=True`` — обратный порядок (для слоя ``races``).
+        """
+
+    def names(self, reverse: bool = False) -> list[str]: ...   # [p.name for p in items()]
     def find(self, name: str) -> Path | None: ...   # items() по имени
 ```
 
@@ -99,10 +98,10 @@ class RacesNavigator(LayerNavigator):
 вью-модель/GUI, разбор `task.json` — в `storage` (фаза 3). Навигатор отдаёт
 только пути (см. вопрос 3/6 родительской темы).
 
-### `AstraNavigator` — фасад
+### `WorkspaceNavigator` — фасад
 
 ```python
-class AstraNavigator:
+class WorkspaceNavigator:
     """Одна точка входа ко всем слоям workspace."""
 
     def __init__(self, root: str | Path) -> None:
@@ -116,7 +115,7 @@ class AstraNavigator:
         self.races    = RacesNavigator(self.root / "races")
 
     def layers(self) -> list[LayerNavigator]: ...   # все слои в порядке каталога
-    def ensure(self) -> "AstraNavigator": ...       # mkdir только REQUIRED-слоёв
+    def ensure(self) -> "WorkspaceNavigator": ...   # mkdir только REQUIRED-слоёв
     def is_workspace(self) -> bool: ...             # root существует и является каталогом
 
     # служебные пути
@@ -133,13 +132,13 @@ class AstraNavigator:
 
 ## Маппинг старый → новый
 
-| `WorkSpace` (сейчас) | `AstraNavigator` (фаза 2) |
+| `WorkSpace` (сейчас) | `WorkspaceNavigator` (фаза 2) |
 |---|---|
-| `WorkSpace(loc)`, `.location` | `AstraNavigator(root)`, `.root` |
+| `WorkSpace(loc)`, `.location` | `WorkspaceNavigator(root)`, `.root` |
 | `.folder(type)`, `.folders` | `.exp`/`.equ`/… , `.layers()` |
 | `.folder_content(type)` | `layer.items()` / `layer.names()` |
 | `.get_folder_content_list(type)` | `layer.names()` |
-| `.get_path(type, sub)` | `layer.dir` / `layer.path(sub)` |
+| `.get_path(type, sub)` | `layer.path(sub)` (без аргументов — папка слоя) |
 | `.refresh_folder(type)` | удаляется → GUI зовёт `populate()` |
 | `.get_last_task/save_last_task` | `races.last_task_path()` + `storage` |
 | `.get_help_path()` | `.help_path()` |
@@ -162,23 +161,26 @@ class AstraNavigator:
 ## Тесты (`tests/test_navigator.py`, headless)
 
 - `LayerNavigator.items()`: фильтр по расширению (`.f`+`.f90` для `sbr`),
-  сортировка по имени, отсутствие вложенных папок, пустой/отсутствующий
-  каталог → `[]`, `exists() == False`;
-- `ensure()` создаёт каталог; `AstraNavigator.ensure()` — только `REQUIRED`;
+  сортировка по имени (и `reverse=True`), отсутствие вложенных папок,
+  пустой/отсутствующий каталог → `[]`, `exists() == False`;
+- `ensure()` создаёт каталог; `WorkspaceNavigator.ensure()` — только `REQUIRED`;
 - `RacesNavigator`: `EXT == (".zip",)`, `last_task_path()`;
-- `AstraNavigator`: правильные подпапки для каждого слоя, `layers()`,
+- `WorkspaceNavigator`: правильные подпапки для каждого слоя, `layers()`,
   `help_path()`/`readme_path()`/`tmp()`/`spectrum_data_dir()`;
 - `.gitignore` и файлы с неразрешёнными расширениями не попадают в `items()`.
 
+## Решённые вопросы
+
+1. **Имена методов:** только `path()`; без аргументов — папка слоя. Свойство
+   `dir` убрано.
+2. **Reverse-сортировка:** `items(reverse=False)`; навигатор сортирует,
+   потребитель (GUI) передаёт `reverse=True` для `races`.
+5. **Имя фасада:** `WorkspaceNavigator`.
+
 ## Открытые вопросы
 
-1. **Имена методов**: `dir` (property) vs `path()` — оставляем оба, как в
-   маппинге, или только `path()`? (мелочь, но лучше решить до кода).
-2. **Reverse-сортировка `races`** — отдать GUI (навигатор всегда ascending) или
-   добавить `items(reverse=False)`?
 3. **`items()` — `Path` или `(name, Path)`**: сейчас планируется `Path`
    (имя = `p.name`). Для `races` позже может понадобиться вью-модель с
    `comment` — подтверждаем, что это уровень GUI/storage, не навигатора.
 4. **Служебные `tmp`/`spectrum_data`/`doc`** — методы фасада или отдельный
    `ServiceNavigator`?
-5. **`AstraNavigator` vs `WorkspaceNavigator`** — оставляем имя из плана?
