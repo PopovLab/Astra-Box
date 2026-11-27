@@ -215,6 +215,7 @@ src/astra_box/
 - Дизайн фазы 3: [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md)
   (вариант B — выбран) и [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md)
   (вариант A — альтернатива)
+- Дизайн фазы 4: [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md)
   (вариант B, предпочтительный).
 - Внешний образец: `D:\Code\Wave2D\wave2d-visualizer\src\common`
   (`navigator.py`, `settings.py`, `fsprobe.py`, `shell.py`, `wsl.py`).
