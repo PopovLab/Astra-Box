@@ -207,7 +207,9 @@ src/astra_box/
 ## Связь
 
 - Дизайн фазы 2: [`navigator-phase-2-design.md`](navigator-phase-2-design.md).
-- Дизайн фазы 3: [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md).
+- Дизайн фазы 3: [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md)
+  (вариант A) и [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md)
+  (вариант B, предпочтительный).
 - Внешний образец: `D:\Code\Wave2D\wave2d-visualizer\src\common`
   (`navigator.py`, `settings.py`, `fsprobe.py`, `shell.py`, `wsl.py`).
 - `AGENTS.md` — карта кода, конвенции, «Активная vs устаревшая реализация».
