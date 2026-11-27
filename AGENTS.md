@@ -61,10 +61,13 @@ uv run python main.py   # run.bat
 
 # 2. Headless smoke-тест (импорт всех модулей + базовая доменная логика)
 .\.venv\Scripts\python.exe tools\smoke_test.py
+
+# 3. Headless pytest (доменные тесты, не требуют GUI/WSL/ASTRA)
+.\.venv\Scripts\python.exe -m pytest tests
 ```
 
-`tools/smoke_test.py` не требует GUI, WSL и ASTRA. Если добавил новый модуль —
-он подхватится тестом автоматически (обход пакетов `AstraBox` и `core`).
+`tools/smoke_test.py` и `tests/` не требуют GUI, WSL и ASTRA. Если добавил новый
+модуль — он подхватится smoke-тестом автоматически (обход пакетов `AstraBox` и `core`).
 
 ## Карта кода
 

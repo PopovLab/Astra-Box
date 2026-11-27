@@ -100,12 +100,23 @@ src/astra_box/
 
 ## Задачи
 
-- [ ] Фаза 0: `pytest` + тесты поведения `WorkSpace`.
+- [x] Фаза 0: `pytest` + тесты поведения `WorkSpace` (`tests/test_workspace.py`,
+      22 теста). Добавлена dev-зависимость `pytest`, шаг pytest в DoD `AGENTS.md`.
 - [ ] Фаза 1: порт `common/` (`fsprobe`, `shell`, `wsl`) в `src/astra_box/`.
 - [ ] Фаза 2: `navigator.py` + headless-тесты.
 - [ ] Фаза 3: `storage.py` + адаптер `WorkSpace`-совместимости.
 - [ ] Фаза 4: миграция потребителей (`App` → `Window` → `Pages` → `Views`).
 - [ ] Фаза 5: удаление старых `WorkSpace`/`App`, packaging, `AGENTS.md`.
+
+## Замечание про editable-установку
+
+Уточнение к анализу: проект **уже** ставится editable. `uv sync`/`uv add`
+собирают wheel и кладут `.pth` (`_editable_impl_astrabox.pth`), добавляющий
+корень репозитория в `sys.path`; дистрибутив называется `astrabox`, а
+импортируется по-прежнему `AstraBox`. Это важно для фазы 5: при переезде в
+`src/` hatchling должен указывать пакеты `src/AstraBox` и `src/core`
+(`[tool.hatch.build.targets.wheel] packages = [...]`), а `.pth` будет
+указывать на `src/`.
 
 ## Риски / болячки
 
