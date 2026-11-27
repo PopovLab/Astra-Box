@@ -31,3 +31,4 @@
 | [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md) | Фаза 3A: дизайн `storage.py` + адаптер совместимости (альтернатива) | `[ ]` |
 | [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md) | Фаза 3B: слои владеют моделями (без `Storage`) — реализовано | `[x]` |
 | [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md) | Фаза 4: миграция потребителей (`App`/`Window`/`Pages`/`Views`/`RaceZip`) на адаптер | `[x]` |
+| [`phase-5-cleanup-design.md`](phase-5-cleanup-design.md) | Фаза 5: удаление легаси, packaging, `AGENTS.md` | `[ ]` |
