@@ -14,7 +14,10 @@
   `D:\Code\Wave2D\wave2d-visualizer\src\common` (`navigator.py`, `paths.py`,
   `settings.py`, `fsprobe.py`, `shell.py`, `wsl.py`);
 - **порядок работ** — по фазам 0–5 (ниже), каждая фаза — отдельный коммит на
-  ветке `dev`.
+  ветке `dev`;
+- **корни** — один workspace с подпапками (НЕ отдельный корень на слой);
+- **настройки** — остаются наши `History.py`/`Config.py` (Wave2D `settings.py`
+  не тащим).
 
 ## Мотивация: чем плох текущий `WorkSpace`
 
@@ -120,10 +123,12 @@ src/astra_box/
 
 ## Риски / болячки
 
-1. **Observer → populate.** `ListView`/`TableView` сидят на `Folder.attach` +
-   `raise_event('itemsRefresh'/'itemsRemoved')`. У `Navigator` событий нет —
-   вью придётся переписать на перестройку (как `W2DNavigatorApp.populate`).
-   Основной объём UI-работы, headless не проверяется.
+1. **Уведомление UI об изменении workspace.** `ListView`/`TableView` сидят на
+   `Folder.attach` + `raise_event(...)`. `Navigator` событий не знает. Вью
+   придётся переписать на перестройку `populate()` (как `W2DNavigatorApp.populate`),
+   но это **не отменяет** уведомление — вопрос лишь в том, где оно живёт
+   (см. «Открытые вопросы», п. 2). Основной объём UI-работы, headless не
+   проверяется. Карта использования observer'а — в разделе ниже.
 2. **`FolderItem` как контракт.** `Pages` дергают
    `folder_item.path/.remove()/.on_update/.model_kind/.comment/.save_model()`.
    Навигатор вернёт `Path` — либо тонкая вью-модель, либо правки всех `Pages`.
@@ -133,19 +138,64 @@ src/astra_box/
    позволяет мигрировать по одному потребителю.
 5. **`messagebox` в модели** уходит в UI — перенос кода заметен, но правилен.
 
+## Observer: где используется (карта)
+
+Площадь observer'а небольшая, но это **два разных механизма** «обнови UI»,
+сейчас между собой не связанных.
+
+### A. Классический observer (`Folder._observers`)
+
+- определение — `AstraBox/WorkSpace.py`: `Folder._observers`/`attach`/`detach`/
+  `raise_event` (стр. 77–90), `Folder.refresh()` → `raise_event('itemsRefresh')`
+  (113–116), `Folder.remove()` → `raise_event('itemsRemoved')` (119–126);
+- подписчики — всего 2, оба GUI-вьюхи: `Views/ListView.py:12`,
+  `Views/TableView.py:12`; `folder_handler(event)` зовёт `update_tree()` и
+  **игнорирует имя события** — сигнал не несёт данных, это чистый «перерисуй»;
+- источники событий — `WorkSpace.refresh_folder(type)`: `Models/ModelFactory.py`
+  (118, 123, 128, 133, 138), `Pages/ExpPage.py:44`, `FRTCPage.py:41`,
+  `RayTracingPage.py:132,143`, `RunAstraPage.py:204`, `TextPage.py:37`,
+  `Views/TextView.py:91`, `Window.py:120,126`; плюс `FolderItem.save_model` →
+  `parent.refresh()` (`WorkSpace.py:53`);
+- создаёт вьюхи с подпиской `Views/RackFrame.py` (top → ListView, bottom →
+  TableView); `TaskListView` observer не использует.
+
+### B. Колбэк `FolderItem.on_update`
+
+Второй механизм — прибит к элементу, а не к папке: поле
+`FolderItem.on_update` (`WorkSpace.py:37`), ставится в `TableView.update_tree`
+(`TableView.py:89-90`, только для `races`), вызывается в
+`Pages/RacePage.py:167-168` после сохранения комментария.
+
+### Вывод
+
+Событие не несёт данных ⇒ переход на `populate()` семантику не теряет.
+Настоящая площадь observer'а — определение в `WorkSpace.py` + `ListView` +
+`TableView` + `RackFrame`; всё остальное — только вызовы `refresh_folder`.
+
 ## Открытые вопросы
 
 1. Фазы 0–5 — согласованы (да). Остальное ниже — на согласовании.
-2. **События:** убираем observer и переходим на `populate()` (как Wave2D), или
-   пока оставляем тонкую шину событий, чтобы не трогать `ListView`/`TableView`?
-3. **Корни:** один workspace с подпапками (рекомендуется) или как в Wave2D —
-   отдельный настраиваемый корень на каждый слой?
-4. **Настройки:** берём `settings.py` из Wave2D или оставляем наши
-   `History.py`/`Config.py`?
+2. **Куда кладём уведомление об изменении workspace.** Это НЕ «observer vs
+   `populate()`»: `populate()` ортогонален — это способ перерисовки, его можно
+   звать по событию. Реальный выбор — где живёт уведомление:
+   - **UI-шина** (`RefreshBus.subscribe(layer)`/`notify(layer)`) на слое app
+     (НЕ в `Navigator`) — низкая цена, страницы почти не меняются;
+   - **явный контроллер/колбэк** `refresh(layer)`, протаскиваемый в страницы —
+     явнее и тестируемее, но больше правок.
+   Старый `Folder._observers` не возвращаем: он прибит к stateful `Folder`,
+   который удаляется. **Решение отложено до фазы 3/4**: адаптер фазы 3
+   реализует `refresh_folder(type)` поверх нового слоя, потребители не
+   меняются, а выбор делается на реальном коде.
+3. ~~**Корни:**~~ РЕШЕНО: один workspace с подпапками, как сейчас.
+4. ~~**Настройки:**~~ РЕШЕНО: оставляем наши `History.py`/`Config.py`,
+   `settings.py` из Wave2D не переносим.
 5. **IO моделей:** отдельный `storage.py` (рекомендуется) или методы на самих
    моделях?
 6. **`FolderItem.comment`:** оставляем вью-модель или отказываемся от
    комментария?
+7. **Выделение при `populate()`:** перестройка tree сбрасывает выбранную
+   строку. Сохраняем выделение по ключу (нужно, напр., после сохранения
+   комментария в `races`) или, как в Wave2D, не сохраняем?
 
 ## Связь
 
