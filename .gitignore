@@ -5,5 +5,4 @@ __pycache__/
 *$py.class
 
 .vscode
-*.lock
 *.log
