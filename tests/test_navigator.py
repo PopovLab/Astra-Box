@@ -6,12 +6,8 @@
 
 from pathlib import Path
 
-from astra_box.navigator import (
-    LayerNavigator,
-    Navigator,
-    RacesNavigator,
-    WorkspaceNavigator,
-)
+from astra_box.navigator import LayerNavigator, Navigator, RacesNavigator
+from astra_box.workspace_layers import WorkspaceNavigator
 
 
 def _touch(path: Path, text: str = "x") -> Path:

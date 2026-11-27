@@ -10,7 +10,8 @@
     └── LayerNavigator     # обобщённый слой-папка: EXT + items()
         └── RacesNavigator # слой races: .zip + last_task
 
-    WorkspaceNavigator     # фасад: nav.exp / nav.equ / … / nav.races
+Типизированные слои (знающие модели) и фасад ``WorkspaceNavigator`` —
+в ``workspace_layers.py``.
 
 Раскладка workspace — один корень с подпапками-слоями::
 
@@ -35,7 +36,6 @@ __all__ = [
     "Navigator",
     "LayerNavigator",
     "RacesNavigator",
-    "WorkspaceNavigator",
 ]
 
 
@@ -133,78 +133,3 @@ class RacesNavigator(LayerNavigator):
         """Файл последнего задания: ``<races>/last_task``."""
         return self.path("last_task")
 
-
-class WorkspaceNavigator:
-    """Одна точка входа ко всем слоям workspace.
-
-    Каждому слою соответствует свой :class:`LayerNavigator` с папкой
-    ``<root>/<SUBDIR>``. Необязательные слои (``ray_tracing``, ``frtc``,
-    ``spectrum``) не создаются автоматически.
-    """
-
-    def __init__(self, root: str | Path) -> None:
-        self.root = Path(root).expanduser()
-        self.exp = LayerNavigator(
-            self.root / "exp", ext=(".exp",), name="exp", required=True
-        )
-        self.equ = LayerNavigator(
-            self.root / "equ", ext=(".equ",), name="equ", required=True
-        )
-        self.sbr = LayerNavigator(
-            self.root / "sbr", ext=(".f", ".f90"), name="sbr", required=True
-        )
-        self.rt = LayerNavigator(
-            self.root / "ray_tracing", ext=(".rt",), name="rt"
-        )
-        self.frtc = LayerNavigator(
-            self.root / "frtc", ext=(".frtc",), name="frtc"
-        )
-        self.spectrum = LayerNavigator(
-            self.root / "spectrum", ext=(".spm",), name="spectrum"
-        )
-        self.races = RacesNavigator(self.root / "races", name="races")
-
-    def layers(self) -> list[LayerNavigator]:
-        """Все слои в порядке каталога."""
-        return [
-            self.exp,
-            self.equ,
-            self.sbr,
-            self.rt,
-            self.frtc,
-            self.spectrum,
-            self.races,
-        ]
-
-    def ensure(self) -> "WorkspaceNavigator":
-        """Создаёт папки только ``REQUIRED``-слоёв. Возвращает self."""
-        for layer in self.layers():
-            if layer.REQUIRED:
-                layer.ensure()
-        return self
-
-    def is_workspace(self) -> bool:
-        """Существует ли корень workspace."""
-        return self.root.is_dir()
-
-    # --- служебные пути --------------------------------------------------
-
-    def tmp(self, name: str) -> Path:
-        """Путь во временной папке: ``<root>/tmp/<name>``."""
-        return self.root / "tmp" / name
-
-    def spectrum_data_dir(self) -> Path:
-        """Папка спектральных данных: ``<root>/spectrum_data``."""
-        return self.root / "spectrum_data"
-
-    def doc_dir(self) -> Path:
-        """Папка документации: ``<root>/doc``."""
-        return self.root / "doc"
-
-    def help_path(self) -> Path:
-        """HTML-справка: ``<root>/doc/html/publish/index.html``."""
-        return self.doc_dir() / "html" / "publish" / "index.html"
-
-    def readme_path(self) -> Path:
-        """README workspace: ``<root>/README.md``."""
-        return self.root / "README.md"
