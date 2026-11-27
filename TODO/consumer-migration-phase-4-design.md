@@ -28,7 +28,18 @@
 - [x] Шаг 2: `Window.py` — импорт и тип-хинт `WorkSpace` → `WorkspaceAdapter`.
       Сами вызовы `work_space.*` (`location`/`save_model`/`refresh_folder`/
       `get_help_path`) уже совпадали с адаптером — правок не потребовали.
-- [ ] Шаги 3–6.
+- [x] Шаг 3: `Pages/*` + `Views/TextView`.
+      - удалены 5 мёртвых `import AstraBox.WorkSpace` — `ExpPage`, `TextPage`,
+        `RayTracingPage`, `ReadMePage`, `RunAstraPage` (ни один не использовался);
+      - `RacePage.save_comment`: вместо `folder_item.on_update()` дёргает
+        `work_space.refresh_folder('RaceModel')` напрямую;
+      - `SpectrumPage.clone_model` **починен**: был `App.clone_model` →
+        `AttributeError`; теперь зеркалит `FRTCPage` (`rename()` → `save_model`
+        → `refresh_folder(type(model).__name__)`);
+      - `Views/TextView`: мёртвые `clone`/`delete` (никем не вызывались,
+        а `clone` звал несуществующий `self.save()`) удалены вместе с
+        неиспользуемыми импортами `ModelFactory`/`RootModel`/`WorkSpace`.
+- [ ] Шаги 4–6.
 
 ## Цель
 
