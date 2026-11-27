@@ -18,7 +18,7 @@ from AstraBox.Pages.TextPage import TextPage
 from AstraBox.Pages.RacePage import RacePage
 from AstraBox.Pages.RunAstraPage import RunAstraPage
 import AstraBox.Models.ModelFactory as ModelFactory
-from AstraBox.WorkSpace import WorkSpace
+from astra_box.workspace_compat import WorkspaceAdapter
 
 
 geo_file = "data/geo.ini"
@@ -56,7 +56,7 @@ def get_version(pk_name):
 
 
 class Windows(tk.Toplevel):
-    def __init__(self, master, work_space: WorkSpace) -> None:
+    def __init__(self, master, work_space: WorkspaceAdapter) -> None:
         super().__init__(master)
         self.app = master
         self.work_space = work_space
