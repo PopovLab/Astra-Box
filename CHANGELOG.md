@@ -1,5 +1,22 @@
 # Changelog for Astra-Box
 
+## [0.3.2] - 2026-11-28
+
+### Fixed
+
+- вертикальный тулбар графиков обрезался на matplotlib 3.11
+  (фрейм тулбара фиксирует высоту 50 px); возвращён авто-размер
+
+### Changed
+
+- обновлены зависимости (`uv lock --upgrade`): numpy 2.5, matplotlib 3.11,
+  pandas 2.3, pydantic 2.14, returns 0.30 и др.
+
+### Added
+
+- headless-тесты `tests/` (pytest) и шаг pytest в DoD (`AGENTS.md`)
+- `uv.lock` добавлен в git
+
 ## [0.3.1] - 2026-11-27
 
 ### Added
