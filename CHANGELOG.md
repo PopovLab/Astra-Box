@@ -1,5 +1,22 @@
 # Changelog for Astra-Box
 
+## [0.3.1] - 2026-11-27
+
+### Added
+
+- подготовка репозитория к работе с ИИ-агентом: `AGENTS.md` с картой проекта,
+  конвенциями и правилами; headless smoke-тест `tools/smoke_test.py`
+
+### Fixed
+
+- добавлен отсутствовавший `import os` в `AstraBox/Window.py`
+- убран `SyntaxWarning` в устаревшем модуле `AstraBox/WSL.py`
+
+### Changed
+
+- помечены как устаревшие `AstraBox/Kernel.py` и `AstraBox/WSL.py`
+  (актуальная реализация — `core/kernel.py`, `core/wsl.py`)
+
 ## [0.3.0] - 2026-03-31
 
 ### Added
