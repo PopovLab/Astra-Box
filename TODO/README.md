@@ -17,7 +17,7 @@
 | Файл | Тема | Статус |
 |---|---|---|
 | [`model-factory-workspace-api.md`](model-factory-workspace-api.md) | `ModelFactory` вызывает несуществующие функции модуля `WorkSpace` | `[ ]` |
-| [`spectrum-v1-location-path.md`](spectrum-v1-location-path.md) | `_v1`-модули ссылаются на удалённую `WorkSpace.get_location_path()` | `[~]` |
+| [`done/spectrum-v1-location-path.md`](done/spectrum-v1-location-path.md) | `_v1`-модули ссылались на удалённую `WorkSpace.get_location_path()` (закрыто: `_v1` не поддерживаем) | `[x]` |
 | [`done/window-os-import.md`](done/window-os-import.md) | В `Window.py` не хватало `import os` (исправлено в 0.3.1) | `[x]` |
 
 ### Техдолг / рефакторинг

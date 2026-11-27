@@ -1,6 +1,6 @@
 # Фаза 4: миграция потребителей на `WorkspaceAdapter`
 
-Статус: `[~]` — в работе (шаг 1 из 6 сделан). Родительская тема —
+Статус: `[~]` — в работе (шаги 1–5 из 6 сделаны). Родительская тема —
 [`src-astra-box-navigator.md`](src-astra-box-navigator.md).
 Опирается на фазу 3B — [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md).
 
@@ -55,7 +55,26 @@
       - `SpectrumView_v1.FileSourcePanel` — `WorkSpace.get_location_path()` →
         `winfo_toplevel().work_space.join_path('spectrum_data')` (первая точка
         бага `spectrum-v1-location-path`; вторая — `SpectrumModel_v1`, шаг 5).
-- [ ] Шаги 5–6.
+- [x] Шаг 5: `ModelFactory` распущен на `nav.*`; `_v1`-заглушка.
+      - `Window.py`: `ModelFactory.create_model('FRTCModel')` →
+        `self.work_space.nav.create('FRTCModel')`;
+        `create_spectrum_model(t)` → `nav.create('SpectrumModel', t)`;
+        `load(folder_item)` → `nav.load(folder_item.path)`.
+      - `RaceZip.py`: `ModelFactory.get('RTModel', task.rt)` →
+        `work_space.nav.layer_for('RTModel').load(task.rt)`.
+      - Удалены мёртвые `import ModelFactory` — `ExpPage`, `TextPage`,
+        `RacePage`, `RayTracingPage`, `SpectrumPage`, `Views/ExtraRaceView`.
+      - `SpectrumModel_v1.get_file_path`: вместо `WorkSpace.get_location_path()`
+        — заглушка `NotImplementedError` («формат `_v1` не поддерживается»).
+        Сам `_v1` **заморожен** (вариант A), удаление — фаза 5.
+      - Удалены мёртвые `import WorkSpace` — `Dialogs/Setting`,
+        `Dialogs/PlotSettingDialog`, `RaceTab/LHCDRadialPlot`,
+        `RaceTab/TrajectoryTabView`, `ToolBox/RadialDataPlot`,
+        `ToolBox/RadialDCPlot` (все — только закомментированные использования).
+      - `ModelFactory.py` пока лежит: его импортирует legacy `Kernel.py`
+        (в фазе 4 не трогаем — решение 7). Удаление — фаза 5.
+- [ ] Шаг 6: `RaceZip.py` — `load_model`/`folder_content` → адаптер,
+      тип-хинт `WorkSpace` → `WorkspaceAdapter`.
 
 ## Цель
 
@@ -242,7 +261,8 @@ Observer прибит к stateful `Folder`; в новой модели `FolderAd
 - `pytest tests` → все зелёные;
 - `tools/smoke_test.py` → `ALL OK`;
 - `grep -rn "AstraBox.WorkSpace\|import WorkSpace" AstraBox` не находит
-  потребителей (кроме самого файла `WorkSpace.py`);
+  потребителей, кроме легаси (`WorkSpace.py`, `Kernel.py`, `ModelFactory.py` —
+  удаление в фазе 5) и `RaceZip.py` (только тип-хинт, шаг 6);
 - **ручной прогон GUI**: открыть workspace → создать/переименовать/удалить
   модель каждого типа (`exp/equ/sbr/rt/frtc/spectrum`), выбрать её в списке;
   в `races` сохранить комментарий и убедиться, что выделение сохранилось;
