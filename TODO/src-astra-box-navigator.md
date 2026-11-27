@@ -114,7 +114,12 @@ src/astra_box/
 - [x] Фаза 2: `navigator.py` + headless-тесты — `src/astra_box/navigator.py`,
       `tests/test_navigator.py` (16 тестов). Дизайн —
       [`navigator-phase-2-design.md`](navigator-phase-2-design.md).
-- [ ] Фаза 3: `storage.py` + адаптер `WorkSpace`-совместимости.
+- [x] Фаза 3 (вариант B): слои владеют моделями —
+      `src/astra_box/workspace_layers.py` (`ModelLayer` + слои + фасад
+      `WorkspaceNavigator`), `src/astra_box/workspace_compat.py` (адаптер
+      старого `WorkSpace`), `tests/test_workspace_layers.py` (16) +
+      `tests/test_workspace_compat.py` (13). `storage.py` НЕ создаём (решение
+      юзера). Дизайн — [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md).
 - [ ] Фаза 4: миграция потребителей (`App` → `Window` → `Pages` → `Views`).
 - [ ] Фаза 5: удаление старых `WorkSpace`/`App`, packaging, `AGENTS.md`.
 
@@ -207,8 +212,9 @@ src/astra_box/
 ## Связь
 
 - Дизайн фазы 2: [`navigator-phase-2-design.md`](navigator-phase-2-design.md).
-- Дизайн фазы 3: [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md)
-  (вариант A) и [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md)
+- Дизайн фазы 3: [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md)
+  (вариант B — выбран) и [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md)
+  (вариант A — альтернатива)
   (вариант B, предпочтительный).
 - Внешний образец: `D:\Code\Wave2D\wave2d-visualizer\src\common`
   (`navigator.py`, `settings.py`, `fsprobe.py`, `shell.py`, `wsl.py`).

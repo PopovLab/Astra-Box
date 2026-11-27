@@ -1,6 +1,6 @@
 # Фаза 3 (вариант B): слои владеют своими моделями
 
-Статус: `[ ]` — дизайн на согласовании. Родительская тема —
+Статус: `[x]` — реализовано (вариант B выбран юзером). Родительская тема —
 [`src-astra-box-navigator.md`](src-astra-box-navigator.md).
 Альтернатива — [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md)
 (центральный `Storage`); **оставлена как есть, не удаляется**.
@@ -36,13 +36,13 @@ class RacesLayer(LayerNavigator): MODEL = RaceModel;    EXT = ('.zip',)
 | Файл | Содержимое | Импортирует модели? |
 |---|---|---|
 | `src/astra_box/navigator.py` | `Navigator`, `LayerNavigator` (пути, `exists/ensure/items/names/find/path`) — **без изменений фазы 2** | нет |
-| `src/astra_box/layers.py` | `ModelLayer` + конкретные слои + **фасад `WorkspaceNavigator`** (переезжает сюда) | да |
+| `src/astra_box/workspace_layers.py` | `ModelLayer` + конкретные слои + **фасад `WorkspaceNavigator`** (переехал сюда) | да |
 | `src/astra_box/workspace_compat.py` | адаптер старого API `WorkSpace` поверх `WorkspaceNavigator` | (косвенно) |
 
 `src/astra_box` временно импортирует `AstraBox.Models.*` — нормально до фазы 5
 (модели переедут). Модели новых зависимостей от `astra_box` не имеют, цикла нет.
 
-## `layers.py` — model-aware слои
+## `workspace_layers.py` — model-aware слои
 
 ```python
 class ModelLayer(LayerNavigator):
@@ -185,7 +185,7 @@ Observer и `messagebox` — **переходные**, только в адап�
 
 ## Тесты (headless)
 
-`tests/test_layers.py`:
+`tests/test_workspace_layers.py` (16 тестов):
 
 - `nav.exp.load` / `nav.equ.load` / `nav.sbr.load` — текстовые модели;
 - `nav.frtc.load` / `nav.spectrum.load` — `Result` (`@safe`) + round-trip `save`;
@@ -197,12 +197,14 @@ Observer и `messagebox` — **переходные**, только в адап�
 - `nav.load_spectrum_data` (`gauss_spectrum` и файл);
 - `nav.create('FRTCModel')` и `nav.spectrum.create()` (расширить).
 
-`tests/test_workspace_adapter.py` — как в варианте A (с `confirm=lambda _: True`,
-без дисплея): `.location`, `.folders`, `folder/get_path/...`, observer +
-`refresh_folder`, `FolderItemAdapter.save_model/remove`, делегирование.
+`tests/test_workspace_compat.py` (13 тестов) — как в варианте A (с
+`confirm=lambda _: True`, без дисплея): `.location`, `.folders`,
+`folder/get_path/...`, observer + `refresh_folder`,
+`FolderItemAdapter.save_model/remove`, делегирование.
 
-Существующий `tests/test_navigator.py`: меняется **один импорт** —
-`WorkspaceNavigator` из `astra_box.layers` (база и её тесты не трогаются).
+Существующий `tests/test_navigator.py`: изменён **один импорт** —
+`WorkspaceNavigator` теперь из `astra_box.workspace_layers` (база и её тесты
+не тронуты).
 
 ## Риски
 
@@ -217,10 +219,23 @@ Observer и `messagebox` — **переходные**, только в адап�
 5. `RTModel`/`RaceModel` в `create` пока не создаются (`ModelFactory.create_model`
    их не умеет) — сохранить текущий набор (exp/equ/sbr/frtc/spectrum).
 
-## Открытые вопросы
+## Реализация (итог)
 
-1. Имя модуля: `layers.py` — ок? (альтернативы: `model_layers.py`,
-   `workspace_layers.py`).
-2. `spectrum_data_path(fn) -> Result` — добавлять на фасад?
-3. Вопрос 5 (из родительской темы) закрывается этим выбором: **формат держат
-   модели + слой**, центрального `Storage` нет. Подтвердить.
+- Модуль слоёв — **`src/astra_box/workspace_layers.py`** (фасад
+  `WorkspaceNavigator`, базовые `Navigator`/`LayerNavigator`/`RacesNavigator`
+  остались в `navigator.py`).
+- Адаптер — **`src/astra_box/workspace_compat.py`** (`WorkspaceAdapter`,
+  `FolderAdapter`, `FolderItemAdapter`).
+- Тесты: `tests/test_workspace_layers.py` (16), `tests/test_workspace_compat.py`
+  (13); всего в наборе — 79. DoD зелёный (`compileall`, `pytest`,
+  `smoke_test.py`).
+- Слои получили метаданные `TITLE`/`TAG`/`SORT_DIRECTION` (нужны UI).
+- `save()` слоя сам создаёт папку (`ensure()`), т.к. `frtc`/`spectrum` —
+  необязательные и не создаются фасадом.
+
+## Открытые вопросы — ЗАКРЫТЫ
+
+1. Имя модуля — **`workspace_layers.py`** (решение юзера).
+2. `spectrum_data_path(fn) -> Result` — **добавлен на фасад** (решение юзера).
+3. Вопрос 5 (из родительской темы): **формат держат модели + слой**,
+   центрального `Storage` нет — подтверждено юзером.
