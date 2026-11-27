@@ -39,7 +39,23 @@
       - `Views/TextView`: мёртвые `clone`/`delete` (никем не вызывались,
         а `clone` звал несуществующий `self.save()`) удалены вместе с
         неиспользуемыми импортами `ModelFactory`/`RootModel`/`WorkSpace`.
-- [ ] Шаги 4–6.
+- [x] Шаг 4: `Views/*` — observer → `populate()` + реестр вьюх.
+      - `WorkspaceAdapter.register_refresh(content_type, handler)` +
+        `FolderAdapter._notify_refresh` (событие `itemsRefresh`/`itemsRemoved`
+        + UI-handler); `attach`/`raise_event` оставлены для совместимости, но
+        вьюхи в них больше не нуждаются;
+      - `RackFrame` строит `self.views: {content_type: ListView|TableView}` и
+        регистрирует `view.update_tree` в адаптере;
+      - `ListView`/`TableView` — убраны `folder.attach(self.folder_handler)` и
+        `folder_handler`; `TableView` больше не пишет `vi.on_update`;
+      - Q7: `Views/TreeSelection.py` (`selected_text`/`restore_selection`) —
+        выделение переживает перерисовку;
+      - `SummaryView`/`TaskListView`/`SpectrumView` — убраны мёртвые импорты
+        `WorkSpace`/`ModelFactory`;
+      - `SpectrumView_v1.FileSourcePanel` — `WorkSpace.get_location_path()` →
+        `winfo_toplevel().work_space.join_path('spectrum_data')` (первая точка
+        бага `spectrum-v1-location-path`; вторая — `SpectrumModel_v1`, шаг 5).
+- [ ] Шаги 5–6.
 
 ## Цель
 

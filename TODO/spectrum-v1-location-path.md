@@ -1,6 +1,14 @@
 # _v1-модули ссылаются на удалённую WorkSpace.get_location_path()
 
-Статус: `[ ]`.
+Статус: `[~]` — исправлена точка в `SpectrumView_v1.py` (фаза 4),
+осталась `SpectrumModel_v1.py` (фаза 5, шаг `Models`).
+
+## Прогресс
+
+- [x] `AstraBox/Views/SpectrumView_v1.py` — `FileSourcePanel` берёт путь через
+      `self.winfo_toplevel().work_space.join_path('spectrum_data')`.
+- [ ] `AstraBox/Models/SpectrumModel_v1.py:226` (`get_file_path`) — модель без
+      ссылки на workspace; чинится в фазе 5 (шаг `Models/ModelFactory`).
 
 ## Контекст
 
@@ -23,9 +31,9 @@
 
 ## Задачи
 
-- [ ] Заменить `WorkSpace.get_location_path() / 'spectrum_data'` на путь
-      от экземпляра workspace (или `Path` относительно workspace) — так же,
-      как это делают модули v2 (`WorkSpace.get_spectrum_dat_file_path`).
+- [x] `SpectrumView_v1.py` — заменено на путь от экземпляра workspace.
+- [ ] `SpectrumModel_v1.py:226` — заменить на путь от экземпляра workspace
+      (нужно протащить workspace/nav в модель — фаза 5).
 - [ ] Проверить, что путь к `spectrum_data` корректен для обоих форматов.
 
 ## Открытые вопросы
