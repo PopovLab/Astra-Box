@@ -15,13 +15,19 @@ class RackFrame(ttk.Frame):
         self.on_select = None
         self.active_view = None
         self.v = tk.StringVar(self, "xxx")  # initialize
+        # Реестр вьюх: content_type -> ListView | TableView.
+        self.views: dict = {}
         self.compose_ui()
 
     def compose_ui(self):
+        self.views = {}
+
         top = list([f for f in self.app.work_space.folders if f.tag == 'top'])
 
         for i, f in enumerate(top):
-            ListView(self, f, grid_index=i, command= self.on_select_item).grid(row=i, column=0,  sticky=tk.N + tk.S + tk.E + tk.W)
+            view = ListView(self, f, grid_index=i, command= self.on_select_item)
+            view.grid(row=i, column=0,  sticky=tk.N + tk.S + tk.E + tk.W)
+            self.views[f.content_type] = view
 
         n = len(top)
 
@@ -36,7 +42,13 @@ class RackFrame(ttk.Frame):
 
         for f in self.app.work_space.folders:
             if f.tag == 'bottom':
-                TableView(self, f, height= 8, grid_index= n+3, command= self.on_select_item).grid(row=n+3, column=0,  sticky=tk.N + tk.S + tk.E + tk.W)
+                view = TableView(self, f, height= 8, grid_index= n+3, command= self.on_select_item)
+                view.grid(row=n+3, column=0,  sticky=tk.N + tk.S + tk.E + tk.W)
+                self.views[f.content_type] = view
+
+        # refresh_folder(kind) из Window/Pages обновит нужную вьюху через реестр.
+        for content_type, view in self.views.items():
+            self.app.work_space.register_refresh(content_type, view.update_tree)
 
         for i in range(n):
             self.rowconfigure(i, weight=1)

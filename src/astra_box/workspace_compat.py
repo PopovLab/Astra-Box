@@ -123,16 +123,23 @@ class FolderAdapter:
             if fnmatch.fnmatch(name, pathname):
                 yield name, item
 
+    def _notify_refresh(self, event_name: str = "itemsRefresh") -> None:
+        """Сообщает observer'ам и UI-реестру об изменении содержимого."""
+        self.raise_event(event_name)
+        handler = self.adapter._refresh_handlers.get(self.content_type)
+        if handler is not None:
+            handler()
+
     def refresh(self) -> None:
         self.populate()
-        self.raise_event("itemsRefresh")
+        self._notify_refresh()
 
     def remove(self, item: FolderItemAdapter) -> bool:
         if not self.adapter._confirm(item.name):
             return False
         if item.delete_file():
             self._content.pop(item.name, None)
-            self.raise_event("itemsRemoved")
+            self._notify_refresh("itemsRemoved")
             return True
         return False
 
@@ -150,6 +157,8 @@ class WorkspaceAdapter:
     ) -> None:
         self.nav = nav
         self._confirm = confirm or _default_confirm
+        # UI-реестр: content_type -> callable перерисовки (см. RackFrame).
+        self._refresh_handlers: dict[str, Callable[[], None]] = {}
         self.nav.ensure()
         self.folders: list[FolderAdapter] = [
             FolderAdapter(layer, self) for layer in nav.layers() if layer.exists()
@@ -189,6 +198,12 @@ class WorkspaceAdapter:
 
     def load_model(self, file_name: str | Path) -> Any:
         return self.nav.load(file_name)
+
+    def register_refresh(
+        self, content_type: str, handler: Callable[[], None]
+    ) -> None:
+        """Регистрирует UI-обновление слоя (реестр вьюх ``RackFrame``)."""
+        self._refresh_handlers[content_type] = handler
 
     def refresh_folder(self, content_type: str) -> None:
         folder = self.folder(content_type)

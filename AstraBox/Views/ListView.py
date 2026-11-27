@@ -1,7 +1,7 @@
 import tkinter as tk
 import tkinter.ttk as ttk
-import AstraBox.Models.ModelFactory as ModelFactory
-import AstraBox.WorkSpace as WorkSpace
+
+from AstraBox.Views.TreeSelection import restore_selection, selected_text
 
 sym1 = '⏵ '
 sym2 = '⏷ '
@@ -9,7 +9,6 @@ class ListView(ttk.Frame):
     def __init__(self, master, folder= None, height= 5, grid_index= -1, command= None) -> None:
         super().__init__(master)  
         
-        folder.attach(self.folder_handler)
         self.folder = folder   
         self.grid_index = grid_index
         self.model_kind = folder.content_type
@@ -61,16 +60,13 @@ class ListView(ttk.Frame):
         self.visible = not self.visible
 
 
-    def folder_handler(self, event):
-        print(f'folder {self.model_kind}')
-        print(f'event  {event}')
-        self.update_tree()
-
     def selection_clear(self):
         print('explorer selection clear')
         self.tree.selection_set(())
 
     def update_tree(self):
+        selected_name = selected_text(self.tree)
+
         items = self.tree.get_children()
         if items:
             self.tree.delete(*items)            
@@ -83,7 +79,8 @@ class ListView(ttk.Frame):
 
             for key in keys_list:
                 item = self.content[key]
-                self.tree.insert('', tk.END, text=item.name,  values=(item.name,), tags=('show'))  
+                iid = self.tree.insert('', tk.END, text=item.name,  values=(item.name,), tags=('show'))
+                restore_selection(self.tree, iid, item.name, selected_name)  
                 #self.tree.insert('', tk.END, text=item.name,  values=(item.name, 't15 pam 25 ph0 1D',), tags=('show'))  
             
     def select_node(self, event):

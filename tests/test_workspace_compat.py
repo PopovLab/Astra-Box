@@ -129,6 +129,20 @@ def test_remove_confirmed(tmp_path):
     assert events == ["itemsRemoved"]
 
 
+def test_register_refresh_handler(tmp_path):
+    adapter = make_adapter(tmp_path)
+    calls = []
+    adapter.register_refresh("ExpModel", lambda: calls.append("refresh"))
+    (tmp_path / "exp" / "x.exp").write_text("D", encoding="utf-8")
+    adapter.refresh_folder("ExpModel")
+    assert calls == ["refresh"]
+
+    folder = adapter.folder("ExpModel")
+    folder.populate()
+    assert folder._content["x.exp"].remove() is True
+    assert calls == ["refresh", "refresh"]
+
+
 def test_remove_cancelled(tmp_path):
     adapter = make_adapter(tmp_path, confirm=lambda name: False)
     (tmp_path / "exp" / "x.exp").write_text("D", encoding="utf-8")

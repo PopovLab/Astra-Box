@@ -1,7 +1,7 @@
 import tkinter as tk
 import tkinter.ttk as ttk
-import AstraBox.Models.ModelFactory as ModelFactory
-import AstraBox.WorkSpace as WorkSpace
+
+from AstraBox.Views.TreeSelection import restore_selection, selected_text
 
 sym1 = '⏵ '
 sym2 = '⏷ '
@@ -9,7 +9,6 @@ class TableView(ttk.Frame):
     def __init__(self, master, folder= None, height= 5, grid_index= -1,  command= None) -> None:
         super().__init__(master)  
 
-        folder.attach(self.folder_handler)
         self.folder = folder   
         self.grid_index = grid_index
 
@@ -59,11 +58,6 @@ class TableView(ttk.Frame):
             self.master.rowconfigure(self.grid_index, weight=1)
         self.visible = not self.visible
 
-    def folder_handler(self, event):
-        print(f'folder {self.model_kind}')
-        print(f'event  {event}')
-        self.update_tree()
-
     def refresh(self):
         self.update_tree()
 
@@ -72,6 +66,8 @@ class TableView(ttk.Frame):
         self.tree.selection_set(())
 
     def update_tree(self):
+        selected_name = selected_text(self.tree)
+
         try:
             for i in self.tree.get_children():
                 self.tree.delete(i)
@@ -86,12 +82,11 @@ class TableView(ttk.Frame):
 
         for key in keys_list:
             vi = self.content[key]
-            if vi.on_update is None:
-                vi.on_update = self.update_tree
             #self.tree.insert('', tk.END, text=item.name,  values=(item.name,), tags=('show'))  
             # иногда возникает исключение, после удаления ноды, но непонятно почему
             try:
-                self.tree.insert('', tk.END, text=vi.name,  values=(vi.name, vi.comment,), tags=('show'))  
+                iid = self.tree.insert('', tk.END, text=vi.name,  values=(vi.name, vi.comment,), tags=('show'))  
+                restore_selection(self.tree, iid, vi.name, selected_name)
             except Exception as e :
                 print(f"{type(e).__name__} at line {e.__traceback__.tb_lineno} of {__file__}: \n{e}")                
             

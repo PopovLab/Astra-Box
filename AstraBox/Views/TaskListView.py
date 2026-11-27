@@ -1,7 +1,5 @@
 import tkinter as tk
 import tkinter.ttk as ttk
-import AstraBox.Models.ModelFactory as ModelFactory
-import AstraBox.WorkSpace as WorkSpace
 
 class TaskListView(ttk.Frame):
     def __init__(self, master, model= None, height= 15, command= None) -> None:
@@ -36,11 +34,6 @@ class TaskListView(ttk.Frame):
         self.rowconfigure(0, weight=0)
         self.rowconfigure(1, weight=1)
         self.columnconfigure(1, weight=1)        
-
-    def folder_handler(self, event):
-        print(f'folder {self.model_kind}')
-        print(f'event  {event}')
-        self.update_tree()
 
     def selection_clear(self):
         print('explorer selection clear')

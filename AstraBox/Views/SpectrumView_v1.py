@@ -81,12 +81,11 @@ class RotatedGaussianView(tk.LabelFrame):
         self.spectrum_plot.grid(row=0, column=0, rowspan=12,  padx=5, pady=5,sticky=tk.N + tk.S + tk.E + tk.W)  
 
 from pathlib import Path
-import AstraBox.WorkSpace as WorkSpace
 
 class FileSourcePanel(tk.Frame):
     def __init__(self, master, path, load_file_cb = None) -> None:
         super().__init__(master)
-        self.spectrum_folder = WorkSpace.get_location_path() / 'spectrum_data'
+        self.spectrum_folder = self.get_work_space().join_path('spectrum_data').value_or("")
         print(self.spectrum_folder)
         self.load_file_cb = load_file_cb
         self.path_var = tk.StringVar(master= self, value=path)
@@ -96,6 +95,9 @@ class FileSourcePanel(tk.Frame):
         entry.pack(side = tk.LEFT, padx=2)
         btn1 = ttk.Button(self, text= 'Select file', command=self.select_file)
         btn1.pack(side = tk.LEFT, padx=10)   
+
+    def get_work_space(self):
+        return self.winfo_toplevel().work_space  # type: ignore
 
     def load_file(self):
         if self.load_file_cb:
