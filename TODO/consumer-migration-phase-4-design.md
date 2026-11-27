@@ -1,6 +1,6 @@
 # Фаза 4: миграция потребителей на `WorkspaceAdapter`
 
-Статус: `[ ]` — дизайн на согласовании. Родительская тема —
+Статус: `[~]` — в работе (шаг 1 из 6 сделан). Родительская тема —
 [`src-astra-box-navigator.md`](src-astra-box-navigator.md).
 Опирается на фазу 3B — [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md).
 
@@ -17,6 +17,15 @@
 5. **`smoke_test.py`** — расширяем на `src/astra_box` в шаге 1 фазы 4.
 6. **Баг Clone в `SpectrumPage`** — чиним в фазе 4 (шаг 3).
 7. **Legacy `Kernel.py`** — в фазе 4 **не трогаем** (удаление — фаза 5).
+
+## Прогресс
+
+- [x] Шаг 1: `App.py` → `WorkspaceAdapter`; `main.py` — временный bootstrap
+      `src` в `sys.path` (editable-установка `astra_box` — фаза 5);
+      `tools/smoke_test.py` обходит `astra_box` (+ проверки навигатора/
+      адаптера). Ветка «нет истории» вместо сломанного `WorkSpace()` теперь
+      открывает диалог выбора папки.
+- [ ] Шаги 2–6.
 
 ## Цель
 
