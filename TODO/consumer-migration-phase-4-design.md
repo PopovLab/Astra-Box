@@ -11,6 +11,12 @@
    адаптера.
 2. **Дизайн** — отдельным файлом (этот документ).
 3. **Q7 (выделение)** — при `populate()` сохраняем выделение по ключу.
+4. **`delete_model`** — остаётся per-page (`FRTCPage`/`RayTracingPage`/
+   `SpectrumPage`/`RacePage`), новый UI-модуль (`Views/ModelActions.py`) **не
+   заводим**.
+5. **`smoke_test.py`** — расширяем на `src/astra_box` в шаге 1 фазы 4.
+6. **Баг Clone в `SpectrumPage`** — чиним в фазе 4 (шаг 3).
+7. **Legacy `Kernel.py`** — в фазе 4 **не трогаем** (удаление — фаза 5).
 
 ## Цель
 
@@ -53,12 +59,12 @@ window = Windows(self, ws)
 
 | Шаг | Файл(ы) | Суть |
 |---|---|---|
-| 1 | `App.py` | `WorkSpace(...)` → `WorkspaceAdapter(WorkspaceNavigator(...))` |
+| 1 | `App.py`, `tools/smoke_test.py` | `WorkSpace(...)` → `WorkspaceAdapter(WorkspaceNavigator(...))`; smoke обходит `src/astra_box` |
 | 2 | `Window.py` | 6 обращений `work_space.*` — API уже совпадает |
 | 3 | `Pages/*` | `folder_item.*`, `folder.attach`, `refresh_folder` |
 | 4 | `Views/*` | observer → `populate()`; реестр вьюх в `RackFrame` |
-| 5 | `Models/ModelFactory.py` | разбор на `nav.*` + UI-удаление |
-| 6 | `RaceZip.py`, `Kernel.py` (legacy) | `load_model`/`folder_content` → адаптер |
+| 5 | `Models/ModelFactory.py` | разбор на `nav.*`; `delete` остаётся в страницах |
+| 6 | `RaceZip.py` | `load_model`/`folder_content` → адаптер (legacy `Kernel.py` не трогаем) |
 
 ## Детали по файлам
 
@@ -91,6 +97,16 @@ Spectrum из «пустого» workspace папки `frtc`/`spectrum` появ
 - `RacePage.py:167-168` — `folder_item.on_update` **убираем**: вместо колбэка
   страница дёргает `work_space.refresh_folder('RaceModel')` напрямую.
 - `folder.attach/...` в страницах нет — только во вьюхах.
+- **Баг:** `SpectrumPage.clone_model` зовёт `App.clone_model(self.model)`, где
+  `App` — модуль `AstraBox.App`, а такой функции там нет → `AttributeError`.
+  Чиним по образцу `FRTCPage`: `self.model.rename()` +
+  `self.folder_item.save_model(...)` + `refresh_folder('SpectrumModel')`.
+- `TextView.__init__(master, model, state)` **не получает `folder_item`** —
+  только `model`. Его `delete`/`clone` (сейчас через
+  `ModelFactory.delete_model`) переводим на адаптер:
+  `work_space = self.winfo_toplevel().work_space` +
+  `nav.layer_for(model_kind).delete(name)` (проверить, что у текстовых моделей
+  есть `model_kind`).
 
 ### 4. `Views/*` — смерть observer
 
@@ -112,19 +128,25 @@ Observer прибит к stateful `Folder`; в новой модели `FolderAd
 
 ### 5. `Models/ModelFactory.py` — распад
 
-| Функция | Куда |
-|---|---|
-| `load(folder_item)` | `nav.load(path)` (или `nav.layer_for(kind).load(name)`) |
-| `get(kind, name)` | `nav.layer_for(kind).load(name)` |
-| `get2(kind, name)` | `nav.layer_for(kind).items()` + `load` |
-| `random_name` | переехал в `workspace_layers.new_name()` |
-| `create_spectrum_model(type)` | `nav.create('SpectrumModel', type)` |
-| `create_model(kind)` | `nav.create(kind)` (frtc/spectrum) |
-| `clone_model(model)` | `model.rename()` + `nav.save` (без UI) |
-| `delete_model(model)` | **UI-фаза**: `confirm` + `nav.layer_for(kind).delete(name)` + `refresh_folder` |
+Реальная площадь (проверено grep):
 
-После шага 5 модуль `ModelFactory.py` можно удалить (в фазе 5), предварительно
-убедившись, что ни один импорт не остался (`grep -r ModelFactory AstraBox`).
+| Функция | Кто зовёт | Куда |
+|---|---|---|
+| `load(folder_item)` | `Window.py:165` (только RTModel) | `nav.load(folder_item.path)` |
+| `get(kind, name)` | `RaceZip.py:94` (RTModel) | `nav.layer_for('RTModel').load(name)` |
+| `create_model('FRTCModel')` | `Window.py:118` | `nav.create('FRTCModel')` |
+| `create_spectrum_model(t)` | `Window.py:124` | `nav.create('SpectrumModel', t)` |
+| `delete_model(model)` | только `Views/TextView.py:95` | адаптер (см. шаг 3) |
+| `create_model('exp'/'equ'/'sbr')` | не вызывается | не переносим |
+| `clone_model(model)` | не вызывается (мёртв) | не переносим |
+| `get2(kind, name)` | не вызывается (мёртв) | не переносим |
+| `random_name()` | `create_*` | уже есть `workspace_layers.new_name()` |
+
+Страничные `delete_model`/`clone_model` (`FRTCPage`/`RayTracingPage`/
+`SpectrumPage`/`RacePage`) через `ModelFactory` **не идут** — остаются на месте.
+
+После шага 5 `ModelFactory.py` удаляется в фазе 5, когда
+`grep -rn ModelFactory AstraBox` пуст.
 
 ### 6. `RaceZip.py` и legacy `Kernel.py`
 
@@ -139,8 +161,9 @@ Observer прибит к stateful `Folder`; в новой модели `FolderAd
   и `:84` (`exp`) — там голая модель.
 - `work_space.folder_content('SbrModel').items()` → `FolderAdapter._content`.
 
-`AstraBox/Kernel.py` — **устаревший** (см. `AGENTS.md`), в фазе 4 достаточно
-поправить импорт/тип, глубоко не трогать; удаление — фаза 5.
+`AstraBox/Kernel.py` — **устаревший** (см. `AGENTS.md`) и реально мёртв: зовёт
+несуществующую `ModelFactory.prepare_task_zip`. В фазе 4 его **не трогаем**
+вообще; удаление — фаза 5.
 
 ## Q7 — сохранение выделения
 
@@ -186,13 +209,11 @@ Observer прибит к stateful `Folder`; в новой модели `FolderAd
   в `races` сохранить комментарий и убедиться, что выделение сохранилось;
   запустить расчёт (нужен WSL/ASTRA).
 
-## Открытые вопросы
+## Открытые вопросы — ЗАКРЫТЫ
 
-1. Вопросы Q2 (`RefreshBus` vs callback), Q6 (`comment`), Q7 (выделение) —
-   ЗАКРЫТЫ: `RefreshBus` не делаем, `comment` оставляем в адаптере, выделение
-   сохраняем.
-2. `delete_model` в шаге 5 — выносить в отдельный модуль UI
-   (`Views/ModelActions.py`) или в `Window`? Предлагаю в `Window` (там уже
-   `save_model`), чтобы не плодить слой.
-3. `smoke_test.py` обходит `AstraBox`/`core`, но **не** `src/astra_box` —
-   расширить его в фазе 5 (или уже в фазе 4, раз пакет стал рабочим).
+1. Q2 (`RefreshBus` vs callback), Q6 (`comment`), Q7 (выделение) — `RefreshBus`
+   не делаем, `comment` остаётся в адаптере, выделение сохраняем.
+2. `delete_model` — остаётся в страницах, новых UI-модулей не заводим.
+3. `smoke_test.py` — расширяем на `src/astra_box` в шаге 1 фазы 4.
+4. Баг Clone в `SpectrumPage` — чиним в фазе 4 (шаг 3).
+5. Legacy `Kernel.py` — в фазе 4 не трогаем; удаление — фаза 5.
