@@ -1,6 +1,6 @@
 # Фаза 4: миграция потребителей на `WorkspaceAdapter`
 
-Статус: `[~]` — в работе (шаги 1–5 из 6 сделаны). Родительская тема —
+Статус: `[x]` — фаза 4 завершена (шаги 1–6). Родительская тема —
 [`src-astra-box-navigator.md`](src-astra-box-navigator.md).
 Опирается на фазу 3B — [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md).
 
@@ -73,8 +73,15 @@
         `ToolBox/RadialDCPlot` (все — только закомментированные использования).
       - `ModelFactory.py` пока лежит: его импортирует legacy `Kernel.py`
         (в фазе 4 не трогаем — решение 7). Удаление — фаза 5.
-- [ ] Шаг 6: `RaceZip.py` — `load_model`/`folder_content` → адаптер,
-      тип-хинт `WorkSpace` → `WorkspaceAdapter`.
+- [x] Шаг 6: `RaceZip.py` — тип-хинт и импорт `WorkSpace` → `WorkspaceAdapter`
+      (`create_race_zip`/`prepare_task_zip`); удалены мёртвые импорты
+      `EquModel`/`ExpModel`. Тело уже использовало duck-typed API адаптера.
+
+### Итог
+
+Реальный код больше не пользуется `AstraBox/WorkSpace.py`. Остались только
+легаси без вызовов: `Kernel.py`, `ModelFactory.py` (удаление — фаза 5) и сам
+`WorkSpace.py`.
 
 ## Цель
 

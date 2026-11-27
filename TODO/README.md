@@ -16,7 +16,7 @@
 
 | Файл | Тема | Статус |
 |---|---|---|
-| [`model-factory-workspace-api.md`](model-factory-workspace-api.md) | `ModelFactory` вызывает несуществующие функции модуля `WorkSpace` | `[ ]` |
+| [`done/model-factory-workspace-api.md`](done/model-factory-workspace-api.md) | `ModelFactory` вызывал несуществующие функции модуля `WorkSpace` (закрыто: живые вызовы → `nav.*`) | `[x]` |
 | [`done/spectrum-v1-location-path.md`](done/spectrum-v1-location-path.md) | `_v1`-модули ссылались на удалённую `WorkSpace.get_location_path()` (закрыто: `_v1` не поддерживаем) | `[x]` |
 | [`done/window-os-import.md`](done/window-os-import.md) | В `Window.py` не хватало `import os` (исправлено в 0.3.1) | `[x]` |
 
@@ -30,4 +30,4 @@
 | [`navigator-phase-2-design.md`](navigator-phase-2-design.md) | Фаза 2: `Navigator`/`LayerNavigator`/`WorkspaceNavigator` | `[x]` |
 | [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md) | Фаза 3A: дизайн `storage.py` + адаптер совместимости (альтернатива) | `[ ]` |
 | [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md) | Фаза 3B: слои владеют моделями (без `Storage`) — реализовано | `[x]` |
-| [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md) | Фаза 4: миграция потребителей (`App`/`Window`/`Pages`/`Views`) на адаптер | `[~]` |
+| [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md) | Фаза 4: миграция потребителей (`App`/`Window`/`Pages`/`Views`/`RaceZip`) на адаптер | `[x]` |

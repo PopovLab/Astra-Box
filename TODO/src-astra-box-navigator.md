@@ -120,7 +120,11 @@ src/astra_box/
       старого `WorkSpace`), `tests/test_workspace_layers.py` (16) +
       `tests/test_workspace_compat.py` (13). `storage.py` НЕ создаём (решение
       юзера). Дизайн — [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md).
-- [ ] Фаза 4: миграция потребителей (`App` → `Window` → `Pages` → `Views`).
+- [x] Фаза 4: миграция потребителей (`App` → `Window` → `Pages` → `Views` →
+      `Models/ModelFactory` → `RaceZip`). Дизайн —
+      [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md).
+      Реальный код больше не использует `AstraBox/WorkSpace.py`; `_v1`
+      заморожен (заглушка `NotImplementedError`).
 - [ ] Фаза 5: удаление старых `WorkSpace`/`App`, packaging, `AGENTS.md`.
 
 ## Замечание про editable-установку
@@ -221,5 +225,5 @@ src/astra_box/
   (`navigator.py`, `settings.py`, `fsprobe.py`, `shell.py`, `wsl.py`).
 - `AGENTS.md` — карта кода, конвенции, «Активная vs устаревшая реализация».
 - `legacy-duplicate-modules.md` — похожая тема «мёртвых дублей».
-- `model-factory-workspace-api.md`, `spectrum-v1-location-path.md` — часть
-  проблем снимется новым API `Navigator`/`storage`.
+- `done/model-factory-workspace-api.md`, `done/spectrum-v1-location-path.md` —
+  проблемы сняты новым API (закрыты в фазе 4).
