@@ -7,10 +7,8 @@ from returns.pipeline import is_successful
 from returns.result import Failure
 
 from AstraBox import Astra
-from AstraBox.Models.EquModel import EquModel
-from AstraBox.Models.ExpModel import ExpModel
-from AstraBox.WorkSpace import WorkSpace
 from AstraBox.Task import Task
+from astra_box.workspace_compat import WorkspaceAdapter
 
 import traceback
 
@@ -38,7 +36,7 @@ def get_exception_traceback(e, num_frames=3):
     # Возвращаем объединённую строку
     return "\n".join(lines)
 
-def create_race_zip(work_space: WorkSpace, task: Task):
+def create_race_zip(work_space: WorkspaceAdapter, task: Task):
     print('create_race_zip')
     res = work_space.join_path('race_data.zip')
     if is_successful(res): 
@@ -69,7 +67,7 @@ def model_dump_to_zip(zip, model, file_name):
     dump = model.model_dump_json(indent= 2)
     zip.writestr(file_name, dump)
 
-def prepare_task_zip(work_space: WorkSpace, task: Task, zip_file):
+def prepare_task_zip(work_space: WorkspaceAdapter, task: Task, zip_file):
 
     with ZipFile(zip_file, 'w', compression= zipfile.ZIP_DEFLATED, compresslevel = 2) as zip:
         zip.comment = bytes(task.title,'UTF-8')
