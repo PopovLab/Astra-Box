@@ -1,0 +1,28 @@
+# TODO — баги и техдолг Astra-Box
+
+Каталог с планом работ. Один файл = одна тема: контекст, задачи, открытые
+вопросы. Этот `README.md` — точка входа и индекс со статусами. Выполненные
+темы переносятся в `done/` (файл сохраняется как история решений).
+
+Темы вынесены из раздела «Известные баги и техдолг» в `AGENTS.md`.
+
+## Статусы
+
+`[ ]` — не начато, `[~]` — в работе, `[x]` — готово.
+
+## Индекс
+
+### Баги
+
+| Файл | Тема | Статус |
+|---|---|---|
+| [`model-factory-workspace-api.md`](model-factory-workspace-api.md) | `ModelFactory` вызывает несуществующие функции модуля `WorkSpace` | `[ ]` |
+| [`spectrum-v1-location-path.md`](spectrum-v1-location-path.md) | `_v1`-модули ссылаются на удалённую `WorkSpace.get_location_path()` | `[ ]` |
+| [`done/window-os-import.md`](done/window-os-import.md) | В `Window.py` не хватало `import os` (исправлено в 0.3.1) | `[x]` |
+
+### Техдолг / рефакторинг
+
+| Файл | Тема | Статус |
+|---|---|---|
+| [`legacy-duplicate-modules.md`](legacy-duplicate-modules.md) | Мёртвые дубли `AstraBox/Kernel.py`, `AstraBox/WSL.py` | `[ ]` |
+| [`main-py-unused-imports.md`](main-py-unused-imports.md) | Неиспользуемые импорты в `main.py` | `[ ]` |

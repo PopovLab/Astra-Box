@@ -163,25 +163,17 @@ docs/                       документация (README.md — описан
 - **Не добавляй** новые внешние зависимости без обновления `pyproject.toml`
   и `uv.lock`.
 
-## Известные баги и техдолг (кандидаты на исправление)
+## Известные баги и техдолг
 
-- `AstraBox/Window.py` — методы `open_doc`/`show_about` используют `os`, но
-  `import os` отсутствует (NameError при вызове Help).
-- `AstraBox/Models/ModelFactory.py` — `get`, `get2`, `delete_model` вызывают
-  несуществующие функции уровня модуля `WorkSpace.folder_content/folder/refresh_folder`.
-  В `WorkSpace.py` это **методы класса** `WorkSpace`, а не функции модуля.
-  Затрагивает старый путь RT v1 (`RaceZip.prepare_task_zip`, ветка `task.rt`).
-- `AstraBox/Models/SpectrumModel_v1.py`, `AstraBox/Views/SpectrumView_v1.py` —
-  ссылаются на удалённую `WorkSpace.get_location_path()` (закомментирована в
-  `WorkSpace.py`).
-- `main.py` импортирует `Window` и `History` без использования.
-- `AstraBox/Kernel.py` — мёртвый код, ссылается на `WorkSpace.folder` как на функцию.
-
-При исправлении этих мест — обновляй этот раздел.
+Вынесены в каталог [`TODO/`](TODO/README.md): один файл = одна тема,
+индекс со статусами — `TODO/README.md`, выполненные — в `TODO/done/`.
+Правки в `TODO/` не требуют одобрения (см. «Правила для агента»).
+При закрытии темы переноси файл в `TODO/done/` и обновляй индекс.
 
 ## Git
 
-- Основная ветка — `main`; версии помечены ветками `v.0.1.0`, `v.0.2.1`, `v.0.3.0`.
+- Основная ветка — `main`; разработка — в `dev`.
+- Версии помечаются тегами (`v0.3.1`); исторически — ветками `v.0.1.0`, `v.0.2.1`, `v.0.3.0`.
 - Осмысленные коммиты; `CHANGELOG.md` ведётся на русском.
 - `data/*` в git не хранится (см. `data/.gitignore`), кроме самого `.gitignore`.
 - Не коммить `logs/`, `__pycache__/`, `*.log`, `.venv/`.
