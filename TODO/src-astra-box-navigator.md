@@ -105,7 +105,9 @@ src/astra_box/
 
 - [x] Фаза 0: `pytest` + тесты поведения `WorkSpace` (`tests/test_workspace.py`,
       22 теста). Добавлена dev-зависимость `pytest`, шаг pytest в DoD `AGENTS.md`.
-- [ ] Фаза 1: порт `common/` (`fsprobe`, `shell`, `wsl`) в `src/astra_box/`.
+- [x] Фаза 1: порт `common/` (`fsprobe`, `shell`, `wsl`) в `src/astra_box/`
+      (+ `tests/test_common.py`, `pythonpath = ["src"]` в `pyproject.toml`).
+      `settings.py` не переносим (см. вопрос 4).
 - [ ] Фаза 2: `navigator.py` + headless-тесты.
 - [ ] Фаза 3: `storage.py` + адаптер `WorkSpace`-совместимости.
 - [ ] Фаза 4: миграция потребителей (`App` → `Window` → `Pages` → `Views`).
