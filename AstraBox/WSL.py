@@ -1,3 +1,5 @@
+# УСТАРЕВШИЙ МОДУЛЬ. Актуальная реализация работы с WSL — core/wsl.py (WSLRunner).
+# Этот файл никем не импортируется и оставлен только для истории. Не развивать.
 import os
 import logging
 import subprocess
@@ -246,4 +248,4 @@ if __name__ == '__main__':
     
     wp = win_wsl_path('/home/tmp8')
     print(wp)
-    put("d:\spcpz.dat",'/home/tmp8/ASTRA-6/a4')
+    put(r"d:\spcpz.dat", '/home/tmp8/ASTRA-6/a4')

@@ -1,3 +1,5 @@
+# УСТАРЕВШИЙ МОДУЛЬ. Актуальная реализация запуска ASTRA — core/kernel.py.
+# Этот файл никем не импортируется и оставлен только для истории. Не развивать.
 #from re import T
 import tkinter as tk
 #from asyncio.windows_events import NULL
