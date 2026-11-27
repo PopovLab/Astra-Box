@@ -8,6 +8,10 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 class VerticalNavigationToolbar2Tk(NavigationToolbar2Tk):
    def __init__(self, canvas, window):
       super().__init__(canvas, window, pack_toolbar=False)
+      # matplotlib >= 3.11 фиксирует высоту горизонтального тулбара
+      # (height=50 + pack_propagate(False)); для вертикального это обрезает
+      # кнопки, поэтому возвращаем авто-размер по содержимому.
+      self.pack_propagate(True)
 
    # override _Button() to re-pack the toolbar button in vertical direction
    def _Button(self, text, image_file, toggle, command):
