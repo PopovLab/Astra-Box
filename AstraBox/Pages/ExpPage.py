@@ -4,7 +4,6 @@ from tkinter.scrolledtext import ScrolledText
 from AstraBox.Views.HeaderPanel import HeaderPanel
 import AstraBox.Models.ModelFactory as ModelFactory
 import AstraBox.Models.RootModel as RootModel
-import AstraBox.WorkSpace as WorkSpace
 from AstraBox.Views.TextView import TextView
 from AstraBox.Views.ScalarVarsView import ScalarVarsView
 

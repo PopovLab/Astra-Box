@@ -13,7 +13,6 @@ from AstraBox.Views.SpectrumView import GaussianSpectrumView, ScatterSpectrumVie
 import AstraBox.Widgets as Widgets
 from AstraBox.Views.FRTCView import FRTCView
 import AstraBox.Models.ModelFactory as ModelFactory
-import AstraBox.App as App
 
 
 class SpectrumPage(ttk.Frame):
@@ -69,7 +68,10 @@ class SpectrumPage(ttk.Frame):
 
     def clone_model(self):
         self.update_model()
-        App.clone_model(self.model)
+        work_space = self.winfo_toplevel().work_space  # type: ignore
+        self.model.rename()
+        work_space.save_model(self.model)
+        work_space.refresh_folder(type(self.model).__name__)
         
     def save_model(self):
         self.update_model()

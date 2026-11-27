@@ -9,7 +9,6 @@ from AstraBox.Views.HeaderPanel import HeaderPanel
 import AstraBox.Widgets as Widgets
 import AstraBox.Views.SpectrumView_v1 as SpectrumView_v1
 import AstraBox.Models.ModelFactory as ModelFactory
-import AstraBox.WorkSpace as WorkSpace
 
 
 class RadioPanel(ttk.Frame):

@@ -143,8 +143,6 @@ def test_md_print():
     md = rich.markdown.Markdown(MARKDOWN)
     console.print(md)
 
-import AstraBox.WorkSpace as WorkSpace
-
 class ReadMePage(ttk.Frame):
     def __init__(self, master) -> None:
         super().__init__(master)        

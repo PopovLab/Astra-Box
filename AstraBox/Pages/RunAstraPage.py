@@ -15,7 +15,6 @@ from AstraBox.Views.LogConsole import LogConsole
 import AstraBox.Models.AstraProfiles
 from AstraBox.Widgets import StringBox
 import AstraBox.Config as Config
-import AstraBox.WorkSpace as WorkSpace
 from AstraBox.ToolBox.ComboBox import ComboBox
 
 import AstraBox.ToolBox.ImageButton as ImageButton

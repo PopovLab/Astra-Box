@@ -164,8 +164,8 @@ class RacePage(ttk.Frame):
         cmt = self.var_comment.get()
         self.model.write_comment(cmt)
         self.folder_item.comment = cmt
-        if not self.folder_item.on_update is None:
-                self.folder_item.on_update()
+        work_space = self.winfo_toplevel().work_space  # type: ignore
+        work_space.refresh_folder('RaceModel')
 
     def delete_model(self):
         if self.folder_item.remove():
