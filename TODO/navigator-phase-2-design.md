@@ -1,6 +1,7 @@
 # Фаза 2: дизайн `navigator.py` (`Navigator` / `LayerNavigator` / `WorkspaceNavigator`)
 
-Статус: `[ ]` — дизайн на согласовании. Родительская тема —
+Статус: `[x]` — реализовано (`src/astra_box/navigator.py` +
+`tests/test_navigator.py`). Родительская тема —
 [`src-astra-box-navigator.md`](src-astra-box-navigator.md).
 
 ## Цель фазы
@@ -175,12 +176,13 @@ class WorkspaceNavigator:
    `dir` убрано.
 2. **Reverse-сортировка:** `items(reverse=False)`; навигатор сортирует,
    потребитель (GUI) передаёт `reverse=True` для `races`.
+3. **`items()` возвращает `Path`** (имя = `p.name`). Вью-модель с `comment` —
+   уровень GUI/storage, не навигатора.
+4. **Служебные `tmp`/`spectrum_data`/`doc`** — методы фасада
+   `WorkspaceNavigator`.
 5. **Имя фасада:** `WorkspaceNavigator`.
 
 ## Открытые вопросы
 
-3. **`items()` — `Path` или `(name, Path)`**: сейчас планируется `Path`
-   (имя = `p.name`). Для `races` позже может понадобиться вью-модель с
-   `comment` — подтверждаем, что это уровень GUI/storage, не навигатора.
-4. **Служебные `tmp`/`spectrum_data`/`doc`** — методы фасада или отдельный
-   `ServiceNavigator`?
+Нет — все решены. Реализация: `src/astra_box/navigator.py`,
+тесты — `tests/test_navigator.py` (16 тестов).

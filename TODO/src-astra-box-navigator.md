@@ -110,7 +110,8 @@ src/astra_box/
 - [x] Фаза 1: порт `common/` (`fsprobe`, `shell`, `wsl`) в `src/astra_box/`
       (+ `tests/test_common.py`, `pythonpath = ["src"]` в `pyproject.toml`).
       `settings.py` не переносим (см. вопрос 4).
-- [ ] Фаза 2: `navigator.py` + headless-тесты — дизайн в
+- [x] Фаза 2: `navigator.py` + headless-тесты — `src/astra_box/navigator.py`,
+      `tests/test_navigator.py` (16 тестов). Дизайн —
       [`navigator-phase-2-design.md`](navigator-phase-2-design.md).
 - [ ] Фаза 3: `storage.py` + адаптер `WorkSpace`-совместимости.
 - [ ] Фаза 4: миграция потребителей (`App` → `Window` → `Pages` → `Views`).
