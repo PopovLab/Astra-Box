@@ -1,9 +1,12 @@
 import tkinter as tk
 import tkinter.ttk as ttk
 import tkinter.messagebox as messagebox
+from tkinter import filedialog
+
 from AstraBox.Window import Windows
-import AstraBox.WorkSpace as WorkSpace
 import AstraBox.History as History
+from astra_box.workspace_compat import WorkspaceAdapter
+from astra_box.workspace_layers import WorkspaceNavigator
 
 class App(tk.Tk):
     def __init__(self):
@@ -46,11 +49,19 @@ class App(tk.Tk):
     def create_window(self, work_space_location):
         """Creates a new application window."""
 
-        if work_space_location:
-            work_space = WorkSpace.WorkSpace(work_space_location)
-            History.add_new(work_space_location)
-        else:
-            work_space = WorkSpace.WorkSpace()
+        if not work_space_location:
+            # Нет истории — просим выбрать рабочую папку (раньше здесь
+            # создавался сломанный пустой WorkSpace()).
+            work_space_location = filedialog.askdirectory(
+                title="ASTRA Box — выберите рабочую папку"
+            )
+            if not work_space_location:
+                messagebox.showinfo("Astra Box", "Рабочая папка не выбрана.")
+                self.destroy()
+                return
+
+        work_space = WorkspaceAdapter(WorkspaceNavigator(work_space_location))
+        History.add_new(work_space_location)
 
         window = Windows(self, work_space)
 

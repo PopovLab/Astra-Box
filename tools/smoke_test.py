@@ -21,8 +21,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+SRC = ROOT / "src"
+for _path in (ROOT, SRC):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 failures: list[tuple[str, BaseException]] = []
 
@@ -78,21 +80,46 @@ def model_factory_check() -> None:
     assert model is not None, "create_spectrum_model('gauss') returned None"
 
 
+def navigator_check() -> None:
+    from astra_box.workspace_layers import WorkspaceNavigator
+
+    with tempfile.TemporaryDirectory() as tmp:
+        nav = WorkspaceNavigator(tmp).ensure()
+        assert nav.is_workspace(), "WorkspaceNavigator.is_workspace() is False"
+        for layer in (nav.exp, nav.equ, nav.sbr, nav.races):
+            assert layer.exists(), f"layer {layer.NAME} was not created"
+
+
+def adapter_check() -> None:
+    from astra_box.workspace_compat import WorkspaceAdapter
+    from astra_box.workspace_layers import WorkspaceNavigator
+
+    with tempfile.TemporaryDirectory() as tmp:
+        adapter = WorkspaceAdapter(WorkspaceNavigator(tmp), confirm=lambda _: True)
+        assert adapter.location == tmp, adapter.location
+        assert adapter.folder("ExpModel") is not None, "folder('ExpModel') == None"
+
+
 def main() -> int:
-    print("[1/5] imports")
+    print("[1/6] imports")
     check("import AstraBox.*", lambda: import_package_tree("AstraBox"))
     check("import core.*", lambda: import_package_tree("core"))
+    check("import astra_box.*", lambda: import_package_tree("astra_box"))
 
-    print("[2/5] workspace")
+    print("[2/6] workspace (legacy)")
     check("create WorkSpace in temp dir", workspace_check)
 
-    print("[3/5] Task")
+    print("[3/6] navigator + adapter")
+    check("WorkspaceNavigator ensure/layers", navigator_check)
+    check("WorkspaceAdapter folder()", adapter_check)
+
+    print("[4/6] Task")
     check("Task dump/load round-trip", task_roundtrip_check)
 
-    print("[4/5] Config")
+    print("[5/6] Config")
     check("Config.get()", config_check)
 
-    print("[5/5] ModelFactory")
+    print("[6/6] ModelFactory")
     check("create_spectrum_model('gauss')", model_factory_check)
 
     print()
