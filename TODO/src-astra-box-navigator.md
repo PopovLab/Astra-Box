@@ -108,7 +108,8 @@ src/astra_box/
 - [x] Фаза 1: порт `common/` (`fsprobe`, `shell`, `wsl`) в `src/astra_box/`
       (+ `tests/test_common.py`, `pythonpath = ["src"]` в `pyproject.toml`).
       `settings.py` не переносим (см. вопрос 4).
-- [ ] Фаза 2: `navigator.py` + headless-тесты.
+- [ ] Фаза 2: `navigator.py` + headless-тесты — дизайн в
+      [`navigator-phase-2-design.md`](navigator-phase-2-design.md).
 - [ ] Фаза 3: `storage.py` + адаптер `WorkSpace`-совместимости.
 - [ ] Фаза 4: миграция потребителей (`App` → `Window` → `Pages` → `Views`).
 - [ ] Фаза 5: удаление старых `WorkSpace`/`App`, packaging, `AGENTS.md`.
@@ -201,6 +202,7 @@ src/astra_box/
 
 ## Связь
 
+- Дизайн фазы 2: [`navigator-phase-2-design.md`](navigator-phase-2-design.md).
 - Внешний образец: `D:\Code\Wave2D\wave2d-visualizer\src\common`
   (`navigator.py`, `settings.py`, `fsprobe.py`, `shell.py`, `wsl.py`).
 - `AGENTS.md` — карта кода, конвенции, «Активная vs устаревшая реализация».
