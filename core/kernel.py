@@ -8,7 +8,7 @@ from returns.pipeline import is_successful
 
 from AstraBox import Config, RaceZip
 from AstraBox.Task import Task, TaskList
-from AstraBox.WorkSpace import WorkSpace
+from astra_box.workspace_compat import WorkspaceAdapter
 from core import wsl
 
 class Kernel:
@@ -93,7 +93,7 @@ class Kernel:
                     self.log.info(f"Цикл на {s} шагов с паузой {d} сек.")
                     self._run_test(s, d)
 
-                case {"work_space": WorkSpace() as w, "task": Task() as t, "options": str(o)}:
+                case {"work_space": WorkspaceAdapter() as w, "task": Task() as t, "options": str(o)}:
                     self._run_astra(w, t, o)
 
                 case _:
@@ -116,7 +116,7 @@ class Kernel:
         self.log.info("Вычисления успешно завершены")
 
 
-    def _run_astra(self, work_space:WorkSpace, task:Task , options:str) -> None:
+    def _run_astra(self, work_space: WorkspaceAdapter, task: Task, options: str) -> None:
 
         self.log.info("try start ASTRA")
         runner = wsl.create_runner(self.log)
