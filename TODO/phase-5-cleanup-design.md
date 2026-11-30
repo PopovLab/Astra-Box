@@ -80,10 +80,10 @@ astra_box` работает без хаков), и обновить `AGENTS.md`.
 
 1. ✅ `core/kernel.py` → `WorkspaceAdapter`; убрать `WorkSpace` (коммит
    `fix(kernel): use WorkspaceAdapter in Kernel dispatch…`).
-2. Удалить `AstraBox/Kernel.py`, `AstraBox/WSL.py`,
+2. ✅ Удалить `AstraBox/Kernel.py`, `AstraBox/WSL.py`,
    `AstraBox/Models/ModelFactory.py`, `AstraBox/WorkSpace.py`; мёртвый импорт в
    `FRTCPage`; удалить `tests/test_workspace.py`; почистить `smoke_test.py`
-   (детально — см. ниже).
+   (коммит `refactor(legacy): remove dead Kernel/WSL/ModelFactory/WorkSpace…`).
 3. RT v1 — по решению Q1.
 4. Packaging — по решению Q2; снять bootstrap `src` в `sys.path`.
 5. `AGENTS.md` (карта, таблица «активная/устаревшая», DoD) + статусы `TODO/`.
