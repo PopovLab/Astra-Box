@@ -78,13 +78,80 @@ astra_box` работает без хаков), и обновить `AGENTS.md`.
 
 ## Порядок шагов (каждый — зелёный коммит)
 
-1. `core/kernel.py` → `WorkspaceAdapter`; убрать `WorkSpace`.
+1. ✅ `core/kernel.py` → `WorkspaceAdapter`; убрать `WorkSpace` (коммит
+   `fix(kernel): use WorkspaceAdapter in Kernel dispatch…`).
 2. Удалить `AstraBox/Kernel.py`, `AstraBox/WSL.py`,
    `AstraBox/Models/ModelFactory.py`, `AstraBox/WorkSpace.py`; мёртвый импорт в
-   `FRTCPage`; удалить `tests/test_workspace.py`; почистить `smoke_test.py`.
+   `FRTCPage`; удалить `tests/test_workspace.py`; почистить `smoke_test.py`
+   (детально — см. ниже).
 3. RT v1 — по решению Q1.
 4. Packaging — по решению Q2; снять bootstrap `src` в `sys.path`.
 5. `AGENTS.md` (карта, таблица «активная/устаревшая», DoD) + статусы `TODO/`.
+
+## Шаг 2 — детальный план (удаление легаси)
+
+Цель: убрать последние живые ссылки на старый workspace-слой и мёртвые дубли
+ядра. Все правки — в **одном** коммите (модули импортируют друг друга).
+
+### Карта ссылок (проверено grep)
+
+Живые ссылки на удаляемое:
+
+- `AstraBox/Kernel.py` → `from AstraBox.Models import ModelFactory` (стр. 17),
+  `import AstraBox.WorkSpace as WorkSpace` (19), `import AstraBox.WSL as WSL` (22);
+  вызов несуществующего `ModelFactory.prepare_task_zip` (169).
+- `AstraBox/Models/ModelFactory.py` → `import AstraBox.WorkSpace as WorkSpace`
+  (17) и обращения к `WorkSpace.folder/...` — старый API, которого уже нет.
+- `tools/smoke_test.py` → `from AstraBox.WorkSpace import WorkSpace` (49),
+  `from AstraBox.Models import ModelFactory` (77).
+- `tests/test_workspace.py` → `from AstraBox.WorkSpace import FolderItem, WorkSpace` (22).
+
+Комментарии-реликты (убрать — нужно для DoD-grep «пусто»):
+`AstraBox/Models/FRTCModel.py:9` (`#import AstraBox.WorkSpace`),
+`AstraBox/Pages/RunAstraPage.py:14` (`#import AstraBox.Kernel`),
+`AstraBox/Pages/TextPage.py:39` (`#if ModelFactory…`),
+`AstraBox/RaceZip.py:133` (закомментированный `ModelFactory.load`),
+`AstraBox/Dialogs/Setting.py:31,40` (`#loc = WorkSpace…`).
+
+Доказательство «мёртвости»: `AstraBox/Kernel.py`/`AstraBox/WSL.py` не
+импортируются нигде, кроме друг друга; `ModelFactory` не используется живым
+кодом (только `Kernel.py` + smoke); после шага 1 `core/kernel.py` больше не
+импортирует `WorkSpace`.
+
+### Правки (по файлам)
+
+1. **`tools/smoke_test.py`**
+   - удалить `workspace_check()` (импорт `WorkSpace`) и секцию
+     `[2/6] workspace (legacy)`;
+   - `model_factory_check()` → заменить на проверку через новый API:
+     `nav = WorkspaceNavigator(tmp).ensure(); nav.create('SpectrumModel', 'gauss')`
+     (класс `ModelFactory` удаляется);
+   - перенумеровать секции `[N/6]` → `[N/4]`;
+   - блок `pythonpath`-bootstrap `src` **не трогать** (снятие — шаг 4).
+2. **`tests/test_workspace.py`** — удалить файл (поведение покрыто
+   `tests/test_workspace_compat.py`).
+3. **`AstraBox/Pages/FRTCPage.py`** — убрать мёртвый `import AstraBox.App as App`
+   (стр. 10; `App.*` в файле не вызывается).
+4. Убрать комментарии-реликты из списка выше.
+5. **Удалить файлы**: `AstraBox/Kernel.py`, `AstraBox/WSL.py`,
+   `AstraBox/Models/ModelFactory.py`, `AstraBox/WorkSpace.py`.
+
+### Требования к порядку
+
+- Всё — в **одном** коммите: `smoke_test.py` импортирует
+  `WorkSpace`/`ModelFactory`, а `import_package_tree("AstraBox")` обходит
+  `Kernel.py`/`WSL.py`/`ModelFactory.py`. Удаление по частям → красный smoke.
+- Перед удалением убедиться, что шаг 1 применён: иначе `core/kernel.py` дёрнет
+  удалённый `WorkSpace`.
+
+### Проверка шага 2
+
+- `compileall -q AstraBox core src main.py` → 0;
+- `python tools\smoke_test.py` → `ALL OK`;
+- `pytest tests` → зелёные;
+- `grep -rn "AstraBox\.WorkSpace\|AstraBox\.Kernel\|AstraBox\.WSL\|\bModelFactory\b" AstraBox core tools tests` — пусто;
+- **вручную** (дисплей + WSL/ASTRA): запуск расчёта из GUI — сценарий, который
+  затронет удаление `WorkSpace`, проверить отдельно.
 
 ## DoD фазы 5
 
