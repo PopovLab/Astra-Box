@@ -36,44 +36,33 @@ class ConfigPanel(ttk.Frame):
         self.exp_combo.grid(row=1, column=0,  padx=2, sticky= tk.E + tk.W)
         self.equ_combo = ComboBox(self, 'Equ:', work_space.get_folder_content_list('EquModel'))
         self.equ_combo.grid(row=1, column=1,  padx=2, sticky=tk.E + tk.W)
-        fcl =  work_space.get_folder_content_list('RTModel')
-        print(fcl)
-        if len(fcl)>0:
-            self.rt_combo = ComboBox(self, 'Ray tracing:', fcl)
-            self.rt_combo.grid(row=1, column=2,  padx=2, sticky= tk.E + tk.W)
-        else:
-            self.rt_combo= None
 
         fcl =  work_space.get_folder_content_list('FRTCModel')
         if len(fcl)>0:
             self.frtc_combo = ComboBox(self, 'FRTC:', fcl)
-            self.frtc_combo.grid(row=1, column=3,  padx=2, sticky= tk.E + tk.W)
+            self.frtc_combo.grid(row=1, column=2,  padx=2, sticky= tk.E + tk.W)
         else:
             self.frtc_combo= None            
 
         fcl =  work_space.get_folder_content_list('SpectrumModel')
         if len(fcl)>0:
             self.spm_combo = ComboBox(self, 'Spectrum:', fcl)
-            self.spm_combo.grid(row=1, column=4,  padx=2, sticky= tk.E + tk.W)
+            self.spm_combo.grid(row=1, column=3,  padx=2, sticky= tk.E + tk.W)
         else:
             self.spm_combo= None
         self.astra_combo = ComboBox(self, 'Astra profiles:', Config.get_astra_profile_list(), width=15)
-        self.astra_combo.grid(row=1, column=5,  padx=2, sticky= tk.E + tk.W)
+        self.astra_combo.grid(row=1, column=4,  padx=2, sticky= tk.E + tk.W)
       
         self.btn = ImageButton.create(self, '4231901.png', self.open_config)
-        self.btn.grid(row=1, column=6,  padx=5, sticky= tk.E + tk.W)
+        self.btn.grid(row=1, column=5,  padx=5, sticky= tk.E + tk.W)
 
         self.columnconfigure(0, weight=1)    
         self.columnconfigure(1, weight=1)    
         self.columnconfigure(2, weight=1)    
-        self.columnconfigure(3, weight=1)    
-        self.columnconfigure(4, weight=1)   
+        self.columnconfigure(3, weight=1)   
 
         self.exp_combo.set(last_task.exp)
         self.equ_combo.set(last_task.equ)
-        if self.rt_combo:
-            if last_task.rt:
-                self.rt_combo.set(last_task.rt)
         if self.frtc_combo:
             if last_task.frtc:
                 self.frtc_combo.set(last_task.frtc)
@@ -91,8 +80,6 @@ class ConfigPanel(ttk.Frame):
         task = Task(exp= self.exp_combo.get(), equ= self.equ_combo.get())
         print(task.name)
         task.title= self.entry.get()
-        if self.rt_combo:
-            task.rt= self.rt_combo.get()
         if self.frtc_combo:
             task.frtc= self.frtc_combo.get()
         if self.spm_combo:

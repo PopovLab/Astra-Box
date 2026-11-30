@@ -24,9 +24,7 @@ from AstraBox.RaceTab.RaceView import RadialDataView
 from AstraBox.RaceTab.EquilibriumTabView import EquilibriumTabView
 from AstraBox.RaceTab.RaceView import RadialDrivenCurrentView
 from AstraBox.RaceTab.LHCDRadialTabView import LHCDRadialDataView
-from AstraBox.RaceTab.SpectrumView import SpectrumView
 from AstraBox.RaceTab.SpectrumTabView import SpectrumTabView
-from AstraBox.RaceTab.RaceView import RTResultView
 from AstraBox.RaceTab.RaceView import DrivenCurrentView
 from AstraBox.RaceTab.RaceView import ExecTimeView
 from AstraBox.Views.LogConsole import LogConsole
@@ -95,14 +93,8 @@ class FRTCBook(ttk.Notebook):
                 frtc_view = FRTCView(self, model.frtc_model.unwrap(), state= 'disabled')
                 self.add(frtc_view, text="FRTC Param", underline=0, sticky=tk.NE + tk.SW)      
 
-        if model.version == 'v1':
-            tab_view = SpectrumView(self, model= model)
-        else:
-            tab_view = SpectrumTabView(self, model= model)            
+        tab_view = SpectrumTabView(self, model= model)
         self.add(tab_view, text="Spectrum View", underline=0, sticky=tk.NE + tk.SW)      
-
-        rt_result_view = RTResultView(self, model= model)
-        self.add(rt_result_view, text="RT Result", underline=0, sticky=tk.NE + tk.SW)   
 
         dc_view = DrivenCurrentView(self, model= model)
         self.add(dc_view, text="Driven Current", underline=0, sticky=tk.NE + tk.SW)   

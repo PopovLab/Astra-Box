@@ -1,6 +1,6 @@
 # Фаза 5: удаление легаси, packaging, `AGENTS.md`
 
-Статус: `[ ]` — дизайн на согласовании. Родительская тема —
+Статус: `[~]` — шаги 1–3 сделаны; осталось packaging (Q2, шаг 4) и финальные статусы. Родительская тема —
 [`src-astra-box-navigator.md`](src-astra-box-navigator.md).
 Опирается на завершённую фазу 4 —
 [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md).
@@ -64,6 +64,11 @@ astra_box` работает без хаков), и обновить `AGENTS.md`.
 Рекомендация: **(A)**, если ray tracing (`RTModel`) в проекте больше не нужен;
 иначе **(C)**.
 
+**Решение (принято): (A)** — RT-стек удалён полностью. Старые архивы
+результатов (v1) больше не открываются: `RaceModel.load_model_data` бросает
+понятную ошибку. `TrajectoryView_v1`/`ToolBox/TrajectoryPlot.py` **не** тронуты
+(это формат файлов траекторий ASTRA, а не RT).
+
 ### Q2. Packaging
 
 - **(A) Минимально:** в `pyproject.toml`
@@ -84,7 +89,7 @@ astra_box` работает без хаков), и обновить `AGENTS.md`.
    `AstraBox/Models/ModelFactory.py`, `AstraBox/WorkSpace.py`; мёртвый импорт в
    `FRTCPage`; удалить `tests/test_workspace.py`; почистить `smoke_test.py`
    (коммит `refactor(legacy): remove dead Kernel/WSL/ModelFactory/WorkSpace…`).
-3. RT v1 — по решению Q1.
+3. ✅ RT v1 удалён по решению Q1=A (коммит `refactor(rt): remove legacy ray tracing stack`).
 4. Packaging — по решению Q2; снять bootstrap `src` в `sys.path`.
 5. `AGENTS.md` (карта, таблица «активная/устаревшая», DoD) + статусы `TODO/`.
 

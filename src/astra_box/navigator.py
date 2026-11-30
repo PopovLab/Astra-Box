@@ -18,7 +18,6 @@
     <root>/exp/*.exp
     <root>/equ/*.equ
     <root>/sbr/*.f|*.f90
-    <root>/ray_tracing/*.rt
     <root>/frtc/*.frtc
     <root>/spectrum/*.spm
     <root>/races/*.zip  (+ файл last_task)

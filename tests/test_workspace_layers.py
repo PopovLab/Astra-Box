@@ -11,7 +11,6 @@ from returns.pipeline import is_successful
 
 from AstraBox.Models.ExpModel import ExpModel
 from AstraBox.Models.FRTCModel import FRTCModel
-from AstraBox.Models.RTModel import RTModel
 from AstraBox.Models.SpectrumModel_v2 import SpectrumModel
 from AstraBox.Task import Task
 from astra_box.navigator import LayerNavigator, RacesNavigator
@@ -99,19 +98,6 @@ def test_spectrum_create_save_load(tmp_path):
     res = nav.spectrum.load(saved)
     assert is_successful(res)
     assert res.unwrap().name == model.name
-
-
-# --- RTModel (json через save_to_json) -----------------------------------
-
-def test_rt_save_load(tmp_path):
-    nav = make_nav(tmp_path)
-    nav.rt.ensure()
-    model = RTModel(name="rt_test")
-    saved = nav.rt.save(model)
-    assert saved == tmp_path / "ray_tracing" / "rt_test.rt"
-    loaded = nav.rt.load(saved)
-    assert isinstance(loaded, RTModel)
-    assert loaded.name == "rt_test"
 
 
 # --- диспетчеризация ------------------------------------------------------

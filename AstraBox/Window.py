@@ -12,7 +12,6 @@ import AstraBox.Views.RackFrame as RackFrame
 from AstraBox.Views.ContentFrame import ContentFrame
 
 from AstraBox.Pages.EmptyPage import EmptyPage
-from AstraBox.Pages.RayTracingPage import RayTracingPage
 from AstraBox.Pages.ExpPage import ExpPage
 from AstraBox.Pages.TextPage import TextPage
 from AstraBox.Pages.RacePage import RacePage
@@ -160,9 +159,6 @@ class Windows(tk.Toplevel):
                   page = TextPage(self.content_frame, folder_item)                   
             case 'RaceModel':
                 page = RacePage(self.content_frame, folder_item)                 
-            case 'RTModel':
-                model = self.work_space.nav.load(folder_item.path)
-                page = RayTracingPage(self.content_frame, folder_item, model)                  
             case 'FRTCModel':
                 page = FRTCPage(self.content_frame, folder_item)                    
             case 'SpectrumModel':

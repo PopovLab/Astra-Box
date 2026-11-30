@@ -1,5 +1,3 @@
-import encodings
-import json
 from zipfile import ZipFile
 import zipfile
 
@@ -53,12 +51,6 @@ def create_race_zip(work_space: WorkspaceAdapter, task: Task):
     return res
 
         
-def pack_model_to_zip(zip, model):
-    if model:
-        file_name = model.get_dest_path()        
-        data = model.get_text()
-        zip.writestr(file_name,data)
-
 def make_folders(zip: ZipFile):
     for key, folder in Astra.data_folder.items():
         zip.mkdir(folder)
@@ -87,45 +79,30 @@ def prepare_task_zip(work_space: WorkspaceAdapter, task: Task, zip_file):
         equ_model = work_space.load_model(task.equ)
         zip.writestr(f"equ/{task.equ}", equ_model.text)            
 
-        if task.rt is not None: # старая версия модели v1
-            rt_model = work_space.nav.layer_for('RTModel').load(task.rt)
-            if rt_model:
-                models  = {
-                'ExpModel' : exp_model.data,
-                'EquModel' : equ_model.data,
-                'name' : task.name
-                }
-                models['RTModel'] = rt_model.data
-                pack_model_to_zip(zip, rt_model)
-                pack_model_to_zip(zip, rt_model.get_spectrum_model())
-                with zip.open( 'race_model.json' , "w" ) as json_file:
-                    json_writer = encodings.utf_8.StreamWriter(json_file) 
-                    # JSON spec literally fixes interchange encoding as UTF-8: https://datatracker.ietf.org/doc/html/rfc8259#section-8.1
-                    json.dump(models, json_writer, ensure_ascii=False, indent=2)                
-        else:# новая версия v2
-            if task.frtc is None: 
-                raise Exception(f"FRTC is not exists")
-            if task.spectrum is None: 
-                raise Exception(f"Spectrum is not exists")
+        # новая версия v2
+        if task.frtc is None: 
+            raise Exception(f"FRTC is not exists")
+        if task.spectrum is None: 
+            raise Exception(f"Spectrum is not exists")
 
-            frtc_model = work_space.load_model(task.frtc)
-            frtc_model.bind(lambda base: model_dump_to_zip(zip, model= base, file_name='frtc_model.json'))
-            frtc_nml = frtc_model.bind(lambda base: base.export_to_nml())
+        frtc_model = work_space.load_model(task.frtc)
+        frtc_model.bind(lambda base: model_dump_to_zip(zip, model= base, file_name='frtc_model.json'))
+        frtc_nml = frtc_model.bind(lambda base: base.export_to_nml())
 
-            res = work_space.load_model(task.spectrum)
-            if is_successful(res):
-                spectrum_model = res.unwrap()
-                model_dump_to_zip(zip, model= spectrum_model, file_name='spectrum_model.json')
-                spm_nml = spectrum_model.export_to_nml()
+        res = work_space.load_model(task.spectrum)
+        if is_successful(res):
+            spectrum_model = res.unwrap()
+            model_dump_to_zip(zip, model= spectrum_model, file_name='spectrum_model.json')
+            spm_nml = spectrum_model.export_to_nml()
 
-                zip.writestr('lhcd/parameters.nml', f"{frtc_nml}\n{spm_nml}")
-                print(spectrum_model)
-                spectrum_data = work_space.load_spectrum_data(spectrum_model)
-                spectrum_text = spectrum_data.bind(lambda base: spectrum_model.spectrum_data_to_text(base))
-                if is_successful(spectrum_text):
-                    zip.writestr('lhcd/spectrum.dat', spectrum_text.unwrap())
-                else:
-                    print(spectrum_text.failure())
+            zip.writestr('lhcd/parameters.nml', f"{frtc_nml}\n{spm_nml}")
+            print(spectrum_model)
+            spectrum_data = work_space.load_spectrum_data(spectrum_model)
+            spectrum_text = spectrum_data.bind(lambda base: spectrum_model.spectrum_data_to_text(base))
+            if is_successful(spectrum_text):
+                zip.writestr('lhcd/spectrum.dat', spectrum_text.unwrap())
+            else:
+                print(spectrum_text.failure())
 
         for key, item in work_space.folder_content('SbrModel').items():
             sbr_model = work_space.load_model(item.path)

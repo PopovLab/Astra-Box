@@ -1,5 +1,14 @@
 # Changelog for Astra-Box
 
+## [Unreleased]
+
+### Removed
+
+- удалён устаревший стек ray tracing: `RTModel`, `SpectrumModel_v1`,
+  `SpectrumView_v1`, `RayTracingPage`, `RTResultPlot`, вкладки RT в просмотре
+  результатов; из `Task` убрано поле `rt`, из workspace — слой `ray_tracing`
+- архивы результатов старого формата (v1) больше не открываются
+
 ## [0.3.2] - 2026-11-28
 
 ### Fixed

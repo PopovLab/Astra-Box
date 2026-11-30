@@ -11,7 +11,6 @@
     ├── ExpLayer       .exp    текст
     ├── EquLayer       .equ    текст
     ├── SbrLayer       .f/.f90 текст
-    ├── RtLayer        .rt     JSON (RTModel, save_to_json)
     ├── FrtcLayer      .frtc   json-dump (pydantic)
     └── SpectrumLayer  .spm    json-dump (pydantic, construct_new)
     RacesLayer(RacesNavigator) .zip  RaceModel + last_task
@@ -31,7 +30,6 @@ from returns.result import Failure, Result, Success
 from AstraBox.Models.EquModel import EquModel
 from AstraBox.Models.ExpModel import ExpModel
 from AstraBox.Models.FRTCModel import FRTCModel
-from AstraBox.Models.RTModel import RTModel
 from AstraBox.Models.RaceModel import RaceModel
 from AstraBox.Models.SbrModel import SbrModel
 from AstraBox.Models.SpectrumModel_v2 import SpectrumModel
@@ -44,7 +42,6 @@ __all__ = [
     "ExpLayer",
     "EquLayer",
     "SbrLayer",
-    "RtLayer",
     "FrtcLayer",
     "SpectrumLayer",
     "RacesLayer",
@@ -131,24 +128,6 @@ class SbrLayer(ModelLayer):
     EXT = (".f", ".f90")
 
 
-class RtLayer(ModelLayer):
-    MODEL = RTModel
-    KIND = "RTModel"
-    NAME = "rt"
-    TITLE = "Ray Tracing Configurations"
-    EXT = (".rt",)
-
-    def load(self, name: str | Path) -> RTModel:
-        return RTModel(path=self._resolve(name))
-
-    def save(self, model: RTModel, name: str | None = None) -> Path:
-        path = self._path_for(model, name)
-        self.ensure()
-        model.path = path
-        model.save_to_json()
-        return path
-
-
 class FrtcLayer(ModelLayer):
     MODEL = FRTCModel
     KIND = "FRTCModel"
@@ -207,8 +186,8 @@ class WorkspaceNavigator:
     """Одна точка входа ко всем слоям workspace и служебным операциям.
 
     Каждому слою соответствует типизированный :class:`ModelLayer` с папкой
-    ``<root>/<SUBDIR>``. Необязательные слои (``ray_tracing``, ``frtc``,
-    ``spectrum``) не создаются автоматически.
+    ``<root>/<SUBDIR>``. Необязательные слои (``frtc``, ``spectrum``)
+    не создаются автоматически.
     """
 
     def __init__(self, root: str | Path) -> None:
@@ -216,7 +195,6 @@ class WorkspaceNavigator:
         self.exp = ExpLayer(self.root / "exp")
         self.equ = EquLayer(self.root / "equ")
         self.sbr = SbrLayer(self.root / "sbr")
-        self.rt = RtLayer(self.root / "ray_tracing")
         self.frtc = FrtcLayer(self.root / "frtc")
         self.spectrum = SpectrumLayer(self.root / "spectrum")
         self.races = RacesLayer(self.root / "races")
@@ -227,7 +205,6 @@ class WorkspaceNavigator:
             self.exp,
             self.equ,
             self.sbr,
-            self.rt,
             self.frtc,
             self.spectrum,
             self.races,

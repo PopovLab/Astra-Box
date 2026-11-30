@@ -20,14 +20,7 @@ from AstraBox.Task import Task, TaskList
 from AstraBox.Models.RootModel import RootModel
 import AstraBox.Models.RadialData as RadialData
 import AstraBox.Models.DataSeries as DataSeries
-from AstraBox.Models.SpectrumModel_v1 import SpectrumModel_v1
 import AstraBox.Astra as Astra
-
-def float_try(str):
-    try:
-        return float(str)
-    except ValueError:
-        return 0.0
 
 class RaceModel(RootModel):
 
@@ -77,35 +70,15 @@ class RaceModel(RootModel):
                     self.task_list = TaskList.load(data)
                     
         else:
-            try:
-                with zipfile.ZipFile(self.race_zip_file) as zip:
-                    with zip.open( 'race_model.json' , "r" ) as json_file:
-                        self.data |= json.load(json_file)
-            except Exception as e:
-                print(f"{type(e).__name__} at line {e.__traceback__.tb_lineno} of {__file__}: \n{e}")
-                print('error')
+            raise Exception("Старый формат архива (v1) больше не поддерживается")
 
 
-    def get_models_dict(self):
-        return {
-            'RaceModel' : self.data,
-            "exp_model" : self.exp_model.data,
-            "equ_model" : self.equ_model.data,
-            "rt_model" : self.rt_model.data,
-        }
-
-    def get_info(self):
-        info = f"Exp: {self.data['ExpModel']['name']} Equ: {self.data['EquModel']['name']}"
-        if 'RTModel' in  self.data:
-            info = info + f" RT: {self.data['RTModel']['name']}"
-        return info
-    
     def read_comment(self):
         try:
             with zipfile.ZipFile(self.race_zip_file) as zip:
                 comment = zip.comment.decode("utf-8")            
         except:
-            comment = 'no comment'#self.get_info()      
+            comment = 'no comment'      
         return comment
 
     def write_comment(self, text:str):
@@ -180,18 +153,6 @@ class RaceModel(RootModel):
         except Exception as error:
             return str(error)
      
-
-    def get_spectrum(self):
-        spectrum_model = SpectrumModel_v1(self.data['RTModel']['setting'])
-        f = spectrum_model.get_dest_path()
-        try:
-            with zipfile.ZipFile(self.race_zip_file) as zip:
-                with zip.open(f) as file:
-                    spectrum_model.read_data(file)       
-        except Exception as error:
-            print(error)
-            spectrum_model.spectrum_data = 'не смог прочитать спектр'
-        return spectrum_model
 
     def read_dc_data(self, fn:str):
         p = pathlib.Path(fn)
@@ -305,32 +266,6 @@ class RaceModel(RootModel):
             with zip.open(f) as file:
                 return DataSeries.read_original_distribution_file(file), time_stamp
 
-
-    def get_rt_result(self, f):
-        p = pathlib.Path(f)
-        #print(p.suffix)
-        #print(p.stem)
-        if p.suffix != '.dat': return
-        time_stamp = float(p.stem)
-        #print(time_stamp)
-        rt_result = { -1: {}, 1: {}}
-
-        with zipfile.ZipFile(self.race_zip_file) as zf:
-            with zf.open(f) as file:
-                header = file.readline().decode("utf-8").split()
-                lines = file.readlines()
-                table = [line.decode("utf-8").split() for line in lines]
-                table = list(filter(None, table))
-                
-                for row in table:
-                    if row[0] == 'iteration' : continue
-                    values = {}
-                    for key, v in zip(header,row):
-                        values[key] = float_try(v)
-                    iteration = int(row[0])
-                    direction = int(row[1])
-                    rt_result[direction][iteration] = values
-        return time_stamp, rt_result, header
 
     def read_trajectory_series(self, fn):
         p = pathlib.Path(fn)

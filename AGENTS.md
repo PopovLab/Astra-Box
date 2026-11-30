@@ -115,12 +115,14 @@ docs/                       документация (README.md — описан
 слои) и `workspace_compat.py` (`WorkspaceAdapter` — адаптер старого API
 `WorkSpace` для `Window`/`Pages`/`Views`/`RaceZip`).
 
-Версии модулей `_v1` / `_v2` (не путать с легаси!):
-- `SpectrumModel_v1.py` / `SpectrumView_v1.py` — старый формат RT-модели
-  (`RTModel`, `RaceModel`, `RayTracingPage`, `SpectrumPage`); **заморожены**
-  (вызовы бросают `NotImplementedError`). Судьба — фаза 5, шаг 3 (см. `TODO/`).
-- `SpectrumModel_v2.py` — новый формат FRTC (`Task.frtc` + `Task.spectrum`).
-- `TrajectoryPlot.py` и `TrajectoryPlot_v2.py` — оба используются в `RaceTab/TrajectoryView.py`.
+Версии модулей `_v2` (не путать с легаси!):
+- `SpectrumModel_v2.py` — формат FRTC (`Task.frtc` + `Task.spectrum`).
+- `TrajectoryPlot.py` и `TrajectoryPlot_v2.py` — оба используются в
+  `RaceTab/TrajectoryView.py` (старый/новый формат файлов траекторий ASTRA).
+
+Стек ray tracing (`RTModel`, `SpectrumModel_v1`, `SpectrumView_v1`,
+`RayTracingPage`, слой `ray_tracing`) **удалён** в фазе 5 — RT больше не
+используется. Архивы результатов старого формата (v1) больше не открываются.
 
 ## Доменная модель и форматы
 
@@ -132,14 +134,13 @@ docs/                       документация (README.md — описан
 | `exp` | `ExpModel` | `.exp` |
 | `equ` | `EquModel` | `.equ` |
 | `sbr` | `SbrModel` | `.f`, `.f90` |
-| `ray_tracing` | `RTModel` | `.rt` |
 | `frtc` | `FRTCModel` | `.frtc` |
 | `spectrum` | `SpectrumModel` | `.spm` |
 | `races` | `RaceModel` | `.zip` (результаты) |
 | `spectrum_data`, `tmp`, `doc` | — | служебные |
 
 **Task** (`AstraBox/Task.py`, pydantic) — единица запуска:
-`name`, `title`, `exp`, `equ`, `rt?`, `frtc?`, `spectrum?`, `astra_profile`.
+`name`, `title`, `exp`, `equ`, `frtc?`, `spectrum?`, `astra_profile`.
 Сохраняется в `races/last_task`, дублируется в `task.json` внутри архива.
 
 **Профили ASTRA** — `data/config.json` (`Config.get_astra_profile`),

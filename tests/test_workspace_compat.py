@@ -31,7 +31,6 @@ def test_location_and_required_folders(tmp_path):
 
 def test_optional_folders_present(tmp_path):
     nav = WorkspaceNavigator(tmp_path)
-    nav.rt.ensure()
     nav.frtc.ensure()
     nav.spectrum.ensure()
     adapter = WorkspaceAdapter(nav, confirm=lambda name: True)
@@ -40,7 +39,6 @@ def test_optional_folders_present(tmp_path):
         "ExpModel",
         "EquModel",
         "SbrModel",
-        "RTModel",
         "FRTCModel",
         "SpectrumModel",
         "RaceModel",

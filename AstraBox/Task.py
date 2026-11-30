@@ -14,7 +14,6 @@ class Task(BaseModel):
     title: str = 'Task'
     exp:   str = ''
     equ:   str = ''
-    rt: Optional[str] = None
     frtc: Optional[str] = None
     spectrum: Optional[str] = None
     astra_profile: str = ''

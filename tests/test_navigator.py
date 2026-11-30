@@ -114,7 +114,6 @@ def test_facade_layer_subdirs(tmp_path):
     assert nav.exp.root == tmp_path / "exp"
     assert nav.equ.root == tmp_path / "equ"
     assert nav.sbr.root == tmp_path / "sbr"
-    assert nav.rt.root == tmp_path / "ray_tracing"
     assert nav.frtc.root == tmp_path / "frtc"
     assert nav.spectrum.root == tmp_path / "spectrum"
     assert nav.races.root == tmp_path / "races"
@@ -123,7 +122,7 @@ def test_facade_layer_subdirs(tmp_path):
 def test_facade_layers_order(tmp_path):
     nav = WorkspaceNavigator(tmp_path)
     assert nav.layers() == [
-        nav.exp, nav.equ, nav.sbr, nav.rt, nav.frtc, nav.spectrum, nav.races,
+        nav.exp, nav.equ, nav.sbr, nav.frtc, nav.spectrum, nav.races,
     ]
 
 
@@ -133,7 +132,6 @@ def test_ensure_only_required(tmp_path):
     assert (tmp_path / "equ").is_dir()
     assert (tmp_path / "sbr").is_dir()
     assert (tmp_path / "races").is_dir()
-    assert not (tmp_path / "ray_tracing").exists()
     assert not (tmp_path / "frtc").exists()
     assert not (tmp_path / "spectrum").exists()
 
