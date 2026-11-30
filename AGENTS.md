@@ -57,7 +57,7 @@ uv run python main.py   # run.bat
 
 ```powershell
 # 1. Синтаксис/байткод всех модулей
-.\.venv\Scripts\python.exe -m compileall -q AstraBox core main.py
+.\.venv\Scripts\python.exe -m compileall -q AstraBox core src main.py
 
 # 2. Headless smoke-тест (импорт всех модулей + базовая доменная логика)
 .\.venv\Scripts\python.exe tools\smoke_test.py
@@ -74,9 +74,8 @@ uv run python main.py   # run.bat
 ```
 main.py                     точка входа: App.App().mainloop()
 AstraBox/
-├── App.py                  tk.Tk (скрытый) + создание окна Windows
+├── App.py                  tk.Tk (скрытый) + создание окна Window
 ├── Window.py               главное окно (Toplevel), меню, роутинг страниц
-├── WorkSpace.py            модель рабочего пространства: Folder / FolderItem
 ├── Task.py                 pydantic-модель задания (единица запуска)
 ├── RaceZip.py              сборка race_data.zip из моделей workspace
 ├── Config.py               data/config.json — профили ASTRA
@@ -87,36 +86,46 @@ AstraBox/
 ├── RaceTab/                вкладки результатов расчёта (траектории, спектры…)
 ├── ToolBox/                графики matplotlib
 └── Dialogs/                диалоги настроек
+src/astra_box/              новый слой workspace (фазы 0–4)
+├── navigator.py            Navigator / LayerNavigator — только пути и ФС
+├── workspace_layers.py     типизированные слои + фасад WorkspaceNavigator
+├── workspace_compat.py     WorkspaceAdapter — адаптер старого API WorkSpace
+└── common/                 fsprobe / shell / wsl (порт из Wave2D)
 core/
 ├── kernel.py               АКТИВНЫЙ запуск: Kernel (поток + loguru + очередь)
 └── wsl.py                  АКТИВНЫЙ WSL: WSLRunner (put/get/exec/check)
 script/                     bash-скрипты для запуска ASTRA внутри WSL
+tests/                      headless pytest (доменные тесты)
+tools/smoke_test.py         headless smoke-тест
 data/                       config.json, history.json, geo.ini (в git не хранятся)
 docs/                       документация (README.md — описание интерфейса)
 ```
 
 ## ⚠️ Активная vs устаревшая реализация (главное!)
 
-Есть **два параллельных набора** модулей запуска. Не перепутай:
+Запуск ASTRA — **только** через `core/`:
 
 | Модуль | Статус | Примечание |
 |---|---|---|
-| `core/kernel.py`, `core/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, класс `WSLRunner`. Используются `Pages/RunAstraPage.py` (`from core.kernel import Kernel`). |
-| `AstraBox/Kernel.py`, `AstraBox/WSL.py` | **УСТАРЕВШИЕ** | `asyncio` + `logging`, никем не импортируются (кроме `Kernel`→`WSL`). Не развивать. |
+| `core/kernel.py`, `core/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. Используются `Pages/RunAstraPage.py` (`from core.kernel import Kernel`). |
+| `AstraBox/Kernel.py`, `AstraBox/WSL.py` | **УДАЛЕНЫ** | Легаси-дубли (`asyncio` + `logging`) убраны в фазе 5. |
 
-При рефакторинге запуска правь `core/`, а не `AstraBox/Kernel.py`/`AstraBox/WSL.py`.
+Слой workspace: старый `AstraBox/WorkSpace.py` **удалён** (фаза 5). Живой слой —
+`src/astra_box/`: `workspace_layers.py` (`WorkspaceNavigator` + типизированные
+слои) и `workspace_compat.py` (`WorkspaceAdapter` — адаптер старого API
+`WorkSpace` для `Window`/`Pages`/`Views`/`RaceZip`).
 
-Аналогично есть версии модулей `_v1` и `_v2`:
-- `SpectrumModel_v1.py` / `SpectrumView_v1.py` — **используются** для старого формата
-  RT-модели (`RTModel`, `RaceModel`, `RayTracingPage`, `SpectrumPage`).
-- `SpectrumModel_v2.py` — для нового формата FRTC (`Task.frtc` + `Task.spectrum`).
-- Обе версии живые, это не дубликаты-ошибка.
+Версии модулей `_v1` / `_v2` (не путать с легаси!):
+- `SpectrumModel_v1.py` / `SpectrumView_v1.py` — старый формат RT-модели
+  (`RTModel`, `RaceModel`, `RayTracingPage`, `SpectrumPage`); **заморожены**
+  (вызовы бросают `NotImplementedError`). Судьба — фаза 5, шаг 3 (см. `TODO/`).
+- `SpectrumModel_v2.py` — новый формат FRTC (`Task.frtc` + `Task.spectrum`).
 - `TrajectoryPlot.py` и `TrajectoryPlot_v2.py` — оба используются в `RaceTab/TrajectoryView.py`.
 
 ## Доменная модель и форматы
 
-**Workspace** — папка пользователя. `WorkSpace.open()` создаёт/читает подпапки
-(`default_catalog` в `WorkSpace.py`):
+**Workspace** — папка пользователя. `WorkspaceNavigator(root).ensure()`
+(`src/astra_box/workspace_layers.py`) создаёт/читает подпапки-слои:
 
 | Папка | content_type | Расширения |
 |---|---|---|
@@ -141,7 +150,8 @@ docs/                       документация (README.md — описан
 ## Поток запуска расчёта
 
 1. `Pages/RunAstraPage.py` собирает `Task` из `ConfigPanel` → `Kernel.start(...)`.
-2. `core/kernel.py: Kernel._run_astra` (в отдельном потоке):
+2. `core/kernel.py: Kernel._run_astra` (в отдельном потоке, `work_space` —
+   `WorkspaceAdapter`):
    - `RaceZip.create_race_zip(work_space, task)` → `race_data.zip`;
    - `WSLRunner.put_file` → `unzip` в `{astra_home}/{astra_user}`;
    - `runner.start_exec(home, './run_astra.sh ...')`;
@@ -157,8 +167,10 @@ docs/                       документация (README.md — описан
 - **Ошибки/пути** — библиотека `returns` (`Result`/`Success`/`Failure`),
   проверка через `returns.pipeline.is_successful`. Не бросай исключения там,
   где соседний код возвращает `Result`.
-- **Логирование** — `loguru` в `core/`, `logging` в легаси. Не смешивай.
-- **Импорты** — абсолютные: `AstraBox.*`, `core.*`. Добавляй `AstraBox/__init__.py`
+- **Логирование** — `loguru` (в `core/`). Легаси на `logging` удалён в фазе 5.
+- **Импорты** — абсолютные: `AstraBox.*`, `core.*`, `astra_box.*`. Пакет
+  `astra_box` лежит в `src/`; пока `src` кладётся в `sys.path` бутстрапом
+  `main.py`/`tools/smoke_test.py` (packaging — фаза 5, шаг 4). `AstraBox/__init__.py`
   не нужен (уже пустой).
 - **UI** — Tkinter/ttk. Страница — во `Pages/`, вьюха — во `Views/`,
   график matplotlib — в `ToolBox/`. Регистрация типа модели → страница —
