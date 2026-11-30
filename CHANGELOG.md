@@ -1,6 +1,6 @@
 # Changelog for Astra-Box
 
-## [Unreleased]
+## [0.3.3] - 2026-11-30
 
 ### Removed
 
