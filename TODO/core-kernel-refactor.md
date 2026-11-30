@@ -1,7 +1,7 @@
 # Рефакторинг `core/kernel.py`: разделить lifecycle и оркестрацию (вариант C)
 
 Статус: `[ ]` — предложение. Родительская тема —
-[`src-astra-box-navigator.md`](src-astra-box-navigator.md). В фазу 5 **не входит** —
+[`src-astra-box-navigator.md`](done/src-astra-box-navigator.md). В фазу 5 **не входит** —
 выполнять отдельной задачей **после** неё.
 
 ## Контекст
@@ -116,8 +116,8 @@ GUI-контракт (`message_queue`, `__DONE__`, `is_running`, `kernel_id`) в
 
 ## Связь
 
-- [`src-astra-box-navigator.md`](src-astra-box-navigator.md) — фазы 0–5, фон.
-- [`phase-5-cleanup-design.md`](phase-5-cleanup-design.md) — удаление
+- [`src-astra-box-navigator.md`](done/src-astra-box-navigator.md) — фазы 0–5, фон.
+- [`phase-5-cleanup-design.md`](done/phase-5-cleanup-design.md) — удаление
   `AstraBox/Kernel.py`/`WSL.py` (фаза 5).
 - [`legacy-duplicate-modules.md`](legacy-duplicate-modules.md) — «мёртвые дубли».
 - `AGENTS.md` — «Активная vs устаревшая реализация», карта кода.

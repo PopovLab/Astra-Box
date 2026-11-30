@@ -12,24 +12,24 @@
 
 ## Индекс
 
-### Баги
-
-| Файл | Тема | Статус |
-|---|---|---|
-| [`done/model-factory-workspace-api.md`](done/model-factory-workspace-api.md) | `ModelFactory` вызывал несуществующие функции модуля `WorkSpace` (закрыто: живые вызовы → `nav.*`) | `[x]` |
-| [`done/spectrum-v1-location-path.md`](done/spectrum-v1-location-path.md) | `_v1`-модули ссылались на удалённую `WorkSpace.get_location_path()` (закрыто: `_v1` не поддерживаем) | `[x]` |
-| [`done/window-os-import.md`](done/window-os-import.md) | В `Window.py` не хватало `import os` (исправлено в 0.3.1) | `[x]` |
-| [`done/legacy-duplicate-modules.md`](done/legacy-duplicate-modules.md) | Мёртвые дубли `AstraBox/Kernel.py`, `AstraBox/WSL.py` (закрыто: удалены в фазе 5) | `[x]` |
-
-### Техдолг / рефакторинг
+### Активные
 
 | Файл | Тема | Статус |
 |---|---|---|
 | [`main-py-unused-imports.md`](main-py-unused-imports.md) | Неиспользуемые импорты в `main.py` | `[ ]` |
 | [`core-kernel-refactor.md`](core-kernel-refactor.md) | `core/kernel.py`: разделить lifecycle и оркестрацию (вариант C) | `[ ]` |
-| [`src-astra-box-navigator.md`](src-astra-box-navigator.md) | Пакет `src/astra_box` и замена `WorkSpace` на `Navigator` (фазы 0–5) | `[x]` |
-| [`navigator-phase-2-design.md`](navigator-phase-2-design.md) | Фаза 2: `Navigator`/`LayerNavigator`/`WorkspaceNavigator` | `[x]` |
 | [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md) | Фаза 3A: дизайн `storage.py` + адаптер совместимости (альтернатива) | `[ ]` |
-| [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md) | Фаза 3B: слои владеют моделями (без `Storage`) — реализовано | `[x]` |
-| [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md) | Фаза 4: миграция потребителей (`App`/`Window`/`Pages`/`Views`/`RaceZip`) на адаптер | `[x]` |
-| [`phase-5-cleanup-design.md`](phase-5-cleanup-design.md) | Фаза 5: удаление легаси, packaging, `AGENTS.md` | `[x]` |
+
+### Выполнено (`done/`)
+
+| Файл | Тема | Статус |
+|---|---|---|
+| [`done/window-os-import.md`](done/window-os-import.md) | В `Window.py` не хватало `import os` (исправлено в 0.3.1) | `[x]` |
+| [`done/model-factory-workspace-api.md`](done/model-factory-workspace-api.md) | `ModelFactory` вызывал несуществующие функции модуля `WorkSpace` (живые вызовы → `nav.*`) | `[x]` |
+| [`done/spectrum-v1-location-path.md`](done/spectrum-v1-location-path.md) | `_v1`-модули ссылались на удалённую `WorkSpace.get_location_path()` (`_v1` не поддерживаем) | `[x]` |
+| [`done/legacy-duplicate-modules.md`](done/legacy-duplicate-modules.md) | Мёртвые дубли `AstraBox/Kernel.py`, `AstraBox/WSL.py` (удалены в фазе 5) | `[x]` |
+| [`done/navigator-phase-2-design.md`](done/navigator-phase-2-design.md) | Фаза 2: `Navigator`/`LayerNavigator`/`WorkspaceNavigator` | `[x]` |
+| [`done/model-layers-phase-3-design.md`](done/model-layers-phase-3-design.md) | Фаза 3B: слои владеют моделями (без `Storage`) | `[x]` |
+| [`done/consumer-migration-phase-4-design.md`](done/consumer-migration-phase-4-design.md) | Фаза 4: миграция потребителей (`App`/`Window`/`Pages`/`Views`/`RaceZip`) на адаптер | `[x]` |
+| [`done/phase-5-cleanup-design.md`](done/phase-5-cleanup-design.md) | Фаза 5: удаление легаси, packaging, `AGENTS.md` | `[x]` |
+| [`done/src-astra-box-navigator.md`](done/src-astra-box-navigator.md) | Пакет `src/astra_box` и замена `WorkSpace` на `Navigator` (фазы 0–5) | `[x]` |

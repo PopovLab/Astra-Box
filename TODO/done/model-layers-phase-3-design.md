@@ -2,7 +2,7 @@
 
 Статус: `[x]` — реализовано (вариант B выбран юзером). Родительская тема —
 [`src-astra-box-navigator.md`](src-astra-box-navigator.md).
-Альтернатива — [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md)
+Альтернатива — [`storage-adapter-phase-3-design.md`](../storage-adapter-phase-3-design.md)
 (центральный `Storage`); **оставлена как есть, не удаляется**.
 
 ## Идея
@@ -148,7 +148,7 @@ class WorkspaceNavigator:
 
 Строится **поверх `WorkspaceNavigator`** (без промежуточного `Storage`). Полный
 контракт (что отдать старому UI) — тот же, что описан в
-[`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md)
+[`storage-adapter-phase-3-design.md`](../storage-adapter-phase-3-design.md)
 (таблицы `WorkspaceAdapter`/`FolderAdapter`/`FolderItemAdapter`); отличие только
 в реализации:
 
