@@ -45,17 +45,6 @@ def import_package_tree(package_name: str) -> None:
         importlib.import_module(mod.name)
 
 
-def workspace_check() -> None:
-    from AstraBox.WorkSpace import WorkSpace
-
-    with tempfile.TemporaryDirectory() as tmp:
-        ws = WorkSpace(tmp)
-        for loc in ("exp", "equ", "sbr"):
-            assert (Path(tmp) / loc).is_dir(), f"folder {loc} was not created"
-        assert ws.location, "WorkSpace.location is empty"
-        assert ws.folder("ExpModel") is not None, "folder('ExpModel') == None"
-
-
 def task_roundtrip_check() -> None:
     from AstraBox.Task import Task
 
@@ -73,11 +62,13 @@ def config_check() -> None:
     assert "Astra Profiles" in cfg, "no 'Astra Profiles' section"
 
 
-def model_factory_check() -> None:
-    from AstraBox.Models import ModelFactory
+def model_create_check() -> None:
+    from astra_box.workspace_layers import WorkspaceNavigator
 
-    model = ModelFactory.create_spectrum_model("gauss")
-    assert model is not None, "create_spectrum_model('gauss') returned None"
+    with tempfile.TemporaryDirectory() as tmp:
+        nav = WorkspaceNavigator(tmp).ensure()
+        model = nav.create("SpectrumModel", "gauss")
+        assert model is not None, "nav.create('SpectrumModel', 'gauss') returned None"
 
 
 def navigator_check() -> None:
@@ -101,26 +92,23 @@ def adapter_check() -> None:
 
 
 def main() -> int:
-    print("[1/6] imports")
+    print("[1/5] imports")
     check("import AstraBox.*", lambda: import_package_tree("AstraBox"))
     check("import core.*", lambda: import_package_tree("core"))
     check("import astra_box.*", lambda: import_package_tree("astra_box"))
 
-    print("[2/6] workspace (legacy)")
-    check("create WorkSpace in temp dir", workspace_check)
-
-    print("[3/6] navigator + adapter")
+    print("[2/5] navigator + adapter")
     check("WorkspaceNavigator ensure/layers", navigator_check)
     check("WorkspaceAdapter folder()", adapter_check)
 
-    print("[4/6] Task")
+    print("[3/5] Task")
     check("Task dump/load round-trip", task_roundtrip_check)
 
-    print("[5/6] Config")
+    print("[4/5] Config")
     check("Config.get()", config_check)
 
-    print("[6/6] ModelFactory")
-    check("create_spectrum_model('gauss')", model_factory_check)
+    print("[5/5] model create")
+    check("nav.create('SpectrumModel', 'gauss')", model_create_check)
 
     print()
     if failures:

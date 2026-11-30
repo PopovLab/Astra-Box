@@ -11,7 +11,6 @@ import tkinter.messagebox as messagebox
 
 from AstraBox.Views.HeaderPanel import HeaderPanel
 from AstraBox.Views.LogConsole import LogConsole
-#import AstraBox.Kernel as Kernel
 import AstraBox.Models.AstraProfiles
 from AstraBox.Widgets import StringBox
 import AstraBox.Config as Config

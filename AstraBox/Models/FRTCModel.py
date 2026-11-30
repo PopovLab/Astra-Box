@@ -6,8 +6,6 @@ from typing_extensions import Annotated
 from typing import ClassVar
 from pydantic import BaseModel, Field
 
-#import AstraBox.WorkSpace as WorkSpace
-
 
 class Text(BaseModel):
     title: str

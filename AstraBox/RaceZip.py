@@ -129,6 +129,5 @@ def prepare_task_zip(work_space: WorkspaceAdapter, task: Task, zip_file):
 
         for key, item in work_space.folder_content('SbrModel').items():
             sbr_model = work_space.load_model(item.path)
-            zip.writestr(f"sbr/{sbr_model.name}", sbr_model.text) 
-            #pack_model_to_zip(zip, ModelFactory.load(item))
+            zip.writestr(f"sbr/{sbr_model.name}", sbr_model.text)
 

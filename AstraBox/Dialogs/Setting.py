@@ -28,7 +28,6 @@ class PlotSetting(BaseModel):
     
     @classmethod
     def load(cls, p: Path):
-        #loc = WorkSpace.get_location_path().joinpath(fn)
         if p.exists():
             with open(p) as file:
                 data = file.read()
@@ -37,7 +36,6 @@ class PlotSetting(BaseModel):
             return None
 
     def save(self, p: Path):
-        #loc = WorkSpace.get_location_path().joinpath(fn)
         with open(p, "w" ) as file:
             file.write(self.model_dump_json(indent= 2))
 

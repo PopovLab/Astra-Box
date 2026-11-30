@@ -7,7 +7,6 @@ from returns.pipeline import is_successful
 from AstraBox.Models.FRTCModel import FRTCModel
 from AstraBox.Views.HeaderPanel import HeaderPanel
 from AstraBox.Views.FRTCView import FRTCView
-import AstraBox.App as App
 
 class FRTCPage(ttk.Frame):
     def __init__(self, master, folder_item) -> None:

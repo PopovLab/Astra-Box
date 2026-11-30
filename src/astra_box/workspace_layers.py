@@ -53,7 +53,7 @@ __all__ = [
 
 
 def new_name() -> str:
-    """Имя новой модели (как в ``ModelFactory.random_name``)."""
+    """Имя новой модели по умолчанию."""
     return "new_" + str(uuid.uuid4())[0:4]
 
 
