@@ -31,7 +31,7 @@
 
 ## Окружение
 
-- Python `>= 3.12` (в этом репо `.venv` — 3.13).
+- Python `>= 3.14` (в этом репо `.venv` — 3.14; пин — `.python-version`).
 - Менеджер зависимостей — **uv** (`uv.lock`, `run.bat`, `update.bat`).
   Команда `uv` может отсутствовать в PATH — тогда используй `.venv\Scripts\python.exe`.
 - Зависимости: `numpy`, `matplotlib`, `pandas`, `pydantic`, `rich`,

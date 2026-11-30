@@ -1,5 +1,13 @@
 # Changelog for Astra-Box
 
+## [Unreleased]
+
+### Changed
+
+- окружение переведено на Python 3.14: `requires-python = ">=3.14"` в
+  `pyproject.toml`/`uv.lock`, добавлен `.python-version` (3.14); `.venv`
+  пересоздан на CPython 3.14.7
+
 ## [0.3.3] - 2026-11-30
 
 ### Removed
