@@ -18,7 +18,6 @@
 |---|---|---|
 | [`main-py-unused-imports.md`](main-py-unused-imports.md) | Неиспользуемые импорты в `main.py` | `[ ]` |
 | [`core-kernel-refactor.md`](core-kernel-refactor.md) | `core/kernel.py`: разделить lifecycle и оркестрацию (вариант C) | `[ ]` |
-| [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md) | Фаза 3A: дизайн `storage.py` + адаптер совместимости (альтернатива) | `[ ]` |
 
 ### Выполнено (`done/`)
 
@@ -30,6 +29,7 @@
 | [`done/legacy-duplicate-modules.md`](done/legacy-duplicate-modules.md) | Мёртвые дубли `AstraBox/Kernel.py`, `AstraBox/WSL.py` (удалены в фазе 5) | `[x]` |
 | [`done/navigator-phase-2-design.md`](done/navigator-phase-2-design.md) | Фаза 2: `Navigator`/`LayerNavigator`/`WorkspaceNavigator` | `[x]` |
 | [`done/model-layers-phase-3-design.md`](done/model-layers-phase-3-design.md) | Фаза 3B: слои владеют моделями (без `Storage`) | `[x]` |
+| [`done/storage-adapter-phase-3-design.md`](done/storage-adapter-phase-3-design.md) | Фаза 3A: дизайн `storage.py` + адаптер совместимости (альтернатива, выбран вариант B) | `[x]` |
 | [`done/consumer-migration-phase-4-design.md`](done/consumer-migration-phase-4-design.md) | Фаза 4: миграция потребителей (`App`/`Window`/`Pages`/`Views`/`RaceZip`) на адаптер | `[x]` |
 | [`done/phase-5-cleanup-design.md`](done/phase-5-cleanup-design.md) | Фаза 5: удаление легаси, packaging, `AGENTS.md` | `[x]` |
 | [`done/src-astra-box-navigator.md`](done/src-astra-box-navigator.md) | Пакет `src/astra_box` и замена `WorkSpace` на `Navigator` (фазы 0–5) | `[x]` |

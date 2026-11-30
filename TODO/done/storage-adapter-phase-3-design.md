@@ -1,7 +1,7 @@
 # Фаза 3: дизайн `storage.py` + адаптер совместимости
 
 Статус: `[ ]` — дизайн на согласовании. Родительская тема —
-[`src-astra-box-navigator.md`](done/src-astra-box-navigator.md).
+[`src-astra-box-navigator.md`](src-astra-box-navigator.md).
 
 ## Цель фазы
 

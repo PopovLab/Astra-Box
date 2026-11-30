@@ -96,7 +96,7 @@ src/astra_box/
    чистый, полностью тестируемый headless код, рядом со старым.
 3. `storage.py` (IO моделей) + **адаптер** совместимости со старым
    `WorkSpace` поверх `WorkspaceNavigator` — дизайн в
-   [`storage-adapter-phase-3-design.md`](../storage-adapter-phase-3-design.md).
+   [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md).
 4. Переключать потребителей по одному: `App` → `Window` → `Pages` → `Views`
    (здесь умирает observer).
 5. Удалить старые `WorkSpace`/`App`, оформить packaging и запись в `AGENTS.md`.
@@ -219,7 +219,7 @@ src/astra_box/
 
 - Дизайн фазы 2: [`navigator-phase-2-design.md`](navigator-phase-2-design.md).
 - Дизайн фазы 3: [`model-layers-phase-3-design.md`](model-layers-phase-3-design.md)
-  (вариант B — выбран) и [`storage-adapter-phase-3-design.md`](../storage-adapter-phase-3-design.md)
+  (вариант B — выбран) и [`storage-adapter-phase-3-design.md`](storage-adapter-phase-3-design.md)
   (вариант A — альтернатива)
 - Дизайн фазы 4: [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md)
   (вариант B, предпочтительный).
