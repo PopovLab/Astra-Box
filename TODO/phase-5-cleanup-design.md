@@ -1,6 +1,6 @@
 # Фаза 5: удаление легаси, packaging, `AGENTS.md`
 
-Статус: `[~]` — шаги 1–3 сделаны; осталось packaging (Q2, шаг 4) и финальные статусы. Родительская тема —
+Статус: `[x]` — фаза 5 завершена (шаги 1–5; Q1=A, Q2=A). Родительская тема —
 [`src-astra-box-navigator.md`](src-astra-box-navigator.md).
 Опирается на завершённую фазу 4 —
 [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md).
@@ -81,6 +81,12 @@ astra_box` работает без хаков), и обновить `AGENTS.md`.
 
 Рекомендация: **(A)** сейчас, **(B)** — отдельной задачей.
 
+**Решение (принято): (A)** — в `pyproject.toml` добавлен
+`[tool.hatch.build.targets.wheel] packages = ["AstraBox", "core",
+"src/astra_box"]`; `uv sync` пересобрал editable-установку (`.pth` добавил
+`src`); bootstrap `src` убран из `main.py`/`tools/smoke_test.py`, лишний
+`pythonpath = ["src"]` из `pyproject.toml` удалён.
+
 ## Порядок шагов (каждый — зелёный коммит)
 
 1. ✅ `core/kernel.py` → `WorkspaceAdapter`; убрать `WorkSpace` (коммит
@@ -90,8 +96,8 @@ astra_box` работает без хаков), и обновить `AGENTS.md`.
    `FRTCPage`; удалить `tests/test_workspace.py`; почистить `smoke_test.py`
    (коммит `refactor(legacy): remove dead Kernel/WSL/ModelFactory/WorkSpace…`).
 3. ✅ RT v1 удалён по решению Q1=A (коммит `refactor(rt): remove legacy ray tracing stack`).
-4. Packaging — по решению Q2; снять bootstrap `src` в `sys.path`.
-5. `AGENTS.md` (карта, таблица «активная/устаревшая», DoD) + статусы `TODO/`.
+4. ✅ Packaging по Q2=A; bootstrap `src` в `sys.path` снят.
+5. ✅ `AGENTS.md` (карта, таблица «активная/устаревшая», DoD) + статусы `TODO/`.
 
 ## Шаг 2 — детальный план (удаление легаси)
 

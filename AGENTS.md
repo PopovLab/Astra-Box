@@ -43,6 +43,10 @@ uv run python main.py   # run.bat
 .\.venv\Scripts\python.exe main.py
 ```
 
+`uv sync` ставит проект editable (`[tool.hatch.build.targets.wheel] packages =
+["AstraBox", "core", "src/astra_box"]` в `pyproject.toml`), поэтому
+`import astra_box` работает без `sys.path`-хака.
+
 ### Ограничения среды
 
 - **GUI требует дисплей.** Запуск `main.py` открывает окно Tkinter.

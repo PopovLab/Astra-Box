@@ -1,6 +1,6 @@
 # Рефакторинг: пакет `src/astra_box` и замена `WorkSpace` на `Navigator`
 
-Статус: `[~]`.
+Статус: `[x]` — фазы 0–5 выполнены (packaging — вариант A).
 
 ## Контекст
 
@@ -125,7 +125,9 @@ src/astra_box/
       [`consumer-migration-phase-4-design.md`](consumer-migration-phase-4-design.md).
       Реальный код больше не использует `AstraBox/WorkSpace.py`; `_v1`
       заморожен (заглушка `NotImplementedError`).
-- [ ] Фаза 5: удаление старых `WorkSpace`/`App`, packaging, `AGENTS.md`.
+- [x] Фаза 5: удаление старых `WorkSpace`, packaging (вариант A),
+      `AGENTS.md`. `AstraBox/App.py` оставлен в корне (перенос в
+      `src/astra_box/app.py` в этой фазе не делали).
 
 ## Замечание про editable-установку
 

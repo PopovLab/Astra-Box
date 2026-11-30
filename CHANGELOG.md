@@ -9,6 +9,12 @@
   результатов; из `Task` убрано поле `rt`, из workspace — слой `ray_tracing`
 - архивы результатов старого формата (v1) больше не открываются
 
+### Changed
+
+- packaging: `astra_box` включён в editable-установку
+  (`[tool.hatch.build.targets.wheel] packages` в `pyproject.toml`);
+  убран bootstrap `src` из `sys.path` в `main.py`/`tools/smoke_test.py`
+
 ## [0.3.2] - 2026-11-28
 
 ### Fixed
