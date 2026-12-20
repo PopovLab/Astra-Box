@@ -1,6 +1,6 @@
 # Headless-запуск расчёта ASTRA (CLI) — вариант B
 
-Статус: `[ ]` — предложение. Смежная тема —
+Статус: `[~]` — шаги 1–2 сделаны. Смежная тема —
 [`core-kernel-refactor.md`](core-kernel-refactor.md) (выделение `AstraJob`).
 
 ## Контекст
@@ -84,17 +84,21 @@ uv run python tools/run_task.py `
 
 ## Предлагаемые шаги (каждый — зелёный коммит)
 
-1. Вынести оркестрацию из `Kernel._run_astra` в функцию/класс без Tk
-   (см. `core-kernel-refactor.md`, шаг 1: `AstraJob`). Behavior-preserving.
-2. Вынести в `_run_astra` отдельную «headless» реализацию шага 4: сейчас
-   `WSLRunner.start_exec` использует Windows `start wsl ...` (новое окно —
-   пользователь смотрит ход расчёта там и может оборвать). Для CLI окна нет:
-   нужен прямой вариант (`wsl --cd ... bash -lc`) с захватом и стримингом
-   stdout/stderr в лог — т. е. явное ожидание завершения и return code.
-   Сюда же — `timeout -k 10 <secs> ./run_astra.sh ...` (если таймаут задан) и
-   разбор rc=124 как «таймаут, упакованы частичные результаты».
-3. Добавить `tools/run_task.py`: разбор аргументов, загрузка `Task`
-   (`Task`/`WorkspaceAdapter`), вызов `AstraJob`, печать итогового пути к zip.
+1. **[x] Вынести оркестрацию из `Kernel._run_astra` в `AstraJob`**
+   (`core/astra_job.py`, см. `core-kernel-refactor.md`, шаг 1). Behavior-preserving.
+   (Коммит `205943b`.)
+2. **[x] Headless-запуск в `core/wsl.py`:** `WSLRunner.run_headless(wsl_work_folder,
+   command, timeout_s=None) -> int` — прямой `wsl --cd ...` без окна, стриминг
+   stdout/stderr в лог (stdout — `INFO`, stderr — `ERROR`), явное ожидание и
+   return code; с `timeout_s` — `wsl --cd ... timeout -k 10 <secs> ...`,
+   rc=124 — таймаут. `_decode_line` — utf-8 с `errors='replace'` (не-ASCII
+   вывод больше не валит стриминг). Тесты — `tests/test_wsl_runner.py`.
+   (Коммит см. git log.)
+3. **Следующий шаг** — добавить `tools/run_task.py`: разбор аргументов,
+   загрузка `Task`/`WorkspaceAdapter`, вызов `AstraJob`; в `AstraJob` —
+   параметр/режим выбора `run_headless` вместо `start_exec` + проброс `timeout_s`
+   + разбор rc=124 (сообщение «таймаут, упакованы частичные результаты»);
+   `Config.get_run_timeout()` (дефолт 600); печать итогового пути к zip.
 4. Тесты без WSL: мок `WSLRunner` → проверяем, что собирается `race_data.zip`
    и вызывается нужная команда с `no_pause`.
 5. Обновить `AGENTS.md` (карта кода + раздел «Поток запуска») и `TODO/README.md`.

@@ -57,6 +57,12 @@ async def run(cmd):
     else:
         return None
     
+def _decode_line(data: bytes) -> str:
+    """Строка вывода процесса → str (не-ASCII и битые байты не валят стриминг)."""
+    data = data.replace(UNIX_LINE_ENDING, WINDOWS_LINE_ENDING)
+    return data.decode('utf-8', errors='replace').rstrip()
+
+
 async def progress_run(cmd, log):
     process  = await asyncio.create_subprocess_shell(
         cmd,
@@ -70,8 +76,7 @@ async def progress_run(cmd, log):
             data = await stream.readline()
             if not data:
                 break
-            data = data.replace(UNIX_LINE_ENDING, WINDOWS_LINE_ENDING)
-            line = data.decode('ascii').rstrip()
+            line = _decode_line(data)
             if prefix == 'ERROR':
                 log.error(line)
             else:
@@ -122,6 +127,10 @@ def copy_file(src, dst):
  
     except:
         print(f"Error occurred while copying file: {src} to {dst}")
+
+# сколько секунд между SIGTERM и SIGKILL у GNU timeout (timeout -k)
+HEADLESS_KILL_GRACE = 10
+
 
 class WSLRunner():
     def __init__(self, log) -> None:
@@ -192,3 +201,22 @@ class WSLRunner():
         ps_cmd = f'start wsl --cd {wsl_work_folder} {command}'
         self.log.info(f'exec: {command}')
         asyncio.run(progress_run(ps_cmd, self.log))
+
+    def run_headless(self, wsl_work_folder, command, timeout_s=None) -> int:
+        """Headless-запуск команды в WSL (без нового консольного окна).
+
+        В отличие от ``start_exec`` вывод команды стримится в лог, а ожидание
+        завершения — явное (ждём сам процесс ``wsl`` и его return code).
+        При ``timeout_s`` команда оборачивается в GNU ``timeout -k 10``
+        (SIGTERM, затем SIGKILL через ``HEADLESS_KILL_GRACE`` секунд);
+        rc=124 — сработал таймаут.
+        """
+        if timeout_s:
+            wsl_cmd = (f'wsl --cd {wsl_work_folder} timeout -k {HEADLESS_KILL_GRACE} '
+                       f'{int(timeout_s)} {command}')
+        else:
+            wsl_cmd = f'wsl --cd {wsl_work_folder} {command}'
+        self.log.info(f'exec (headless): {command}')
+        return_code = asyncio.run(progress_run(wsl_cmd, self.log))
+        self.log.info(f'return code: {return_code}')
+        return return_code

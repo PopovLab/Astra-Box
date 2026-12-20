@@ -121,7 +121,7 @@ docs/                       документация (README.md — описан
 
 | Модуль | Статус | Примечание |
 |---|---|---|
-| `core/kernel.py`, `core/astra_job.py`, `core/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `Pages/RunAstraPage.py` (`from core.kernel import Kernel`); `Kernel._run_astra` → `AstraJob.run`. |
+| `core/kernel.py`, `core/astra_job.py`, `core/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `Pages/RunAstraPage.py` (`from core.kernel import Kernel`); `Kernel._run_astra` → `AstraJob.run`. В `WSLRunner` есть `run_headless` (CLI, в работе): прямой `wsl --cd` со стримингом вывода, явным ожиданием и опциональным `timeout -k 10 <secs>` (rc=124). |
 | `AstraBox/Kernel.py`, `AstraBox/WSL.py` | **УДАЛЕНЫ** | Легаси-дубли (`asyncio` + `logging`) убраны в фазе 5. |
 
 Слой workspace: старый `AstraBox/WorkSpace.py` **удалён** (фаза 5). Живой слой —
