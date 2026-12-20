@@ -106,6 +106,7 @@ src/astra_box/              новый слой workspace (фазы 0–4)
 └── common/                 fsprobe / shell / wsl (порт из Wave2D)
 core/
 ├── kernel.py               АКТИВНЫЙ запуск: Kernel (поток + loguru + очередь)
+├── astra_job.py            АКТИВНЫЙ: AstraJob — оркестрация расчёта ASTRA (без Tk)
 └── wsl.py                  АКТИВНЫЙ WSL: WSLRunner (put/get/exec/check)
 script/                     bash-скрипты для запуска ASTRA внутри WSL
 tests/                      headless pytest (доменные тесты)
@@ -120,7 +121,7 @@ docs/                       документация (README.md — описан
 
 | Модуль | Статус | Примечание |
 |---|---|---|
-| `core/kernel.py`, `core/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. Используются `Pages/RunAstraPage.py` (`from core.kernel import Kernel`). |
+| `core/kernel.py`, `core/astra_job.py`, `core/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `Pages/RunAstraPage.py` (`from core.kernel import Kernel`); `Kernel._run_astra` → `AstraJob.run`. |
 | `AstraBox/Kernel.py`, `AstraBox/WSL.py` | **УДАЛЕНЫ** | Легаси-дубли (`asyncio` + `logging`) убраны в фазе 5. |
 
 Слой workspace: старый `AstraBox/WorkSpace.py` **удалён** (фаза 5). Живой слой —
@@ -164,8 +165,8 @@ docs/                       документация (README.md — описан
 ## Поток запуска расчёта
 
 1. `Pages/RunAstraPage.py` собирает `Task` из `ConfigPanel` → `Kernel.start(...)`.
-2. `core/kernel.py: Kernel._run_astra` (в отдельном потоке, `work_space` —
-   `WorkspaceAdapter`):
+2. `core/kernel.py: Kernel._run_astra` → `core/astra_job.py: AstraJob.run`
+   (в отдельном потоке, `work_space` — `WorkspaceAdapter`):
    - `RaceZip.create_race_zip(work_space, task)` → `race_data.zip`;
    - `WSLRunner.put_file` → `unzip` в `{astra_home}/{astra_user}`;
    - `runner.start_exec(home, './run_astra.sh ...')`;

@@ -1,6 +1,6 @@
 # Рефакторинг `core/kernel.py`: разделить lifecycle и оркестрацию (вариант C)
 
-Статус: `[ ]` — предложение. Родительская тема —
+Статус: `[~]` — шаг 1 сделан (`core/astra_job.py`). Родительская тема —
 [`src-astra-box-navigator.md`](done/src-astra-box-navigator.md). В фазу 5 **не входит** —
 выполнять отдельной задачей **после** неё.
 
@@ -75,8 +75,10 @@ GUI-контракт (`message_queue`, `__DONE__`, `is_running`, `kernel_id`) в
 
 0. **(можно раньше, независимо)** P1: снимать обработчики loguru в `finally` +
    фильтр файлового sink по `kernel_id`. Малый diff, лечит загрязнение zip.
-1. Вынести `AstraJob` из `_run_astra` (behavior-preserving), вызвать из старого
+1. **[x] Вынести `AstraJob` из `_run_astra`** (behavior-preserving), вызвать из старого
    `Kernel`. Тесты через мок `wsl.create_runner`.
+   Сделано: `core/astra_job.py` (`AstraJob(log, log_file)`, `run(ws, task, options)`, `print` → лог),
+   `Kernel._run_astra` делегирует, тесты — `tests/test_astra_job.py` (моки WSL/Config/RaceZip).
 2. Ввести `Job` (lifecycle + логи); `Kernel` становится тонкой обёрткой.
 3. P2: проверка отмены между этапами AstraJob; включить `terminate()` в GUI.
 4. P5: убрать `_run_test` в тесты, `match kwargs`, `print`; P6 — блокировка.

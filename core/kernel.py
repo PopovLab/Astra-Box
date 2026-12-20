@@ -2,14 +2,11 @@
 import time
 import threading
 from queue import Queue
-import zipfile
 from loguru import logger
-from returns.pipeline import is_successful
 
-from AstraBox import Config, RaceZip
-from AstraBox.Task import Task, TaskList
+from AstraBox.Task import Task
 from astra_box.workspace_compat import WorkspaceAdapter
-from core import wsl
+from core.astra_job import AstraJob
 
 class Kernel:
     """Каждое ядро имеет свой логгер, очередь сообщений и файловый лог."""
@@ -117,60 +114,5 @@ class Kernel:
 
 
     def _run_astra(self, work_space: WorkspaceAdapter, task: Task, options: str) -> None:
-
-        self.log.info("try start ASTRA")
-        runner = wsl.create_runner(self.log)
-
-        astra_profile = Config.get_astra_profile(task.astra_profile)
-        print(astra_profile)
-        if not runner.check_astra_profile(astra_profile):
-            self.log.error('ASTRA is not available')
-            return
-        astra_user = astra_profile["profile"]
-        astra_home = astra_profile["home"]
-
-        wsl_path = f'{astra_home}/{astra_user}'
-        self.log.info(f'start task {task.name}')
-        
-        runner.clear_work_folders(astra_home, astra_user)
-        
-        res = RaceZip.create_race_zip(work_space, task)
-        if is_successful(res): 
-            zip_file= res.unwrap()     
-            runner.put_file(zip_file, wsl_path)
-            runner.exec(wsl_path, f'unzip -o race_data.zip')   
-
-            task_list = None
-            
-            if task.exp == '*.*':
-                task_list = TaskList(main_task= task)
-                #for sub_task in self.sub_task_generaton(task):
-                #    astra_cmd = f'./run_astra.sh {astra_user} {sub_task.exp} {sub_task.equ} {option}'
-                #    print(sub_task)
-                #    WSL.start_exec(self.astra_home, astra_cmd)
-                #    self.pack_task_results(sub_task)
-                #    self.mk_work_folders()
-                #    task_list.tasks.append(sub_task)
-            else:
-
-                astra_cmd = f'./run_astra.sh {astra_user} {task.exp} {task.equ} {options}'
-                print(astra_cmd)
-                runner.start_exec(astra_home, astra_cmd)
- 
-                self.log.info('----- pack results data -------')
-                runner.exec(wsl_path, f'zip -r race_data.zip dat')
-                runner.exec(wsl_path, f'zip -r race_data.zip lhcd')
-
-            zip_path = work_space.get_path('RaceModel').joinpath(f'{task.name}.zip')
-            race_zip_file = str(zip_path)
-            src = f'{astra_home}/{astra_user}/race_data.zip'
-            runner.get_file(src, race_zip_file)
-            self.log.info('finish')
-            with zipfile.ZipFile(race_zip_file, 'a', compression= zipfile.ZIP_DEFLATED, compresslevel = 2) as zip:
-                if task_list: 
-                    dump = task_list.model_dump_json(indent= 2)
-                    zip.writestr('task_list.json', dump)
-                zip.write(self.log_file, arcname= "kernel.log")
-        else:
-            self.log.error(res)
-        self.log.info("Вычисления завершены")
+        """Оркестрация вынесена в ``core/astra_job.py: AstraJob``."""
+        AstraJob(self.log, self.log_file).run(work_space, task, options)
