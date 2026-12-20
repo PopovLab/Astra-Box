@@ -66,7 +66,7 @@ class AstraJob:
             return_code = 0
 
             if task.exp == '*.*':
-                # мультизапуск отложен (см. TODO/headless-run-cli.md)
+                # мультизапуск отложен (см. TODO/done/headless-run-cli.md)
                 task_list = TaskList(main_task=task)
             else:
                 # явный bash: у run_astra.sh нет shebang, и при запуске через

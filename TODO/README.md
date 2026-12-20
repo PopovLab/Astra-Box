@@ -18,7 +18,6 @@
 |---|---|---|
 | [`main-py-unused-imports.md`](main-py-unused-imports.md) | Неиспользуемые импорты в `main.py` | `[ ]` |
 | [`core-kernel-refactor.md`](core-kernel-refactor.md) | `core/kernel.py`: разделить lifecycle и оркестрацию (вариант C) | `[~]` |
-| [`headless-run-cli.md`](headless-run-cli.md) | Headless-запуск расчёта ASTRA (CLI), вариант B | `[~]` |
 | [`astra-no-display.md`](astra-no-display.md) | Режим ASTRA без X-дисплея (headless-графика) | `[ ]` |
 | [`agent-integration.md`](agent-integration.md) | Агент в Astra-Box: работа с workspace FRTC_v8 (шаг 1 — агент-пригодность) | `[~]` |
 
@@ -26,6 +25,7 @@
 
 | Файл | Тема | Статус |
 |---|---|---|
+| [`done/headless-run-cli.md`](done/headless-run-cli.md) | Headless-запуск расчёта ASTRA (CLI): `tools/run_task.py`, `AstraJob` headless, таймаут | `[x]` |
 | [`done/window-os-import.md`](done/window-os-import.md) | В `Window.py` не хватало `import os` (исправлено в 0.3.1) | `[x]` |
 | [`done/model-factory-workspace-api.md`](done/model-factory-workspace-api.md) | `ModelFactory` вызывал несуществующие функции модуля `WorkSpace` (живые вызовы → `nav.*`) | `[x]` |
 | [`done/spectrum-v1-location-path.md`](done/spectrum-v1-location-path.md) | `_v1`-модули ссылались на удалённую `WorkSpace.get_location_path()` (`_v1` не поддерживаем) | `[x]` |

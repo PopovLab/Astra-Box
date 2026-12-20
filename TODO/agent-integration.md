@@ -31,7 +31,7 @@
 ## Сделано (шаг 1, вариант «в»)
 
 - Astra-Box: `tools/run_task.py` (headless-запуск расчёта, таймаут, exit codes)
-  — см. [`headless-run-cli.md`](headless-run-cli.md).
+  — см. [`done/headless-run-cli.md`](done/headless-run-cli.md).
 - FRTC_v8 (коммит `f1c5bc6`): новый скилл `.agents/skills/frtc-run/SKILL.md`
   (запуск расчёта, аргументы, коды возврата, чтение `races/<name>.zip`,
   предостережения), обновлены `AGENTS.md` (раздел «Запуск расчётов») и
@@ -60,6 +60,6 @@
 
 ## Связь
 
-- [`headless-run-cli.md`](headless-run-cli.md) — `tools/run_task.py`.
+- [`done/headless-run-cli.md`](done/headless-run-cli.md) — `tools/run_task.py`.
 - [`astra-no-display.md`](astra-no-display.md) — X-окно ASTRA в headless.
 - FRTC_v8: `.agents/skills/frtc-run/SKILL.md`, `AGENTS.md`.

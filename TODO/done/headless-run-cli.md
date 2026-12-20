@@ -1,6 +1,7 @@
 # Headless-запуск расчёта ASTRA (CLI) — вариант B
 
-Статус: `[~]` — шаги 1–2 сделаны. Смежная тема —
+Статус: `[x]` — выполнено (headless CLI работает, GUI проверен вручную).
+Смежная тема —
 [`core-kernel-refactor.md`](core-kernel-refactor.md) (выделение `AstraJob`).
 
 ## Контекст
@@ -116,9 +117,8 @@ uv run python tools/run_task.py `
    `AstraBox/Models/Spectrum.py` больше не тянет `tkinter` (был неиспользуемый
    импорт `messagebox`) → `import tools.run_task` не грузит GUI.
    Тесты — `tests/test_run_task.py`.
-5. **[~] `AGENTS.md` / `TODO`** — обновлены (`run_headless`, `bash ./run_astra.sh`,
-   `tools/run_task.py`). Осталось: ручная проверка GUI (кнопка Run) → перенести
-   тему в `done/`.
+5. **[x] `AGENTS.md` / `TODO`** — обновлены (`run_headless`, `bash ./run_astra.sh`,
+   `tools/run_task.py`). GUI-прогон проверен вручную; тема перенесена в `done/`.
 
 ## DoD
 
@@ -199,9 +199,9 @@ uv run python tools/run_task.py `
 
 ## Связь
 
-- [`core-kernel-refactor.md`](core-kernel-refactor.md) — выделение `AstraJob`
+- [`core-kernel-refactor.md`](../core-kernel-refactor.md) — выделение `AstraJob`
   (шаг 1 этой задачи опирается на него).
-- [`astra-no-display.md`](astra-no-display.md) — режим ASTRA без X-дисплея
+- [`astra-no-display.md`](../astra-no-display.md) — режим ASTRA без X-дисплея
   (сейчас `DISPLAY` в headless наследуется — X-окно появляется и умирает
   штатно; выведено в отдельную задачу).
 - `AGENTS.md` — «Поток запуска расчёта», «Активная vs устаревшая реализация».

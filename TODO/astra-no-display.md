@@ -1,7 +1,7 @@
 # Режим ASTRA без X-дисплея (headless-графика)
 
 Статус: `[ ]` — не начато. Смежная тема —
-[`headless-run-cli.md`](headless-run-cli.md) (CLI-запуск, там эта задача
+[`done/headless-run-cli.md`](done/headless-run-cli.md) (CLI-запуск, там эта задача
 сознательно не решалась).
 
 ## Контекст
@@ -43,6 +43,6 @@ ASTRA (ключ/параметр/переменная окружения), а н
 
 ## Связь
 
-- [`headless-run-cli.md`](headless-run-cli.md) — CLI-запуск (`run_headless`,
+- [`done/headless-run-cli.md`](done/headless-run-cli.md) — CLI-запуск (`run_headless`,
   `--timeout`).
 - `AGENTS.md` — «Поток запуска расчёта».
