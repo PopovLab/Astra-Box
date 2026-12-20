@@ -201,5 +201,8 @@ uv run python tools/run_task.py `
 
 - [`core-kernel-refactor.md`](core-kernel-refactor.md) — выделение `AstraJob`
   (шаг 1 этой задачи опирается на него).
+- [`astra-no-display.md`](astra-no-display.md) — режим ASTRA без X-дисплея
+  (сейчас `DISPLAY` в headless наследуется — X-окно появляется и умирает
+  штатно; выведено в отдельную задачу).
 - `AGENTS.md` — «Поток запуска расчёта», «Активная vs устаревшая реализация».
 - FRTC_v8 — скилл `frtc-compile-check` (проверка компиляции `sbr/` без запуска).

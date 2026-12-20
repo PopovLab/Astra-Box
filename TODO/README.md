@@ -19,6 +19,7 @@
 | [`main-py-unused-imports.md`](main-py-unused-imports.md) | Неиспользуемые импорты в `main.py` | `[ ]` |
 | [`core-kernel-refactor.md`](core-kernel-refactor.md) | `core/kernel.py`: разделить lifecycle и оркестрацию (вариант C) | `[~]` |
 | [`headless-run-cli.md`](headless-run-cli.md) | Headless-запуск расчёта ASTRA (CLI), вариант B | `[~]` |
+| [`astra-no-display.md`](astra-no-display.md) | Режим ASTRA без X-дисплея (headless-графика) | `[ ]` |
 
 ### Выполнено (`done/`)
 
