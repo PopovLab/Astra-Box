@@ -111,6 +111,7 @@ core/
 script/                     bash-скрипты для запуска ASTRA внутри WSL
 tests/                      headless pytest (доменные тесты)
 tools/smoke_test.py         headless smoke-тест
+tools/run_task.py           headless-запуск расчёта ASTRA (CLI, без GUI)
 data/                       config.json, history.json, geo.ini (в git не хранятся)
 docs/                       документация (README.md — описание интерфейса)
 ```
@@ -169,7 +170,8 @@ docs/                       документация (README.md — описан
    (в отдельном потоке, `work_space` — `WorkspaceAdapter`):
    - `RaceZip.create_race_zip(work_space, task)` → `race_data.zip`;
    - `WSLRunner.put_file` → `unzip` в `{astra_home}/{astra_user}`;
-   - `runner.start_exec(home, './run_astra.sh ...')`;
+   - `runner.start_exec(home, 'bash ./run_astra.sh ...')` (явный `bash`: у
+     `run_astra.sh` нет shebang, без него под `timeout` он попадает в `/bin/sh`);
    - упаковка результатов (`zip -r race_data.zip dat lhcd`) и `runner.get_file`
      обратно в `workspace/races/{task.name}.zip`.
 3. В архив дописываются `task.json` и `kernel.log`.

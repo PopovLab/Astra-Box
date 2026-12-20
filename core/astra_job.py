@@ -69,7 +69,10 @@ class AstraJob:
                 # мультизапуск отложен (см. TODO/headless-run-cli.md)
                 task_list = TaskList(main_task=task)
             else:
-                astra_cmd = f'./run_astra.sh {astra_user} {task.exp} {task.equ} {options}'
+                # явный bash: у run_astra.sh нет shebang, и при запуске через
+                # glibc execvp (например, под timeout) он попал бы в /bin/sh (dash),
+                # где нет source и не подхватывается окружение oneAPI/ifort
+                astra_cmd = f'bash ./run_astra.sh {astra_user} {task.exp} {task.equ} {options}'
                 self.log.info(f'run: {astra_cmd}')
                 if self.headless:
                     return_code = runner.run_headless(

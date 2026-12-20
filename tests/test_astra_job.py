@@ -127,7 +127,7 @@ def test_full_run_sequence_and_zip(tmp_path, monkeypatch):
         ("clear_work_folders", "/home/tmp8/ASTRA-6", "a4"),
         ("put_file", input_zip, WSL_PATH),
         ("exec", WSL_PATH, "unzip -o race_data.zip"),
-        ("start_exec", "/home/tmp8/ASTRA-6", "./run_astra.sh a4 e.exp q.equ no_pause"),
+        ("start_exec", "/home/tmp8/ASTRA-6", "bash ./run_astra.sh a4 e.exp q.equ no_pause"),
         ("exec", WSL_PATH, "zip -r race_data.zip dat"),
         ("exec", WSL_PATH, "zip -r race_data.zip lhcd"),
         ("get_file", f"{WSL_PATH}/race_data.zip", dest_zip),
@@ -173,7 +173,7 @@ def test_headless_uses_run_headless_with_timeout(tmp_path, monkeypatch):
     assert (
         "run_headless",
         "/home/tmp8/ASTRA-6",
-        "./run_astra.sh a4 e.exp q.equ no_pause",
+        "bash ./run_astra.sh a4 e.exp q.equ no_pause",
         600,
     ) in runner.calls
     assert not any(call[0] == "start_exec" for call in runner.calls)

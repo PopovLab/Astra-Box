@@ -41,6 +41,10 @@
   `run_astra.sh` сам делает `source ~/intel/oneapi/setvars.sh`.
 - `sbr/*.f90` компилируются скриптом `Astra/.exe/Checklbu` **в порядке имени**
   (`0_`, `1_`, `2_`, …) в user-библиотеку профиля.
+- **`run_astra.sh` без shebang.** Под `timeout` (GNU `execvp` → ENOEXEC)
+  скрипт попадает в `/bin/sh` (dash): `source: not found`, `ifort: Command not found`,
+  ASTRA молча ничего не считает (rc всё равно 0). Поэтому везде запускаем
+  явно: `bash ./run_astra.sh ...`.
 
 ## Предлагаемый интерфейс
 
@@ -68,7 +72,7 @@ uv run python tools/run_task.py `
 - `--timeout` — прерывание по таймеру (замена ручного Abort в окне WSL,
   которого в headless нет). Реализуется на стороне Linux: в WSL есть GNU
   `timeout` (coreutils 8.30 в Ubuntu-20.04):
-  `timeout -k 10 <secs> ./run_astra.sh ...`. `timeout` запускает команду
+  `timeout -k 10 <secs> bash ./run_astra.sh ...`. `timeout` запускает команду
   в своей группе процессов и шлёт сигнал всей группе (SIGTERM, затем
   через `-k 10` SIGKILL) — `astra` умирает вместе с bash-скриптом.
   **Дефолт — из `data/config.json`: 10 минут (600 с)**; `--timeout` перекрывает
@@ -102,11 +106,19 @@ uv run python tools/run_task.py `
    статус (0 — ок, 124 — таймаут, 1 — инфраструктурный сбой, иное — rc
    `run_astra.sh`); при таймауте архив всё равно собирается + warning в лог.
    Тесты: `tests/test_config.py`, `tests/test_astra_job.py`.
-4. **Следующий шаг** — добавить `tools/run_task.py`: разбор аргументов,
-   загрузка `Task`/`WorkspaceAdapter`, вызов `AstraJob(headless=True,
-   timeout_s=...)`, печать итогового пути к zip, exit code = статус.
-   Тесты — `tests/test_run_task.py` (без WSL, мок `AstraJob`/`WSLRunner`).
-5. Обновить `AGENTS.md` (карта кода + раздел «Поток запуска») и `TODO/README.md`.
+4. **[x] `tools/run_task.py`** — разбор аргументов (`--workspace`, `--exp`/`--equ`/
+   `--frtc`/`--spectrum`/`--profile`/`--name`/`--options`/`--timeout`; недостающее —
+   из `races/last_task`), вызов `AstraJob(headless=True, timeout_s=...)`, лог в
+   stdout + `logs/run_task_<name>.log`, печать пути к zip, exit code = статус.
+   Живая проверка на FRTC_v8: `--timeout 5` → rc=124 + частичный архив;
+   полный прогон → rc=0, архив с `dat`/`lhcd`/`task.json`/`kernel.log`.
+   Найдено и исправлено: `bash ./run_astra.sh` (см. факт про shebang выше);
+   `AstraBox/Models/Spectrum.py` больше не тянет `tkinter` (был неиспользуемый
+   импорт `messagebox`) → `import tools.run_task` не грузит GUI.
+   Тесты — `tests/test_run_task.py`.
+5. **[~] `AGENTS.md` / `TODO`** — обновлены (`run_headless`, `bash ./run_astra.sh`,
+   `tools/run_task.py`). Осталось: ручная проверка GUI (кнопка Run) → перенести
+   тему в `done/`.
 
 ## DoD
 
