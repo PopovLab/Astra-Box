@@ -17,14 +17,29 @@ from astra_box.workspace_compat import WorkspaceAdapter
 from core import wsl
 
 
+# код возврата GNU timeout при срабатывании таймаута
+TIMEOUT_RC = 124
+
+
 class AstraJob:
     """Профиль ASTRA → RaceZip → WSL → упаковка и выгрузка результатов."""
 
-    def __init__(self, log=None, log_file: str | None = None) -> None:
+    def __init__(self, log=None, log_file: str | None = None,
+                 headless: bool = False, timeout_s: int | None = None) -> None:
         self.log = log if log is not None else logger
         self.log_file = log_file
+        # headless=True: запуск через WSLRunner.run_headless (без окна WSL,
+        # стриминг вывода в лог, явное ожидание, опциональный таймаут)
+        self.headless = headless
+        self.timeout_s = timeout_s
 
-    def run(self, work_space: WorkspaceAdapter, task: Task, options: str) -> None:
+    def run(self, work_space: WorkspaceAdapter, task: Task, options: str) -> int:
+        """Выполнить расчёт.
+
+        Возвращает статус: 0 — успех; 124 — таймаут (архив с частичными
+        результатами всё равно собран); 1 — инфраструктурный сбой (нет профиля
+        ASTRA, ошибка RaceZip); иное — код возврата run_astra.sh.
+        """
         self.log.info("try start ASTRA")
         runner = wsl.create_runner(self.log)
 
@@ -32,7 +47,7 @@ class AstraJob:
         self.log.info(f'astra profile: {astra_profile}')
         if not runner.check_astra_profile(astra_profile):
             self.log.error('ASTRA is not available')
-            return
+            return 1
         astra_user = astra_profile["profile"]
         astra_home = astra_profile["home"]
 
@@ -48,6 +63,7 @@ class AstraJob:
             runner.exec(wsl_path, 'unzip -o race_data.zip')
 
             task_list = None
+            return_code = 0
 
             if task.exp == '*.*':
                 # мультизапуск отложен (см. TODO/headless-run-cli.md)
@@ -55,7 +71,19 @@ class AstraJob:
             else:
                 astra_cmd = f'./run_astra.sh {astra_user} {task.exp} {task.equ} {options}'
                 self.log.info(f'run: {astra_cmd}')
-                runner.start_exec(astra_home, astra_cmd)
+                if self.headless:
+                    return_code = runner.run_headless(
+                        astra_home, astra_cmd, timeout_s=self.timeout_s
+                    )
+                    if return_code == TIMEOUT_RC:
+                        self.log.warning(
+                            f'таймаут расчёта ({self.timeout_s} с) — '
+                            'упакованы частичные результаты'
+                        )
+                    elif return_code != 0:
+                        self.log.warning(f'run_astra.sh завершился с кодом {return_code}')
+                else:
+                    runner.start_exec(astra_home, astra_cmd)
 
                 self.log.info('----- pack results data -------')
                 runner.exec(wsl_path, 'zip -r race_data.zip dat')
@@ -74,4 +102,7 @@ class AstraJob:
                     zip.write(self.log_file, arcname="kernel.log")
         else:
             self.log.error(res)
+            self.log.info("Вычисления завершены")
+            return 1
         self.log.info("Вычисления завершены")
+        return return_code

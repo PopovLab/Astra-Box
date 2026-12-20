@@ -94,13 +94,18 @@ uv run python tools/run_task.py `
    rc=124 — таймаут. `_decode_line` — utf-8 с `errors='replace'` (не-ASCII
    вывод больше не валит стриминг). Тесты — `tests/test_wsl_runner.py`.
    (Коммит см. git log.)
-3. **Следующий шаг** — добавить `tools/run_task.py`: разбор аргументов,
-   загрузка `Task`/`WorkspaceAdapter`, вызов `AstraJob`; в `AstraJob` —
-   параметр/режим выбора `run_headless` вместо `start_exec` + проброс `timeout_s`
-   + разбор rc=124 (сообщение «таймаут, упакованы частичные результаты»);
-   `Config.get_run_timeout()` (дефолт 600); печать итогового пути к zip.
-4. Тесты без WSL: мок `WSLRunner` → проверяем, что собирается `race_data.zip`
-   и вызывается нужная команда с `no_pause`.
+3. **[x] Headless-режим и таймаут в `AstraJob` + конфиг:**
+   `Config.get_run_timeout()` / `DEFAULT_RUN_TIMEOUT = 600` (блок
+   `"Run": {"timeout": 600}` в локальном `data/config.json`, в git не идёт);
+   `AstraJob(log, log_file, headless=False, timeout_s=None)` — при `headless=True`
+   вызывается `runner.run_headless(..., timeout_s=...)`, `run()` возвращает
+   статус (0 — ок, 124 — таймаут, 1 — инфраструктурный сбой, иное — rc
+   `run_astra.sh`); при таймауте архив всё равно собирается + warning в лог.
+   Тесты: `tests/test_config.py`, `tests/test_astra_job.py`.
+4. **Следующий шаг** — добавить `tools/run_task.py`: разбор аргументов,
+   загрузка `Task`/`WorkspaceAdapter`, вызов `AstraJob(headless=True,
+   timeout_s=...)`, печать итогового пути к zip, exit code = статус.
+   Тесты — `tests/test_run_task.py` (без WSL, мок `AstraJob`/`WSLRunner`).
 5. Обновить `AGENTS.md` (карта кода + раздел «Поток запуска») и `TODO/README.md`.
 
 ## DoD

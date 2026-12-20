@@ -41,3 +41,18 @@ def get_astra_profile_list():
 def get_astra_profile(profile_name):
     cfg = get()
     return cfg['Astra Profiles'][profile_name]
+
+
+# таймаут расчёта по умолчанию (сек), если в config.json не задан
+DEFAULT_RUN_TIMEOUT = 600
+
+
+def get_run_timeout() -> int:
+    """Таймаут расчёта по умолчанию (сек) из data/config.json: блок "Run".timeout."""
+    cfg = get()
+    run = cfg.get('Run') or {}
+    value = run.get('timeout', DEFAULT_RUN_TIMEOUT)
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        return DEFAULT_RUN_TIMEOUT

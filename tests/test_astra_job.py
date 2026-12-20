@@ -29,6 +29,9 @@ class FakeLog:
     def error(self, msg):
         self.messages.append(("ERROR", msg))
 
+    def warning(self, msg):
+        self.messages.append(("WARNING", msg))
+
     def exception(self, msg):
         self.messages.append(("EXCEPTION", msg))
 
@@ -40,6 +43,7 @@ class FakeRunner:
         self.log = log
         self.calls = []
         self.astra_available = True
+        self.headless_rc = 0
 
     def check_astra_profile(self, astra_profile):
         self.calls.append(("check_astra_profile", astra_profile))
@@ -56,6 +60,10 @@ class FakeRunner:
 
     def start_exec(self, wsl_work_folder, command):
         self.calls.append(("start_exec", wsl_work_folder, command))
+
+    def run_headless(self, wsl_work_folder, command, timeout_s=None):
+        self.calls.append(("run_headless", wsl_work_folder, command, timeout_s))
+        return self.headless_rc
 
     def get_file(self, wsl_src, local_dst):
         self.calls.append(("get_file", wsl_src, local_dst))
@@ -110,8 +118,9 @@ def test_full_run_sequence_and_zip(tmp_path, monkeypatch):
     workspace = make_workspace(tmp_path)
     task = make_task()
 
-    astra_job.AstraJob(log, str(log_file)).run(workspace, task, "no_pause")
+    status = astra_job.AstraJob(log, str(log_file)).run(workspace, task, "no_pause")
 
+    assert status == 0
     dest_zip = str(tmp_path / "races" / "test_run.zip")
     assert runner.calls == [
         ("check_astra_profile", PROFILE),
@@ -133,8 +142,9 @@ def test_astra_not_available_aborts(tmp_path, monkeypatch):
     runner, log, _ = setup_env(monkeypatch, tmp_path)
     runner.astra_available = False
 
-    astra_job.AstraJob(log).run(make_workspace(tmp_path), make_task(), "no_pause")
+    status = astra_job.AstraJob(log).run(make_workspace(tmp_path), make_task(), "no_pause")
 
+    assert status == 1
     assert runner.calls == [("check_astra_profile", PROFILE)]
     assert not (tmp_path / "races" / "test_run.zip").exists()
     assert ("ERROR", "ASTRA is not available") in log.messages
@@ -143,12 +153,62 @@ def test_astra_not_available_aborts(tmp_path, monkeypatch):
 def test_race_zip_failure_aborts_before_wsl_run(tmp_path, monkeypatch):
     runner, log, _ = setup_env(monkeypatch, tmp_path, race_result=Failure("boom"))
 
-    astra_job.AstraJob(log).run(make_workspace(tmp_path), make_task(), "no_pause")
+    status = astra_job.AstraJob(log).run(make_workspace(tmp_path), make_task(), "no_pause")
 
+    assert status == 1
     commands = [call[0] for call in runner.calls]
     assert commands == ["check_astra_profile", "clear_work_folders"]
     assert not (tmp_path / "races" / "test_run.zip").exists()
     assert any(level == "ERROR" for level, _ in log.messages)
+
+
+def test_headless_uses_run_headless_with_timeout(tmp_path, monkeypatch):
+    runner, log, _ = setup_env(monkeypatch, tmp_path)
+
+    status = astra_job.AstraJob(log, headless=True, timeout_s=600).run(
+        make_workspace(tmp_path), make_task(), "no_pause"
+    )
+
+    assert status == 0
+    assert (
+        "run_headless",
+        "/home/tmp8/ASTRA-6",
+        "./run_astra.sh a4 e.exp q.equ no_pause",
+        600,
+    ) in runner.calls
+    assert not any(call[0] == "start_exec" for call in runner.calls)
+    assert (tmp_path / "races" / "test_run.zip").exists()
+
+
+def test_headless_timeout_still_packs_results(tmp_path, monkeypatch):
+    runner, log, _ = setup_env(monkeypatch, tmp_path)
+    runner.headless_rc = astra_job.TIMEOUT_RC
+    log_file = tmp_path / "kernel.log"
+    log_file.write_text("log", encoding="utf-8")
+
+    status = astra_job.AstraJob(log, str(log_file), headless=True, timeout_s=60).run(
+        make_workspace(tmp_path), make_task(), "no_pause"
+    )
+
+    assert status == 124
+    assert any(level == "WARNING" and "таймаут" in msg for level, msg in log.messages)
+    dest_zip = tmp_path / "races" / "test_run.zip"
+    assert dest_zip.exists()
+    with zipfile.ZipFile(dest_zip) as zip:
+        assert "kernel.log" in zip.namelist()
+        assert "dat/probe.txt" in zip.namelist()
+
+
+def test_headless_unexpected_rc_is_reported(tmp_path, monkeypatch):
+    runner, log, _ = setup_env(monkeypatch, tmp_path)
+    runner.headless_rc = 127
+
+    status = astra_job.AstraJob(log, headless=True).run(
+        make_workspace(tmp_path), make_task(), "no_pause"
+    )
+
+    assert status == 127
+    assert any(level == "WARNING" and "127" in msg for level, msg in log.messages)
 
 
 def test_kernel_delegates_to_astra_job(monkeypatch):
