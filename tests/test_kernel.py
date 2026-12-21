@@ -1,13 +1,15 @@
-"""Headless-тесты ``core/kernel.py``: жизненный цикл обработчиков loguru (P1).
+"""Headless-тесты ``core/kernel.py``: Kernel как обёртка над Job (шаг 2).
 
-Проверяем, что глобальные обработчики loguru, добавляемые ядром, снимаются
-после запуска, не текут между запусками и логи ядер не пересекаются.
+Проверяем GUI-контракт: сигнатуры вызовов, ``kernel_id``, ``is_running``,
+``message_queue`` и делегирование в ``AstraJob`` (без WSL и ASTRA).
 """
 
-import queue
+import threading
 
+import pytest
 from loguru import logger
 
+from AstraBox.Task import Task
 from core.kernel import Kernel
 
 
@@ -15,104 +17,73 @@ def handler_count() -> int:
     return len(logger._core.handlers)
 
 
-def drain(q: queue.Queue) -> list[str]:
-    items = []
-    while True:
-        try:
-            items.append(q.get_nowait())
-        except queue.Empty:
-            return items
+def make_stub_astra_job(monkeypatch, calls, status=0, release=None):
+    class StubAstraJob:
+        def __init__(self, log, log_file):
+            calls.append(("init", log_file))
+
+        def run(self, work_space, task, options):
+            calls.append(("run", work_space, task, options))
+            if release is not None:
+                release.wait(timeout=5)
+            return status
+
+    monkeypatch.setattr("core.kernel.AstraJob", StubAstraJob)
 
 
-def test_init_does_not_add_handlers(monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)
-    before = handler_count()
-
+def test_kernel_id_maps_to_job_id():
     kernel = Kernel()
     try:
-        assert handler_count() == before
-        assert kernel._handler_ids == []
+        assert kernel.kernel_id == kernel.job_id
     finally:
         kernel.close()
 
 
-def test_handlers_removed_after_run(monkeypatch, tmp_path):
+def test_start_delegates_to_astra_job(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     before = handler_count()
+    calls = []
+    make_stub_astra_job(monkeypatch, calls, status=124)
     kernel = Kernel()
+    workspace = object()
+    task = Task(exp="e.exp")
 
-    kernel.start(steps=1, delay=0.0)
+    kernel.start(workspace, task, "no_pause")
     kernel._thread.join(timeout=5)
 
-    assert not kernel._thread.is_alive()
+    assert calls == [("init", kernel.log_file), ("run", workspace, task, "no_pause")]
+    assert kernel.result == 124
+    assert kernel.is_running is False
     assert handler_count() == before
-    assert kernel._handler_ids == []
-
-    messages = drain(kernel.message_queue)
-    assert any("Шаг 1/1" in m for m in messages)
-    assert messages[-1] == "__DONE__\n"
+    assert kernel.message_queue.get_nowait() == "__DONE__\n"
 
 
-def test_logs_not_crossed_between_kernels(monkeypatch, tmp_path):
+def test_start_accepts_keyword_arguments(monkeypatch, tmp_path):
+    """RunAstraPage вызывает: kernel.start(work_space=..., task=..., options=...)."""
     monkeypatch.chdir(tmp_path)
-    before = handler_count()
-    k1 = Kernel()
-    k1._setup_handlers()
-    k2 = Kernel()
-    k2._setup_handlers()
-    try:
-        k1.log.info("only-k1")
-        k2.log.info("only-k2")
-    finally:
-        k1.close()
-        k2.close()
-
-    assert handler_count() == before
-    log1 = (tmp_path / "logs" / f"kernel_{k1.kernel_id}.log").read_text(encoding="utf-8")
-    log2 = (tmp_path / "logs" / f"kernel_{k2.kernel_id}.log").read_text(encoding="utf-8")
-    assert "only-k1" in log1 and "only-k2" not in log1
-    assert "only-k2" in log2 and "only-k1" not in log2
-
-
-def test_sequential_kernels_do_not_leak_handlers(monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)
-    before = handler_count()
-
-    for _ in range(3):
-        kernel = Kernel()
-        kernel._setup_handlers()
-        kernel.log.info(f"msg-{kernel.kernel_id}")
-        kernel.close()
-
-    assert handler_count() == before
-
-
-def test_queue_sink_receives_only_own_messages(monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)
-    k1 = Kernel()
-    k1._setup_handlers()
-    k2 = Kernel()
-    k2._setup_handlers()
-    try:
-        k1.log.info("to-k1")
-        k2.log.info("to-k2")
-    finally:
-        k1.close()
-        k2.close()
-
-    msgs1 = drain(k1.message_queue)
-    msgs2 = drain(k2.message_queue)
-    assert any("to-k1" in m for m in msgs1)
-    assert not any("to-k2" in m for m in msgs1)
-    assert any("to-k2" in m for m in msgs2)
-    assert not any("to-k1" in m for m in msgs2)
-
-
-def test_close_is_idempotent(monkeypatch, tmp_path):
-    monkeypatch.chdir(tmp_path)
-    before = handler_count()
+    calls = []
+    make_stub_astra_job(monkeypatch, calls)
     kernel = Kernel()
-    kernel._setup_handlers()
-    kernel.close()
-    kernel.close()  # повторный вызов не должен падать
-    assert handler_count() == before
+    workspace = object()
+    task = Task(exp="e.exp")
+
+    kernel.start(work_space=workspace, task=task, options="no_pause")
+    kernel._thread.join(timeout=5)
+
+    assert calls[-1] == ("run", workspace, task, "no_pause")
+
+
+def test_double_start_raises_with_kernel_id(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    calls = []
+    release = threading.Event()
+    make_stub_astra_job(monkeypatch, calls, release=release)
+    kernel = Kernel()
+    task = Task(exp="e.exp")
+    kernel.start(object(), task, "no_pause")
+    try:
+        with pytest.raises(RuntimeError, match=str(kernel.kernel_id)):
+            kernel.start(object(), task, "no_pause")
+    finally:
+        release.set()
+        kernel._thread.join(timeout=5)

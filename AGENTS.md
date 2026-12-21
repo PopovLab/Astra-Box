@@ -105,7 +105,8 @@ src/astra_box/              новый слой workspace (фазы 0–4)
 ├── workspace_compat.py     WorkspaceAdapter — адаптер старого API WorkSpace
 └── common/                 fsprobe / shell / wsl (порт из Wave2D)
 core/
-├── kernel.py               АКТИВНЫЙ запуск: Kernel (поток + loguru + очередь)
+├── job.py                  Job: поток + отмена + очередь + обработчики loguru
+├── kernel.py               Kernel — GUI-обёртка над Job для запуска ASTRA
 ├── astra_job.py            АКТИВНЫЙ: AstraJob — оркестрация расчёта ASTRA (без Tk)
 └── wsl.py                  АКТИВНЫЙ WSL: WSLRunner (put/get/exec/check)
 script/                     bash-скрипты для запуска ASTRA внутри WSL
@@ -122,7 +123,7 @@ docs/                       документация (README.md — описан
 
 | Модуль | Статус | Примечание |
 |---|---|---|
-| `core/kernel.py`, `core/astra_job.py`, `core/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `Pages/RunAstraPage.py` (`from core.kernel import Kernel`); `Kernel._run_astra` → `AstraJob.run`. В `WSLRunner` есть `run_headless` (CLI, в работе): прямой `wsl --cd` со стримингом вывода, явным ожиданием и опциональным `timeout -k 10 <secs>` (rc=124). |
+| `core/job.py`, `core/kernel.py`, `core/astra_job.py`, `core/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `Pages/RunAstraPage.py` (`from core.kernel import Kernel`); `Kernel` (обёртка над `Job`) → `AstraJob.run`. В `WSLRunner` есть `run_headless` (CLI): прямой `wsl --cd` со стримингом вывода, явным ожиданием и опциональным `timeout -k 10 <secs>` (rc=124). |
 | `AstraBox/Kernel.py`, `AstraBox/WSL.py` | **УДАЛЕНЫ** | Легаси-дубли (`asyncio` + `logging`) убраны в фазе 5. |
 
 Слой workspace: старый `AstraBox/WorkSpace.py` **удалён** (фаза 5). Живой слой —
@@ -166,8 +167,8 @@ docs/                       документация (README.md — описан
 ## Поток запуска расчёта
 
 1. `Pages/RunAstraPage.py` собирает `Task` из `ConfigPanel` → `Kernel.start(...)`.
-2. `core/kernel.py: Kernel._run_astra` → `core/astra_job.py: AstraJob.run`
-   (в отдельном потоке, `work_space` — `WorkspaceAdapter`):
+2. `core/kernel.py: Kernel.start` → `Job.start` (поток) → `core/astra_job.py:
+   AstraJob.run` (`work_space` — `WorkspaceAdapter`):
    - `RaceZip.create_race_zip(work_space, task)` → `race_data.zip`;
    - `WSLRunner.put_file` → `unzip` в `{astra_home}/{astra_user}`;
    - `runner.start_exec(home, 'bash ./run_astra.sh ...')` (явный `bash`: у

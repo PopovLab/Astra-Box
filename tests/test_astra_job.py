@@ -13,7 +13,6 @@ from AstraBox.Task import Task
 from astra_box.workspace_compat import WorkspaceAdapter
 from astra_box.workspace_layers import WorkspaceNavigator
 from core import astra_job
-from core.kernel import Kernel
 
 PROFILE = {"home": "/home/tmp8/ASTRA-6", "profile": "a4"}
 WSL_PATH = "/home/tmp8/ASTRA-6/a4"
@@ -209,27 +208,3 @@ def test_headless_unexpected_rc_is_reported(tmp_path, monkeypatch):
 
     assert status == 127
     assert any(level == "WARNING" and "127" in msg for level, msg in log.messages)
-
-
-def test_kernel_delegates_to_astra_job(monkeypatch):
-    calls = []
-
-    class StubJob:
-        def __init__(self, log, log_file):
-            calls.append(("init", log, log_file))
-
-        def run(self, work_space, task, options):
-            calls.append(("run", work_space, task, options))
-
-    monkeypatch.setattr("core.kernel.AstraJob", StubJob)
-
-    # без вызова __init__: не создаём loguru-обработчики и logs/kernel_N.log
-    kernel = Kernel.__new__(Kernel)
-    kernel.log = "log"
-    kernel.log_file = "logs/kernel_1.log"
-    kernel._run_astra("ws", "task", "no_pause")
-
-    assert calls == [
-        ("init", "log", "logs/kernel_1.log"),
-        ("run", "ws", "task", "no_pause"),
-    ]

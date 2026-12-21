@@ -1,6 +1,6 @@
 # Рефакторинг `core/kernel.py`: разделить lifecycle и оркестрацию (вариант C)
 
-Статус: `[~]` — шаги 0 (P1) и 1 сделаны. Родительская тема —
+Статус: `[~]` — шаги 0 (P1), 1 и 2 сделаны. Родительская тема —
 [`src-astra-box-navigator.md`](done/src-astra-box-navigator.md). В фазу 5 **не входит** —
 выполнять отдельной задачей **после** неё.
 
@@ -82,7 +82,14 @@ GUI-контракт (`message_queue`, `__DONE__`, `is_running`, `kernel_id`) в
    `Kernel`. Тесты через мок `wsl.create_runner`.
    Сделано: `core/astra_job.py` (`AstraJob(log, log_file)`, `run(ws, task, options)`, `print` → лог),
    `Kernel._run_astra` делегирует, тесты — `tests/test_astra_job.py` (моки WSL/Config/RaceZip).
-2. Ввести `Job` (lifecycle + логи); `Kernel` становится тонкой обёрткой.
+2. **[x] Ввести `Job` (lifecycle + логи); `Kernel` становится тонкой обёрткой.**
+   Сделано: `core/job.py` (`Job.start(target, *args, **kwargs)`, `result`,
+   `is_cancelled()`, `stop()`, `close()`, обработчики loguru с фильтром по
+   `job_id` — из шага 0); `core/kernel.py: Kernel(Job)` — свойство `kernel_id`
+   → `job_id`, `start(work_space, task, options)` создаёт `AstraJob(self.log,
+   self.log_file)` и вызывает `Job.start(job.run, ...)`; убраны `match kwargs`
+   и `_run_astra`; `_run_test` пока остался (перенос в тесты — шаг 4).
+   Тесты: `tests/test_job.py` (12), `tests/test_kernel.py` (4) — GUI-контракт и делегирование.
 3. P2: проверка отмены между этапами AstraJob; включить `terminate()` в GUI.
 4. P5: убрать `_run_test` в тесты, `match kwargs`, `print`; P6 — блокировка.
 5. P3: единый опрос очереди на стороне `RunAstraPage`.
