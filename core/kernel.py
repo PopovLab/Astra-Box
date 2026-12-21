@@ -25,32 +25,44 @@ class Kernel:
         self._stop_flag = threading.Event()
         # Создаём локальный логгер с привязкой к kernel_id
         self.log = logger.bind(kernel_id=self.kernel_id)
+        self.log_file = f"logs/kernel_{self.kernel_id}.log"
+        # id глобальных обработчиков loguru, добавленных этим ядром
+        self._handler_ids: list[int] = []
 
-        # Настраиваем обработчики: файл + очередь
-        self._setup_handlers()
+    def _own(self, record) -> bool:
+        """Фильтр loguru: только сообщения этого ядра."""
+        return record["extra"].get("kernel_id") == self.kernel_id
 
     def _setup_handlers(self):
-        """Добавляем обработчики loguru для этого ядра."""
+        """Добавляем обработчики loguru для этого ядра (файл + очередь)."""
         # 1. Файловый обработчик (пишет в kernel_X.log)
-        self.log_file = f"logs/kernel_{self.kernel_id}.log"
-        self.log.add(
+        self._handler_ids.append(self.log.add(
             self.log_file,
             encoding="utf-8",
             level="INFO",
             format="{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}",
             colorize=False,
-            mode="w" 
-        )
+            mode="w",
+            filter=self._own,
+        ))
 
         # 2. Обработчик для отправки сообщений в очередь GUI
-        #    Используем filter, чтобы обрабатывались только сообщения этого ядра
-        self.log.add(
+        self._handler_ids.append(self.log.add(
             self._queue_sink,
             level="INFO",
             format="{time:YYYY-MM-DD HH:mm:ss} | {level} | <level>{message}</level>",
-            filter=lambda record: record["extra"].get("kernel_id") == self.kernel_id,
+            filter=self._own,
             colorize=False
-        )
+        ))
+
+    def close(self) -> None:
+        """Снять обработчики loguru этого ядра (идемпотентно)."""
+        for handler_id in self._handler_ids:
+            try:
+                logger.remove(handler_id)
+            except ValueError:
+                pass  # обработчик уже снят
+        self._handler_ids = []
 
     def _queue_sink(self, message):
         """Функция-приёмник: кладёт сообщение в очередь."""
@@ -62,6 +74,8 @@ class Kernel:
 
         self.is_running = True
         self._stop_flag.clear()
+        # Обработчики логов живут только на время запуска (см. _run/finally)
+        self._setup_handlers()
         self._thread = threading.Thread(
             target=self._run,
             kwargs= kwargs,
@@ -102,6 +116,7 @@ class Kernel:
         finally:
             self.is_running = False
             self.message_queue.put("__DONE__\n")  # маркер завершения
+            self.close()
                 
 
     def _run_test(self, steps: int, delay: float) -> None:
