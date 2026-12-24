@@ -55,6 +55,8 @@ class TrajectoryPlot_v2(ttk.Frame):
         self.plasma_bound = plasma_bound
         self.time_stamp = traj_model.time_stamp
         self.traj_model = traj_model
+        self._series_cache = []
+        self._cache_source = None
         self.plot_options = default_plot_options()
         self.traj_model.update_theta_interval()
         self.traj_model.update_spectrum_interval()
@@ -196,56 +198,105 @@ class TrajectoryPlot_v2(ttk.Frame):
         self.draw_all()
         self.canvas.draw()
 
-    def divider(self, ray: pd.DataFrame, x_axis: str, y_axis: str):
-        """Сегменты луча и точки маркеров driver==2 / driver==4."""
-        if x_axis == 'index':
-            x_series = ray.index
-        else:
-            x_series = ray[x_axis]
-        curve = np.column_stack([x_series, ray[y_axis]])
+    def _build_series_cache(self):
+        """Подготовить numpy-массивы лучей текущего момента (кэш для redraw)."""
+        cache = []
+        for item in self.traj_model.traj_series:
+            traj = item['traj']
+            if traj is None:
+                continue
+            columns = {col: traj[col].to_numpy() for col in traj.columns}
+            columns['__index__'] = np.arange(len(traj))
+            driver = columns.get('driver')
+            has_driver = driver is not None
+            if has_driver:
+                columns['__driver2__'] = np.arange(len(traj))[driver == 2]
+                columns['__driver4__'] = np.arange(len(traj))[driver == 4]
+            cache.append({
+                'theta': item['theta'],
+                'index': item['index'],
+                'traj': traj,
+                'columns': columns,
+                'has_driver': has_driver,
+            })
+        return cache
 
-        driver4_points = np.empty([0, 2], dtype=float)
-        driver2_points = np.empty([0, 2], dtype=float)
-        if self.plot_options['show_marker']:
-            if 'driver' in ray.columns:
-                ray2 = ray[ray['driver'] == 2]
-                ray4 = ray[ray['driver'] == 4]
-                driver4_points = np.column_stack([
-                    ray4.index if x_axis == 'index' else ray4[x_axis],
-                    ray4[y_axis],
-                ])
-                driver2_points = np.column_stack([
-                    ray2.index if x_axis == 'index' else ray2[x_axis],
-                    ray2[y_axis],
-                ])
-            else:
-                driver2_points = curve
-        return curve, driver2_points, driver4_points
+    @staticmethod
+    def _column_slice(columns: dict, column: str, cut_index: int):
+        if column == 'index':
+            return columns['__index__'][:cut_index]
+        return columns[column][:cut_index]
+
+    @staticmethod
+    def _driver_points(columns: dict, driver_key: str, cut_index: int,
+                       x_axis: str, y_axis: str):
+        idx = columns[driver_key]
+        idx = idx[idx < cut_index]
+        if len(idx) == 0:
+            return None
+        x = columns['__index__'][idx] if x_axis == 'index' else columns[x_axis][idx]
+        return np.column_stack([x, columns[y_axis][idx]])
+
+    @staticmethod
+    def _add_marker_collection(axis, points_list, colors_list, numsides, size):
+        """Добавить на ``axis`` одну RegularPolyCollection на все точки."""
+        if not points_list:
+            return
+        points = np.concatenate(points_list, axis=0)
+        if len(points) == 0:
+            return
+        colors = np.concatenate(colors_list, axis=0)
+        poly = collections.RegularPolyCollection(
+            numsides=numsides,
+            sizes=(size,),
+            facecolors=colors,
+            edgecolors=colors,
+            linewidths=(1,),
+            offsets=points,
+            offset_transform=axis.transData,
+        )
+        axis.add_collection(poly, autolim=True)
 
     def _draw_ray_collection(self, axis, x_axis: str, y_axis: str):
         """Нарисовать лучи (LineCollection) и маркеры driver'ов на ``axis``."""
         cut_index = self.plot_options['cut_index']
+        show_marker = self.plot_options['show_marker']
         segs = []
         segs_colors = []
-        driver2_list = []
-        driver4_list = []
+        driver2_points = []
+        driver2_colors = []
+        driver4_points = []
+        driver4_colors = []
         for series in self.get_good_traj():
-            curve, driver2_points, driver4_points = self.divider(
-                series['traj'].iloc[:cut_index], x_axis, y_axis
-            )
+            columns = series['columns']
+            curve = np.column_stack([
+                self._column_slice(columns, x_axis, cut_index),
+                self._column_slice(columns, y_axis, cut_index),
+            ])
+            clr = self.theta_color(series['theta'])
             segs.append(curve)
-            driver2_list.append(driver2_points)
-            driver4_list.append(driver4_points)
-            segs_colors.append(self.theta_color(series['theta']))
+            segs_colors.append(clr)
+            if not show_marker:
+                continue
+            if series['has_driver']:
+                pts2 = self._driver_points(columns, '__driver2__', cut_index, x_axis, y_axis)
+                if pts2 is not None:
+                    driver2_points.append(pts2)
+                    driver2_colors.append(np.tile(clr, (len(pts2), 1)))
+                pts4 = self._driver_points(columns, '__driver4__', cut_index, x_axis, y_axis)
+                if pts4 is not None:
+                    driver4_points.append(pts4)
+                    driver4_colors.append(np.tile(clr, (len(pts4), 1)))
+            else:
+                driver2_points.append(curve)
+                driver2_colors.append(np.tile(clr, (len(curve), 1)))
 
         col = collections.LineCollection(segs, colors=segs_colors, alpha=0.5, linewidth=0.5)
         axis.add_collection(col, autolim=True)
 
-        if self.plot_options['show_marker']:
-            for dr2, dr4, clr in zip(driver2_list, driver4_list, segs_colors):
-                stars, tri = self.create_markers(dr2, dr4, clr, axis.transData)
-                axis.add_collection(stars, autolim=True)
-                axis.add_collection(tri, autolim=True)
+        if show_marker:
+            self._add_marker_collection(axis, driver2_points, driver2_colors, 5, 5)
+            self._add_marker_collection(axis, driver4_points, driver4_colors, 3, 15)
 
     def draw_graphics(self, axis, save_lim= False):
         '''рисавание графиков значений вдоль луча'''
@@ -279,33 +330,13 @@ class TrajectoryPlot_v2(ttk.Frame):
 
     
     def get_good_traj(self):
-        return ( series for series in self.traj_model.traj_series 
+        if self._cache_source is not self.traj_model.traj_series:
+            self._series_cache = self._build_series_cache()
+            self._cache_source = self.traj_model.traj_series
+        return (series for series in self._series_cache
                 if self.check_theta_lim(series['theta'])
-                if self.check_spectrum_lim(series['index'])   
-                if series['traj'] is not None )
-    
-    def create_markers(self, dr2, dr4, clr, offset_transform):
-        stars = collections.RegularPolyCollection(
-                                            numsides=5, # a pentagon
-                                            sizes=(5,),
-                                            facecolors= (clr,),
-                                            edgecolors= (clr,),
-                                            linewidths= (1,),
-                                            offsets= dr2,
-                                            offset_transform=offset_transform,
-                                            )
+                if self.check_spectrum_lim(series['index']))
 
-        tri = collections.RegularPolyCollection(
-                                            numsides=3, # a triangle
-                                            sizes=(15,),
-                                            facecolors= (clr,),
-                                            edgecolors= (clr,),
-                                            linewidths= (1,),
-                                            offsets= dr4,
-                                            offset_transform=offset_transform,
-                                            )   
-        return stars, tri
-    
     def make_color_seg(self, ray: pd.DataFrame):
         points = np.array([ray['R'], ray['Z']]).T.reshape(-1, 1, 2)
         segments = np.concatenate([points[:-1], points[1:]], axis=1)
