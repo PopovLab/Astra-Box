@@ -71,7 +71,7 @@ class ExtraRaceView(ttk.Frame):
 
     def make_extra(self, key):
         data_list = [ np.array(self.model.read_radial_data(file)[key]) for file in self.radial_data_list]
-        z = np.row_stack(data_list)
+        z = np.vstack(data_list)
         return np.transpose(z)
 
     def make_test(self):
