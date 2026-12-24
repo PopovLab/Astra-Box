@@ -38,7 +38,7 @@ def import_package_tree(package_name: str) -> None:
 
 
 def task_roundtrip_check() -> None:
-    from astra_box.Task import Task
+    from astra_box.task import Task
 
     t = Task(exp="a.exp", equ="b.equ", title="smoke")
     t2 = Task.load(t.dump())
@@ -48,9 +48,9 @@ def task_roundtrip_check() -> None:
 
 
 def config_check() -> None:
-    import astra_box.Config as Config
+    import astra_box.config as config
 
-    cfg = Config.get()
+    cfg = config.get()
     assert "Astra Profiles" in cfg, "no 'Astra Profiles' section"
 
 
@@ -95,7 +95,7 @@ def main() -> int:
     check("Task dump/load round-trip", task_roundtrip_check)
 
     print("[4/5] Config")
-    check("Config.get()", config_check)
+    check("config.get()", config_check)
 
     print("[5/5] model create")
     check("nav.create('SpectrumModel', 'gauss')", model_create_check)

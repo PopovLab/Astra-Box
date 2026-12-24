@@ -26,8 +26,9 @@
   (`AstraProfile`/`ProfileList`); мёртвый код (`basic_folder` и т.п.) пока
   не удаляем (решение человека). Импорты `astra.data_folder` в `RaceModel`,
   `RaceZip`, `WSLRunner`.
-- [ ] Шаг 3: остальные корневые доменные модули (`Config.py`→`config.py`,
-  `History.py`→`history.py`, `RaceZip.py`→`race_zip.py`, `Task.py`→`task.py`).
+- [x] **Шаг 3: корневые доменные модули** — `Config.py`→`config.py`,
+  `History.py`→`history.py`, `RaceZip.py`→`race_zip.py`, `Task.py`→`task.py`;
+  импорты `config.*`, `race_zip.*`, `history.*`, `from astra_box.task import Task`.
 - [ ] Шаг 4: `models/` → snake_case (16 файлов).
 - [ ] Шаг 5: `gui/` — `app.py`, `window.py`, `widgets/`, `pages/`, `views/`,
   `plots/`, `results/`, `dialogs/`.

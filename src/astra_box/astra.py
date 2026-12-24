@@ -2,7 +2,7 @@
 
 Раскладка результатов (``data_folder``), профили установки (``AstraProfile``,
 ``ProfileList``) и прочие её константы. Импортируется из ``models``, ``engine``
-и ``RaceZip``.
+и ``race_zip``.
 """
 
 from pydantic import BaseModel, Field

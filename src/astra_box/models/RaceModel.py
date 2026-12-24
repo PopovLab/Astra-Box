@@ -16,7 +16,7 @@ from astra_box.models.FRTCModel import FRTCModel
 from astra_box.models.PlainTextModel import PlainTextModel
 from astra_box.models.SpectrumModel_v2 import SpectrumModel
 from astra_box.models.TimestampFilesManager import TimestampFilesManager
-from astra_box.Task import Task, TaskList
+from astra_box.task import Task, TaskList
 from astra_box.models.RootModel import RootModel
 import astra_box.models.RadialData as RadialData
 import astra_box.models.DataSeries as DataSeries

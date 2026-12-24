@@ -13,7 +13,7 @@
 1. **lifecycle потока** — `_thread`, `_stop_flag`, `is_running`, `start()`/`stop()`;
 2. **маршрутизация логов** — на каждый инстанс вешает 2 обработчика loguru
    (файл + очередь) и отдаёт их GUI через `message_queue`;
-3. **оркестрация расчёта** — `_run_astra`: профиль ASTRA → `RaceZip` →
+3. **оркестрация расчёта** — `_run_astra`: профиль ASTRA → `race_zip` →
    WSL put/unzip/exec → упаковка `dat`/`lhcd` → `get_file` → append
    `task_list.json` + `kernel.log`.
 
@@ -31,7 +31,7 @@
 | **P1** | Обработчики loguru глобальны и **никогда не снимаются**. `Kernel.__init__` → `self.log.add(...)`, `RunAstraPage.run_task` создаёт новый `Kernel()` на каждый запуск. Файловый sink — **без фильтра**. | Растёт число обработчиков (утечка); `kernel_1.log` получает сообщения kernel 2, 3, … Этот файл кладётся в zip как `kernel.log` → **загрязняется результат расчёта**. Доказано экспериментом: `l1.info("..."); l2 = make(2); l2.info("...")` → в `k1.log` обе строки. |
 | **P2** | `stop()` не прерывает ASTRA: `_stop_flag` выставляется, но `_run_astra` его не проверяет. Прерывается только `_run_test`. В GUI `terminate()` уже честно пишет «Прерывание не работает». | Нельзя отменить реальный расчёт. |
 | **P3** | `process_msg_queues` перезапускает себя через `self.after(100, ...)`, и `run_task` зовёт его заново на каждый запуск. | После N запусков крутятся N таймеров на одной очереди `self.kernel`. |
-| **P4** | God-method `_run_astra` смешивает `Config`, WSL, `RaceZip`, `zipfile`, логирование и `print`. | Не тестируется headless, тяжело читать/менять. |
+| **P4** | God-method `_run_astra` смешивает `config`, WSL, `race_zip`, `zipfile`, логирование и `print`. | Не тестируется headless, тяжело читать/менять. |
 | **P5** | `match kwargs` как диспетчер; `_run_test` в проде; `print()` вперемешку с `self.log`; `except Exception as e` — `e` не используется. | Хрупкость и шум. |
 | **P6** | `is_running` меняется из разных потоков без блокировки. | Гонки при быстрых старт/стоп. |
 

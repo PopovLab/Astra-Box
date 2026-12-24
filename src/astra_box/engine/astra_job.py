@@ -11,8 +11,8 @@ import zipfile
 from loguru import logger
 from returns.pipeline import is_successful
 
-from astra_box import Config, RaceZip
-from astra_box.Task import Task, TaskList
+from astra_box import config, race_zip
+from astra_box.task import Task, TaskList
 from astra_box.engine.runners import wsl
 from astra_box.workspace.compat import WorkspaceAdapter
 
@@ -43,7 +43,7 @@ class AstraJob:
         self.log.info("try start ASTRA")
         runner = wsl.create_runner(self.log)
 
-        astra_profile = Config.get_astra_profile(task.astra_profile)
+        astra_profile = config.get_astra_profile(task.astra_profile)
         self.log.info(f'astra profile: {astra_profile}')
         if not runner.check_astra_profile(astra_profile):
             self.log.error('ASTRA is not available')
@@ -56,7 +56,7 @@ class AstraJob:
 
         runner.clear_work_folders(astra_home, astra_user)
 
-        res = RaceZip.create_race_zip(work_space, task)
+        res = race_zip.create_race_zip(work_space, task)
         if is_successful(res):
             zip_file = res.unwrap()
             runner.put_file(zip_file, wsl_path)

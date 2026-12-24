@@ -88,10 +88,10 @@ uv run python main.py   # run.bat
 main.py                     точка входа: App.App().mainloop()
 src/astra_box/              единый пакет проекта
 ├── astra.py                знание о программе ASTRA: data_folder (папки результатов), профили
-├── Config.py               data/config.json — профили ASTRA
-├── History.py              data/history.json — недавние workspace
-├── RaceZip.py              сборка race_data.zip из моделей workspace
-├── Task.py                 pydantic-модель задания (единица запуска)
+├── config.py               data/config.json — профили ASTRA
+├── history.py              data/history.json — недавние workspace
+├── race_zip.py             сборка race_data.zip из моделей workspace
+├── task.py                 pydantic-модель задания (единица запуска)
 ├── models/                 pydantic-модели файлов и результатов
 ├── workspace/              слой workspace
 │   ├── navigator.py        Navigator / LayerNavigator — только пути и ФС
@@ -159,18 +159,18 @@ docs/                       документация (README.md — описан
 | `races` | `RaceModel` | `.zip` (результаты) |
 | `spectrum_data`, `tmp`, `doc` | — | служебные |
 
-**Task** (`astra_box/Task.py`, pydantic) — единица запуска:
+**Task** (`astra_box/task.py`, pydantic) — единица запуска:
 `name`, `title`, `exp`, `equ`, `frtc?`, `spectrum?`, `astra_profile`.
 Сохраняется в `races/last_task`, дублируется в `task.json` внутри архива.
 
-**Профили ASTRA** — `data/config.json` (`Config.get_astra_profile`),
+**Профили ASTRA** — `data/config.json` (`config.get_astra_profile`),
 дефолты — `astra_box/models/AstraProfiles.py`.
 
-**История** — `data/history.json` (`astra_box/History.py`).
+**История** — `data/history.json` (`astra_box/history.py`).
 
 ## Поток запуска расчёта
 
-1. `Pages/RunAstraPage.py` собирает `Task` из `ConfigPanel` → `Kernel.start(...)`.
+1. `gui/Pages/RunAstraPage.py` собирает `Task` из `ConfigPanel` → `Kernel.start(...)`.
 2. `astra_box/engine/kernel.py: Kernel.start` → `Job.start` (поток) →
    `engine/astra_job.py: AstraJob.run` (`work_space` — `WorkspaceAdapter`):
    - `RaceZip.create_race_zip(work_space, task)` → `race_data.zip`;

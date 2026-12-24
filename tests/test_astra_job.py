@@ -1,7 +1,7 @@
 """Шаг 1 рефакторинга: headless-тесты ``astra_box/engine/astra_job.py``.
 
-Оркестрация расчёта ASTRA проверяется через моки ``WSLRunner``/``Config``/
-``RaceZip``. Без GUI, WSL и ASTRA.
+Оркестрация расчёта ASTRA проверяется через моки ``WSLRunner``/``config``/
+``race_zip``. Без GUI, WSL и ASTRA.
 """
 
 import zipfile
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from returns.result import Failure, Success
 
-from astra_box.Task import Task
+from astra_box.task import Task
 from astra_box.workspace.compat import WorkspaceAdapter
 from astra_box.workspace.layers import WorkspaceNavigator
 from astra_box.engine import astra_job
@@ -96,7 +96,7 @@ def setup_env(monkeypatch, tmp_path, *, race_result=None):
     log = FakeLog()
 
     monkeypatch.setattr(astra_job.wsl, "create_runner", lambda _log: runner)
-    monkeypatch.setattr(astra_job.Config, "get_astra_profile", lambda _name: PROFILE)
+    monkeypatch.setattr(astra_job.config, "get_astra_profile", lambda _name: PROFILE)
 
     input_zip = tmp_path / "race_data.zip"
     with zipfile.ZipFile(input_zip, "w") as zip:
@@ -104,7 +104,7 @@ def setup_env(monkeypatch, tmp_path, *, race_result=None):
     if race_result is None:
         race_result = Success(input_zip)
     monkeypatch.setattr(
-        astra_job.RaceZip, "create_race_zip", lambda _ws, _task: race_result
+        astra_job.race_zip, "create_race_zip", lambda _ws, _task: race_result
     )
     return runner, log, input_zip
 

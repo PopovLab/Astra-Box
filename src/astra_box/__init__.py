@@ -2,7 +2,7 @@
 
 Структура:
 * ``workspace`` (``navigator`` / ``layers`` / ``compat``) — слой workspace;
-* ``astra``/``Config``/``History``/``RaceZip``/``Task``/``models`` — доменные
+* ``astra``/``config``/``history``/``race_zip``/``task``/``models`` — доменные
   модели и форматы (``astra`` — знание о программе ASTRA);
 * ``common`` — общая инфраструктура (fsprobe/shell/wsl_discovery);
 * ``engine`` — движок исполнения задач (Job, AstraJob, Kernel, раннеры);

@@ -13,14 +13,14 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
 ## Что уже портабельно (проверено по коду)
 
 - `src/astra_box/` (Navigator, слои, `WorkspaceAdapter`, storage) — чистый Python/`pathlib`.
-- `astra_box/models/*` (pydantic), `Task`, `RaceZip` — чистый Python.
+- `astra_box/models/*` (pydantic), `task`, `race_zip` — чистый Python.
 - `astra_box/engine/job.py` (поток, `queue`, `loguru`), `engine/astra_job.py` — платформонезависимы
   (знают только интерфейс раннера).
-- `tools/run_task.py` — argparse + `Config` + `loguru`.
+- `tools/run_task.py` — argparse + `config` + `loguru`.
 - GUI Tkinter + matplotlib (`TkAgg`) — кроссплатформенно (системно нужны
   `python3-tk`, X11/Wayland; `xdg-utils`).
 - `script/run_astra.sh` — Linux-скрипт (Linux oneAPI `setvars.sh`), на Ubuntu родной.
-- `astra_box/Config.py` профили — `home`/`profile` уже Linux-пути.
+- `astra_box/config.py` профили — `home`/`profile` уже Linux-пути.
 - `astra_box/common/shell.py`, `fsprobe` — кроссплатформенные (`xdg-open`).
 - `astra_box/common/wsl_discovery.py` — сам отключается при `os.name != "nt"`.
 
@@ -37,7 +37,7 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
    - `astra_box/gui/Pages/RunAstraPage.py:76` — `os.system(f'start notepad ...')`;
    - `astra_box/gui/Window.py:136,140` — `os.system(f'start {help_path}/')`,
      `os.startfile(url)`;
-   - `AstraProfiles.py`/`Config.py`/`astra.py` — поле `dest` с UNC-путями
+   - `AstraProfiles.py`/`config.py`/`astra.py` — поле `dest` с UNC-путями
      (в коде не используется — артефакт WSL).
 
 ## Целевая архитектура

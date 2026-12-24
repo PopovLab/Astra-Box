@@ -5,8 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from astra_box import Config
-from astra_box.Task import Task
+from astra_box import config
+from astra_box.task import Task
 from astra_box.workspace.compat import WorkspaceAdapter
 from astra_box.workspace.layers import WorkspaceNavigator
 from tools import run_task
@@ -72,7 +72,7 @@ def make_stub_job(monkeypatch, status=0):
 def prepare(monkeypatch, tmp_path, status=0):
     monkeypatch.setattr(run_task, "LOGS_DIR", tmp_path / "logs")
     monkeypatch.setattr(run_task, "setup_logger", lambda log_file: FakeLog())
-    monkeypatch.setattr(Config, "get", fake_config)
+    monkeypatch.setattr(config, "get", fake_config)
     return make_stub_job(monkeypatch, status=status)
 
 
@@ -121,7 +121,7 @@ def test_make_task_flags_override_last_task(tmp_path):
 
 
 def test_validate_task_missing_fields(monkeypatch):
-    monkeypatch.setattr(Config, "get", fake_config)
+    monkeypatch.setattr(config, "get", fake_config)
 
     err = run_task.validate_task(Task(exp="e.exp"))
 
@@ -130,7 +130,7 @@ def test_validate_task_missing_fields(monkeypatch):
 
 
 def test_validate_task_unknown_profile(monkeypatch):
-    monkeypatch.setattr(Config, "get", fake_config)
+    monkeypatch.setattr(config, "get", fake_config)
 
     err = run_task.validate_task(
         Task(exp="e", equ="q", frtc="f", spectrum="s", astra_profile="Nope")
@@ -141,7 +141,7 @@ def test_validate_task_unknown_profile(monkeypatch):
 
 
 def test_validate_task_ok(monkeypatch):
-    monkeypatch.setattr(Config, "get", fake_config)
+    monkeypatch.setattr(config, "get", fake_config)
 
     task = Task(exp="e", equ="q", frtc="f", spectrum="s", astra_profile="Astra-6 a4")
 
@@ -157,7 +157,7 @@ def test_main_runs_headless_with_config_timeout(tmp_path, monkeypatch):
     assert rc == 0
     _, log_file, headless, timeout_s = calls[0]
     assert headless is True
-    assert timeout_s == 321  # из Config.get_run_timeout()
+    assert timeout_s == 321  # из config.get_run_timeout()
     assert log_file.endswith(".log")
     assert calls[1][0] == "run"
     assert calls[1][2:] == ("e.exp", "no_pause")

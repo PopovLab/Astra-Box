@@ -4,7 +4,7 @@ import tkinter as tk
 from tkinter import filedialog
 from tkinter import messagebox
 
-from astra_box import History
+from astra_box import history
 from astra_box.gui.Pages.FRTCPage import FRTCPage
 from astra_box.gui.Pages.SpectrumPage import SpectrumPage
 from astra_box.gui.Views.FRTCView import FRTCView
@@ -125,7 +125,7 @@ class Windows(tk.Toplevel):
 
     def create_open_recent_menu(self):
         menu = tk.Menu(tearoff=0)
-        hi = History.get_list()
+        hi = history.get_list()
         for item in reversed(hi):
             menu.add_command(label= item, command= lambda item=item:  self.open_work_space(item))
         return menu

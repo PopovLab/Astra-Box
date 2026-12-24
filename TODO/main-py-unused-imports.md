@@ -9,13 +9,13 @@
 ```python
 import astra_box.gui.App as App
 import astra_box.gui.Window as Window    # не используется
-import astra_box.History as History  # не используется
+import astra_box.history as history  # не используется
 ```
 
 ## Задачи
 
 - [ ] Удалить `import astra_box.gui.Window as Window` и
-      `import astra_box.History as History`.
+      `import astra_box.history as history`.
 
 ## Открытые вопросы
 

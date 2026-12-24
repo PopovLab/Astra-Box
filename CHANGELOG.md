@@ -9,6 +9,8 @@
   `workspace_compat.py`) — шаг 1 косметического рефакторинга (snake_case)
 - `Astra.py` → `astra.py` — модуль знания о программе ASTRA (`data_folder`,
   профили); импорты `astra.data_folder` в `RaceModel`, `RaceZip`, `WSLRunner`
+- корневые модули в snake_case: `Config.py`→`config.py`, `History.py`→`history.py`,
+  `RaceZip.py`→`race_zip.py`, `Task.py`→`task.py` (`from astra_box.task import Task`)
 
 ## [0.3.5] - 2026-12-24
 

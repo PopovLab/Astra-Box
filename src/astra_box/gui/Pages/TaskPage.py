@@ -1,7 +1,7 @@
 import tkinter as tk
 import tkinter.ttk as ttk
 
-from astra_box import Task
+from astra_box.task import Task
 from astra_box.models.RaceModel import RaceModel
 from astra_box.gui.RaceTab.RaceView import RadialDataView, TimeSeriesView
 

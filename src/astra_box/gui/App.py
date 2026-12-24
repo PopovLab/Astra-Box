@@ -4,14 +4,14 @@ import tkinter.messagebox as messagebox
 from tkinter import filedialog
 
 from astra_box.gui.Window import Windows
-import astra_box.History as History
+import astra_box.history as history
 from astra_box.workspace.compat import WorkspaceAdapter
 from astra_box.workspace.layers import WorkspaceNavigator
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        work_space_location = History.get_last()  
+        work_space_location = history.get_last()  
         self.withdraw()
   
         style = ttk.Style()
@@ -61,7 +61,7 @@ class App(tk.Tk):
                 return
 
         work_space = WorkspaceAdapter(WorkspaceNavigator(work_space_location))
-        History.add_new(work_space_location)
+        history.add_new(work_space_location)
 
         window = Windows(self, work_space)
 

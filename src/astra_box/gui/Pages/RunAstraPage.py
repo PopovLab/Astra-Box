@@ -13,12 +13,12 @@ from astra_box.gui.Views.HeaderPanel import HeaderPanel
 from astra_box.gui.Views.LogConsole import LogConsole
 import astra_box.models.AstraProfiles
 from astra_box.gui.Widgets import StringBox
-import astra_box.Config as Config
+import astra_box.config as config
 from astra_box.gui.ToolBox.ComboBox import ComboBox
 
 import astra_box.gui.ToolBox.ImageButton as ImageButton
 
-from astra_box.Task import Task
+from astra_box.task import Task
 from astra_box.engine.kernel import Kernel
 
 class ConfigPanel(ttk.Frame):
@@ -50,7 +50,7 @@ class ConfigPanel(ttk.Frame):
             self.spm_combo.grid(row=1, column=3,  padx=2, sticky= tk.E + tk.W)
         else:
             self.spm_combo= None
-        self.astra_combo = ComboBox(self, 'Astra profiles:', Config.get_astra_profile_list(), width=15)
+        self.astra_combo = ComboBox(self, 'Astra profiles:', config.get_astra_profile_list(), width=15)
         self.astra_combo.grid(row=1, column=4,  padx=2, sticky= tk.E + tk.W)
       
         self.btn = ImageButton.create(self, '4231901.png', self.open_config)
@@ -73,7 +73,7 @@ class ConfigPanel(ttk.Frame):
                 
     def open_config(self):
         print('open_config')
-        os.system(f'start notepad {Config.get_config_path()}') 
+        os.system(f'start notepad {config.get_config_path()}') 
 
     def get_task(self):
         print('get_task')

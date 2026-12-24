@@ -25,8 +25,8 @@ from pathlib import Path
 
 from loguru import logger
 
-from astra_box import Config
-from astra_box.Task import Task
+from astra_box import config
+from astra_box.task import Task
 from astra_box.workspace.compat import WorkspaceAdapter
 from astra_box.workspace.layers import WorkspaceNavigator
 from astra_box.engine.astra_job import TIMEOUT_RC, AstraJob
@@ -89,7 +89,7 @@ def validate_task(task: Task) -> str | None:
             "не заданы поля задачи: " + ", ".join(missing)
             + " (укажите флагами CLI или в races/last_task)"
         )
-    profiles = Config.get_astra_profile_list()
+    profiles = config.get_astra_profile_list()
     if task.astra_profile not in profiles:
         return (
             f"профиль ASTRA {task.astra_profile!r} не найден в data/config.json; "
@@ -141,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ошибка: {error}", file=sys.stderr)
         return 1
 
-    timeout_s = args.timeout if args.timeout is not None else Config.get_run_timeout()
+    timeout_s = args.timeout if args.timeout is not None else config.get_run_timeout()
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
     log_file = LOGS_DIR / f"run_task_{task.name}.log"
     log = setup_logger(log_file)
