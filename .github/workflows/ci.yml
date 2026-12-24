@@ -16,10 +16,10 @@ jobs:
     # Проект целевой ОС имеет Windows (WSL2); tkinter есть в сборке Python на раннере.
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
