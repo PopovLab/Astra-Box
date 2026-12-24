@@ -1,0 +1,128 @@
+# Модуль знания о программе ASTRA (`astra.py`): собрать контракт в одном месте
+
+Статус: `[ ]` — план зафиксирован, не начато. Смежная тема —
+[`linux-native-runner.md`](linux-native-runner.md) (профили `WSL`/`Local`).
+
+## Контекст
+
+`src/astra_box/astra.py` объявлен «модулем, который знает всё о программе
+ASTRA (фортрановский бинарник, который мы запускаем)», но фактически там
+только `data_folder` (+ неиспользуемые `AstraProfile`/`ProfileList` и
+мёртвый `basic_folder`). Остальное знание о контракте с ASTRA размазано
+по коду строковыми литералами:
+
+| Что (знание об ASTRA) | Где сейчас |
+|---|---|
+| Раскладка результатов `dat/`, `lhcd/...` | `astra.py: data_folder` (уже здесь) |
+| Запуск: `bash ./run_astra.sh {user} {exp} {equ} {options}`, опции `pause`/`timeout`/`no_pause` | `engine/astra_job.py:75`, `script/run_astra.sh`, `tools/run_task.py` (`no_pause` по умолчанию) |
+| Бинарник/сборка: `.exe/astra`, `Astra/.exe/Checklbu`, платформа `Intel-oneAPI`, `ifort`, `~/intel/oneapi/setvars.sh` | только `script/*.sh`, скилл FRTC_v8 и TODO; в Python-коде отсутствует |
+| Обмен/архив: `race_data.zip`, `unzip -o race_data.zip`, `zip -r race_data.zip dat/lhcd`, `kernel.log` | `engine/astra_job.py:63,92,93,97,105` |
+| Входная раскладка: `exp/…`, `equ/…`, `sbr/…`, `lhcd/parameters.nml`, `lhcd/spectrum.dat`, `frtc_model.json`, `spectrum_model.json`, `task.json` | `race_zip.py:68-109`, `models/FRTCModel.py:158`, `models/SpectrumModel_v2.py:67`, `models/RaceModel.py:51,58,59` |
+| Чтение результатов по именам: `lhcd/lhcd_time.dat`, `drivencurrent_time.dat`, `dc_result.dat`, `out/lcms.dat`, `spectrum.dat`, `full_spectrum.dat`, `kernel.log` | `models/RaceModel.py:110,111,132,320`, `gui/RaceTab/SpectrumTabView.py:23,24,51`, `gui/Pages/RacePage.py:44` |
+| Очистка профиля: `rm -f …` по папкам, `*.mod`, `sbr/*.f90` | `engine/runners/wsl.py: clear_work_folders` |
+
+## Решения (согласовано с человеком)
+
+1. **В `astra.py` — всё**, что относится к контракту с ASTRA, включая наши
+   имена обмена (`race_data.zip`, `task.json`, `kernel.log`,
+   `frtc_model.json`, `spectrum_model.json`). Разделы — комментариями.
+2. **Плоские константы модуля** (`astra.RUN_SCRIPT`), не класс/датакласс.
+3. **`run_astra.sh`** пока устанавливается в WSL-профиль руками; в репо
+   лежит копия (`script/run_astra.sh`), они могут расходиться. Запомнить на
+   будущее (см. «На будущее»).
+4. **Дублирование со скиллом FRTC_v8** (`frtc-compile-check` знает `ifort`,
+   `Checklbu`, порядок `sbr/`) — пока оставляем как есть.
+5. **`AstraProfile`/`ProfileList`** (оживление pydantic-модели профиля
+   `type: WSL|Local`) — отдельная тема (см. `linux-native-runner.md`), не
+   в этой задаче. Мёртвый `basic_folder` не удаляем (решение человека).
+
+## Предлагаемое содержимое `astra.py`
+
+```python
+"""Знание о программе ASTRA: раскладка результатов/входов, запуск, платформа."""
+
+# 1. Раскладка результатов (как есть)
+data_folder = {...}
+
+# 2. Входы, которые ASTRA/FRTC читает из профиля
+EXP_DIR = 'exp/' ; EQU_DIR = 'equ/' ; SBR_DIR = 'sbr/'
+PARAMETERS_NML = 'lhcd/parameters.nml'
+SPECTRUM_DAT = 'lhcd/spectrum.dat'
+
+# 3. Запуск
+RUN_SCRIPT = 'run_astra.sh'          # в {astra_home}, запускается явно через bash
+RUN_OPTIONS = ('pause', 'timeout', 'no_pause')
+DEFAULT_RUN_OPTION = 'no_pause'
+ASTRA_EXE = '.exe/astra'             # внутри профиля {home}/{profile}
+
+# 4. Сборка / платформа
+PLATFORM = 'Intel-oneAPI'
+COMPILER = 'ifort'
+ENV_SETUP = '~/intel/oneapi/setvars.sh'
+BUILD_SCRIPT = 'Astra/.exe/Checklbu' # компилирует sbr/ в порядке имени
+
+# 5. Обмен/архив (наши имена, но часть контракта)
+RACE_ZIP = 'race_data.zip'
+TASK_JSON = 'task.json'
+KERNEL_LOG = 'kernel.log'
+FRTC_MODEL_JSON = 'frtc_model.json'
+SPECTRUM_MODEL_JSON = 'spectrum_model.json'
+
+# 6. Чистка профиля перед запуском
+PROFILE_CLEAR_GLOBS = ('{v*,*.*}',)
+MOD_GLOB = '*.mod'
+SBR_GLOB = 'sbr/*.f90'
+
+# 7. Профили установки (задел)
+class AstraProfile(BaseModel): ...
+```
+
+(точные имена констант — по месту, это черновик).
+
+## Затрагиваемые файлы
+
+`race_zip.py`, `engine/astra_job.py`, `engine/runners/wsl.py`,
+`models/RaceModel.py`, `models/FRTCModel.py`, `models/SpectrumModel_v2.py`,
+`gui/RaceTab/SpectrumTabView.py`, `gui/Pages/RacePage.py`,
+`tools/run_task.py` (дефолт `--options`), тесты (`test_astra_job.py`,
+`test_wsl_runner.py`, `test_run_task.py` — строки-ожидания команд).
+
+## Механика
+
+1. Добавить константы в `astra.py` (разделы-комментарии).
+2. Заменить литералы на `astra.X` в перечисленных файлах.
+3. Тесты: существующие обновить (строки команд собираются из констант),
+   при желании добавить проверки-инварианты (например, `data_folder['lhcd']`).
+4. `AGENTS.md` (описание `astra.py`), `CHANGELOG` [Unreleased].
+
+## DoD
+
+- В `src/`, `tools/` не осталось строковых литералов путей/имён ASTRA вне
+  `astra.py` (кроме тестов-фикстур).
+- `compileall`, `pytest tests`, `smoke_test.py` — зелёные; ручной GUI-прогон
+  и `tools/run_task.py` работают как раньше (логика не меняется).
+
+## Открытые вопросы
+
+1. `models/FRTCModel.py:158` возвращает `'lhcd/ray_tracing.dat'` — это
+   остаток удалённого RT-стека? Если мёртвое — вынести/убрать отдельно.
+2. Ключ `data_folder['TRAJECTROY']` — опечатка (исторически). Переименовать
+   ключи словаря заодно (нужно проверить всех потребителей) или оставить.
+3. Опция `timeout` в `run_astra.sh` (цикл на 60 с) — нами не используется
+   (таймаут делаем через GNU `timeout`); оставить как константу или
+   пометить устаревшей в комментарии.
+
+## На будущее (запомнить)
+
+- `run_astra.sh`: две копии (репо `script/run_astra.sh` и профиль в WSL)
+  расходятся. Когда-нибудь сделать репо-версию источником и класть её в
+  профиль при запуске (`put_file`) — сейчас ставится руками.
+- Скилл FRTC_v8 `frtc-compile-check` дублирует знание о сборке (`ifort`,
+  `Checklbu`, порядок `sbr/`) — сознательно оставляем.
+
+## Связь
+
+- [`cosmetic-refactor-snake-case.md`](cosmetic-refactor-snake-case.md) — шаг 2,
+  переименование `Astra.py` → `astra.py`.
+- [`linux-native-runner.md`](linux-native-runner.md) — `AstraProfile.type`
+  (`WSL`/`Local`), профили.
