@@ -17,6 +17,29 @@
   `compileall` + `smoke_test.py` + `pytest` + `ruff check`) и `[tool.ruff]`
   в `pyproject.toml` (дефолтные `E4/E7/E9/F`); `mypy`/`pre-commit` пока нет.
 
+### Пересчёт после `ba0cb4c` (пакет `appdata`, ruff-baseline чист)
+
+- `src`: 102 `.py`-файла, ~8 800 строк (всего с `tools`/`tests` — 116 / ~10 100).
+- Тесты: 12 файлов, 107 тестов, ~2 с (`107 passed`).
+- `print(` в `src`: **315** (было 314 по той же метрике — все вхождения
+  `print(`; число по сути не изменилось: baseline-чистка ruff правила
+  `E4/E7/E9/F` принты не трогало, перенос `appdata` и рефакторы их не убавили;
+  якорный подсчёт `^\s*print\(` даёт 251 — это другая метрика, не смешивать);
+  `bare except:` — **0**; `pass` — **20**; TODO/FIXME — **5**, но это ссылки на
+  `TODO/`-файлы в docstring/комментариях (напр. «шаг 4 — перенести в тесты»),
+  не живой долг в коде — метрика «1» в старом блоке это не различала.
+- `ruff check src tools tests main.py` → **`All checks passed!`** (дефолтные
+  правила; baseline-чистка завершена в `2dc32d8`).
+- Крупнейшие файлы (топ-10 по строкам): `gui/plots/spectrum_plot.py` 539,
+  `gui/plots/trajectory_plot_v2.py` 485, `models/race_model.py` 296,
+  `gui/views/scalar_vars_view.py` 258, `workspace/layers.py` 258,
+  `gui/views/spectrum_view.py` 247, `gui/plots/maxwell_plot.py` 241,
+  `gui/plots/trajectory_plot.py` 236, `gui/results/race_view.py` 208,
+  `gui/results/equilibrium_tab_view.py` 200. Из топа ушли `compat.py` (242→вне
+  топа) и `maxwell_plot`/`trajectory_plot` усохли; `spectrum_plot` −81 строка.
+- CI: checkout v7 + setup-uv v10.4.2, Node 24 (`43e0f3c`); workflow триггер
+  после включения Actions (`b903248`). `mypy`/`pre-commit` по-прежнему нет.
+
 ## Общая оценка
 
 Для научного десктоп-приложения база крепкая: слои разделены не на бумаге,
@@ -30,7 +53,7 @@
   (`workspace`, `models`, `common`, `engine`, `gui`), `astra.py` — единое
   знание о программе ASTRA, раннер за интерфейсом (`WSLRunner`, задел под
   `LocalRunner`).
-- **Тесты:** 98 headless-тестов за ~2 с, покрывают workspace, модели,
+- **Тесты:** 107 headless-тестов за ~2 с (12 файлов), покрывают workspace, модели,
   `Job`/`Kernel`/`AstraJob`, `run_headless`, CLI, конфиг; WSL мокается —
   не требуют ни дисплея, ни WSL.
 - **Документация и процесс:** `AGENTS.md` (карта, DoD, конвенции), `TODO/`
@@ -66,11 +89,14 @@
     `plots/trajectory_plot_v2.py`;
   - `VerticalNavigationToolbar2Tk` — `plots/vertical_toolbar.py` и
     `plots/spectrum_plot.py`.
-- Крупные файлы (>250 строк): `spectrum_plot.py`, `trajectory_plot_v2.py`,
-  `race_model.py`, `layers.py`, `scalar_vars_view.py`, `spectrum_view.py`,
-  `trajectory_plot.py`, `maxwell_plot.py`, `race_view.py`, `compat.py`.
-- 7 `bare except:` и 19 `pass` в `src` — ошибки глотаются молча
-  (`except: return None`), плюс `print` вместо логгера.
+- Крупные файлы (>250 строк, пересчёт после `ba0cb4c`): `spectrum_plot.py` 539,
+  `trajectory_plot_v2.py` 485, `race_model.py` 296, `scalar_vars_view.py` 258,
+  `layers.py` 258, `spectrum_view.py` 247, `maxwell_plot.py` 241,
+  `trajectory_plot.py` 236. Из старого списка выпали `race_view.py` (208) и
+  `compat.py` (192) — ниже порога; в топ-10 вошёл `gui/results/equilibrium_tab_view.py` (200).
+- `bare except:` вычищены (0 осталось, было 7 — заменены на конкретные
+  исключения в baseline-чистке); остаётся 20 `pass` в `src` — места, где код
+  намеренно пустой (часть — заглушки GUI-колбэков), плюс `print` вместо логгера.
 
 ### 3. ~~Конфиг и пути зависят от cwd~~ (пути исправлены); дубли дефолтов
 
@@ -78,11 +104,16 @@
   env-override `ASTRA_BOX_DATA_DIR`) — `config.py`, `history.py`, `geo.ini`
   (`window.py`), `Images` (`image_button.py`), `pyproject.toml` (`get_version`)
   больше не зависят от cwd; chdir-хак из `run_task.py` удалён.
-- Осталось: дефолты профилей ASTRA продублированы в трёх местах: `config.py`
+- Прогресс: `paths`/`config`/`history` переехали из корня пакета в пакет
+  `astra_box/appdata` (`ba0cb4c`); chdir-хак из `run_task.py` удалён (уже было);
+  неиспользуемые импорты `main.py` закрыты (`done/main-py-unused-imports.md`,
+  `d617310`).
+- Осталось: дефолты профилей ASTRA продублированы в трёх местах: `appdata/config.py`
   (`__instance`), `models/astra_profiles.py` (`default()`), `astra.py`
   (`AstraProfile`). Профили — сырые dict без валидации (`KeyError` при
   опечатке), поле `dest` мёртвое.
-- Осталось: глобал `__instance` в `config.py` (мутабельное состояние модуля).
+- Осталось: глобал `__instance` в `appdata/config.py` (мутабельное состояние
+  модуля) — переезд в пакет состояние не убрал.
 
 ### 4. Незакрытые шаги `core-kernel-refactor` (P2/P3/P5/P6)
 
@@ -102,6 +133,15 @@
   (`TODO/linux-native-runner.md`), но пока это единственная ОС.
 - Синхронизация GUI-пути держится на наследовании пайпов от `start wsl` —
   работает, но хрупко.
+- (новое, `TODO/astra-no-display.md`, `[ ]`) В headless-прогоне
+  (`WSLRunner.run_headless`) WSL наследует `DISPLAY=:0`, и ASTRA открывает
+  X-окно по ходу расчёта. Простое снятие `DISPLAY` не годится: ASTRA слинкована
+  с X11 (`astrarc`: `setenv XLBR -lX11`) — без X-сервера падает на этапе
+  отрисовки (`XIO: fatal IO error 25`); окно корректно закрывается при
+  завершении/убийстве (SIGTERM от `timeout`), но это нежелательный побочный
+  эффект для CLI/агентских запусков. Нужен штатный «безграфический» режим
+  средствами самой ASTRA (ключ/параметр/env), fallback — Xvfb. Считается в
+  приоритет 6 / `linux-native-runner` (headless-графика, не раннер).
 
 ### 6. Модели/данные: побочные эффекты и молчаливые фолбеки
 
@@ -109,6 +149,15 @@
   `Task.load` при ошибке молча возвращает пустую задачу.
 - `models/race_model.py` открывает произвольный zip без обработки
   повреждённого архива; `race_zip.get_exception_traceback` печатает в stdout.
+- (новое, `TODO/spectrum-export-to-text.md`, `[ ]`) `models/spectrum_model.py`:
+  `SpectrumModel.export_to_text` **не возвращает результат в ветке успеха**
+  (→ `None`: замечено как ruff `F841` при baseline-чистке, логику не чинили),
+  двойная конвертация (`bind` уже применяет `spectrum_data_to_text`, повторный
+  вызов на `unwrap()` упадёт `KeyError`/`TypeError`), `UnboundLocalError` при
+  `self.spectrum is None` (`print(res)` до ветвлений). Метод сейчас нигде не
+  вызывается (мёртвый код; рабочий паттерн — `race_zip.py:100-105`), поэтому баг
+  не проявляется — сломается при первом же вызове из GUI/экспорта.
+  Кандидат №1 для приоритета 5 (`print` → логгер: здесь `print('SpectrumModel.export_to_text')`).
 - Pydantic-предупреждения (10 шт.) из-за `Field(..., unit=...)` — уедут в
   Pydantic V3.
 
@@ -123,16 +172,21 @@
 
 1. **~~CI + `ruff`~~** — сделано (`.github/workflows/ci.yml`: `compileall` +
    smoke + pytest + ruff на `windows-latest`; дефолтные правила `E4/E7/E9/F`).
-2. **~~Пути/конфиг~~ (пути — сделано):** один хелпер `paths.data_dir()` (без
-   cwd-зависимости); осталось — профили как pydantic-модель с валидацией
-   (заодно оживить `AstraProfile`/`type: WSL|Local`), убрать дубли дефолтов.
+2. **~~Пути/конфиг~~ (пути — сделано, `appdata` — пакет):** один хелпер
+   `paths.data_dir()` (без cwd-зависимости); `paths`/`config`/`history` — пакет
+   `astra_box/appdata` (`ba0cb4c`); осталось — профили как pydantic-модель с
+   валидацией (заодно оживить `AstraProfile`/`type: WSL|Local`), убрать дубли
+   дефолтов и глобал `__instance`.
 3. **Дочистить `core-kernel-refactor`:** шаг 3 (отмена + Terminate), шаг 4
    (`_run_test` в тесты, `print` в engine, P6), шаг 5 (P3-опрос очереди).
 4. **Чистка дублей и мёртвого кода:** `ComboBox`, `VerticalNavigationToolbar2Tk`,
    `Navigator`, `TabViewBasic`; `basic_folder`, `dest`, `ray_tracing.dat`.
-5. **Постепенно `print` → логгер** (сначала `models/race_model.py`,
-   `race_zip.py`, `frtc_model.py`) и замена `bare except` на конкретные
-   исключения + лог.
+5. **Постепенно `print` → логгер** (`bare except` уже 0; осталось ~315 `print`
+   по метрике обзора — все вхождения `print(` в `src`, число не двигалось с
+   v0.3.5+). Конкретные кандидаты: `models/spectrum_model.py:export_to_text`
+   (`print('SpectrumModel.export_to_text')` + баг из
+   `spectrum-export-to-text.md`), затем `models/race_model.py`, `race_zip.py`,
+   `frtc_model.py`; `Task.default_factory` (`datetime_now()` → `print`).
 6. **`linux-native-runner` (LocalRunner)** и развитие `astra.py`.
 7. **Разбиение крупных файлов** (`spectrum_plot.py`, `trajectory_plot_v2.py`,
    `race_model.py`, `layers.py`) — по возможности вместе с правками в них.
@@ -142,5 +196,14 @@
 - [`done/cosmetic-refactor-snake-case.md`](done/cosmetic-refactor-snake-case.md),
 - [`core-kernel-refactor.md`](core-kernel-refactor.md),
 - [`linux-native-runner.md`](linux-native-runner.md),
-- [`astra-knowledge-module.md`](astra-knowledge-module.md),
-- [`agent-integration.md`](agent-integration.md).
+- [`astra-knowledge-module.md`](astra-knowledge-module.md) — stage 1 done
+  (`23ff4ca`), консолидация контрактных констант ASTRA в `astra.py` (`f9bb05f`);
+  тема остаётся открытой.
+- [`agent-integration.md`](agent-integration.md),
+- [`astra-no-display.md`](astra-no-display.md) — headless X-окно ASTRA
+  (раздел 5, приоритет 6),
+- [`spectrum-export-to-text.md`](spectrum-export-to-text.md) — баг
+  `export_to_text` (раздел 6, приоритет 5),
+- [`done/headless-run-cli.md`](done/headless-run-cli.md),
+- [`done/main-py-unused-imports.md`](done/main-py-unused-imports.md),
+- [`done/legacy-duplicate-modules.md`](done/legacy-duplicate-modules.md).
