@@ -23,6 +23,7 @@
 | [`astra-knowledge-module.md`](astra-knowledge-module.md) | Модуль знания о программе ASTRA (`astra.py`): собрать контракт в одном месте | `[~]` |
 | [`repo-quality-review.md`](repo-quality-review.md) | Обзор качества репозитория: сильные/слабые места, приоритеты | `[ ]` |
 | [`spectrum-export-to-text.md`](spectrum-export-to-text.md) | `SpectrumModel.export_to_text`: нет `return`, двойная конвертация, `res` может быть не определён | `[ ]` |
+| [`zip-guard-race-results.md`](zip-guard-race-results.md) | Валидация results-архива: `RaceModel`/`run/race_zip.py` — единый контракт открытия, убрать bare `except`+`print` | `[ ]` |
 
 ### Выполнено (`done/`)
 

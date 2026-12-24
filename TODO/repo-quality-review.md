@@ -147,8 +147,17 @@
 
 - `Task` печатает дату в `default_factory` (`datetime_now()` → `print`),
   `Task.load` при ошибке молча возвращает пустую задачу.
-- `models/race_model.py` открывает произвольный zip без обработки
-  повреждённого архива; `race_zip.get_exception_traceback` печатает в stdout.
+- `models/race_model.py`: открытие results-архива — не «без guard вообще», а
+  непоследовательно (см. [zip-guard-race-results.md](zip-guard-race-results.md), `[ ]`):
+  `load_model_data` (~строка 44, `zipfile.Path(...)`) не охраняется вовсе —
+  отсутствующий/битый/не-zip файл кидает сырой `BadZipFile`/`FileNotFoundError` из
+  `RaceModel.load` (краш при открытии битых результатов вместо внятной ошибки);
+  `read_comment` уже с guard (`BadZipFile`/`OSError`/`UnicodeDecodeError` → `'no comment'`);
+  `read_csv`/`read_exec_time`/`read_dat`/`get_driven_current`/`get_time_series` — bare
+  `except Exception` + `print` + молчаливый фолбек (`None`/`{}`); `read_dat_no_header` —
+  `@safe` (`Result`), правильный контракт есть, но применён непоследовательно;
+  `write_comment` (append) без охраны. Плюс `run/race_zip.py:13 get_exception_traceback`
+  печатает в stdout (5+ печатей) вместо логгера.
 - (новое, `TODO/spectrum-export-to-text.md`, `[ ]`) `models/spectrum_model.py`:
   `SpectrumModel.export_to_text` **не возвращает результат в ветке успеха**
   (→ `None`: замечено как ruff `F841` при baseline-чистке, логику не чинили),
@@ -185,8 +194,11 @@
    по метрике обзора — все вхождения `print(` в `src`, число не двигалось с
    v0.3.5+). Конкретные кандидаты: `models/spectrum_model.py:export_to_text`
    (`print('SpectrumModel.export_to_text')` + баг из
-   `spectrum-export-to-text.md`), затем `models/race_model.py`, `run/race_zip.py`,
-   `frtc_model.py`; `Task.default_factory` (`datetime_now()` → `print`).
+   `spectrum-export-to-text.md`), затем `models/race_model.py`, `run/race_zip.py`
+   (одна работа: zip-guard — единый контракт открытия архива, убрать bare
+   `except Exception`+`print` в read-путях, `write_comment` под охрану;
+   [`zip-guard-race-results.md`](zip-guard-race-results.md), `[ ]`), `frtc_model.py`;
+   `Task.default_factory` (`datetime_now()` → `print`).
 6. **`linux-native-runner` (LocalRunner)** и развитие `astra.py`.
 7. **Разбиение крупных файлов** (`spectrum_plot.py`, `trajectory_plot_v2.py`,
    `race_model.py`, `layers.py`) — по возможности вместе с правками в них.
@@ -204,6 +216,9 @@
   (раздел 5, приоритет 6),
 - [`spectrum-export-to-text.md`](spectrum-export-to-text.md) — баг
   `export_to_text` (раздел 6, приоритет 5),
+- [`zip-guard-race-results.md`](zip-guard-race-results.md) — валидация
+  results-архива: единый контракт открытия в `models/race_model.py` +
+  `run/race_zip.py` (раздел 6, приоритет 5);
 - [`done/headless-run-cli.md`](done/headless-run-cli.md),
 - [`done/main-py-unused-imports.md`](done/main-py-unused-imports.md),
 - [`done/legacy-duplicate-modules.md`](done/legacy-duplicate-modules.md).
