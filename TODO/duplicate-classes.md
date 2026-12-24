@@ -13,7 +13,7 @@ GUI/models: дубли и крупные файлы».
 
 ## Список (по порядку)
 
-### 1. `VerticalNavigationToolbar2Tk` — `[ ]` (самый простой)
+### 1. `VerticalNavigationToolbar2Tk` — `[x]` (сделано)
 
 - Дубль: `gui/plots/vertical_toolbar.py:5` и `gui/plots/spectrum_plot.py:16`
   (21 строка скопирована дословно: `pack_propagate(True)`, вертикальные
@@ -25,6 +25,8 @@ GUI/models: дубли и крупные файлы».
   `scalar_vars_view`).
 - План: в `spectrum_plot.py` удалить локальный класс и импортировать из
   `vertical_toolbar.py`. Правок поведения нет.
+- Сделано: копия из `spectrum_plot.py` удалена, импорт из
+  `vertical_toolbar.py`; `ruff`/`compileall`/`smoke_test`/`pytest` (107) — ok.
 
 ### 2. `TabViewBasic` — `[ ]`
 
