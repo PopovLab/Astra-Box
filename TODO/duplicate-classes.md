@@ -43,19 +43,23 @@ GUI/models: дубли и крупные файлы».
   `results/*` и `views/scalar_vars_view.py` импортируют оттуда; локальная копия
   в `scalar_vars_view.py` удалена. `ruff`/`compileall`/`smoke_test`/`pytest` (107) — ok.
 
-### 3. `InfoPanel` — `[ ]`
+### 3. `InfoPanel` — `[x]` (сделано)
 
 - Дубль: `gui/pages/info_panel.py:6` (`InfoPanel(master, model)`, берёт
   `model.task.*`) и `gui/pages/task_page.py:9` (`InfoPanel(master, task)`,
   берёт `task.*`). Виджет одинаковый.
-- Потребители: `race_page.py:120` → `InfoPanel(self, self.model)`;
-  `task_page.py:51` → `InfoPanel(self, self.model.sel_task)`.
+- Потребители: `race_page.py:120` → `InfoPanel(self, self.model.task)`;
+  `task_page.py` → `InfoPanel(self, self.model.sel_task)`.
 - План: оставить один `InfoPanel(master, task)` в `info_panel.py`
   (`model.task` → `task`), в `task_page.py` удалить класс и импортировать из
   `info_panel.py`, в `race_page.py` передавать `self.model.task`.
 - Риск: `RaceModel.task` заполняется в `load()` (`self.task =
   Task.load_from_file(...)`) — проверить, что в `race_page` к этому моменту
   он есть (как `InfoPanel` уже делал `model.task`).
+- Сделано: один `InfoPanel(master, task)` в `pages/info_panel.py`; копия из
+  `pages/task_page.py` удалена (импортирует из `info_panel.py`);
+  `race_page.py:120` передаёт `self.model.task`. `RaceModel.load()` заполняет
+  `self.task`, так что поведение сохранено. Проверки — ok.
 
 ### 4. `ComboBox` — `[ ]`
 

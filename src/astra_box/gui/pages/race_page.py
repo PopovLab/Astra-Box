@@ -117,7 +117,7 @@ class RacePage(ttk.Frame):
         self.columnconfigure(1, weight=1)        
         self.rowconfigure(4, weight=1)    
 
-        ip = InfoPanel(self, self.model)
+        ip = InfoPanel(self, self.model.task)
         ip.grid(row=2, column=0, columnspan=5, padx=5, pady=5, sticky=tk.N + tk.S + tk.E + tk.W)
 
         self.label = ttk.Label(self,  text='Comment:')

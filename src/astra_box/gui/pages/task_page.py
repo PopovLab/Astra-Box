@@ -3,26 +3,8 @@ import tkinter.ttk as ttk
 
 from astra_box.run.task import Task
 from astra_box.models.race_model import RaceModel
+from astra_box.gui.pages.info_panel import InfoPanel
 from astra_box.gui.results.race_view import RadialDataView, TimeSeriesView
-
-
-class InfoPanel(tk.Frame):
-    def __init__(self, master, task) -> None:
-        super().__init__(master) #, text= 'Race info')
-
-        info = {
-            'Exp:': task.exp,
-            'Equ:': task.equ,
-            'FRTC:': task.frtc,
-            'Spectrum:': task.spectrum,
-            }            
-        for key, value in info.items():
-            var = tk.StringVar(master= self, value=value)
-            label = tk.Label(master=self, text=key)
-            label.pack(side = tk.LEFT, ipadx=10)		
-            entry = tk.Entry(self, width=20, textvariable= var, state='disabled')
-            entry.pack(side = tk.LEFT)
-
 
 
 class TaskBook(ttk.Notebook):

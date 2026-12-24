@@ -81,7 +81,8 @@
 
 - Дубли классов:
   - `ComboBox` — `widgets/combo_box.py` и `widgets/widgets.py`;
-  - `InfoPanel` — `pages/info_panel.py` и `pages/task_page.py`;
+  - ~~`InfoPanel`~~ — устранено: один в `pages/info_panel.py` (`InfoPanel(master, task)`),
+    копия из `pages/task_page.py` удалена (`duplicate-classes.md`, п. 3);
   - `Navigator` — `workspace/navigator.py`, `plots/spectrum_plot.py`,
     `views/extra_race_view.py`;
   - ~~`TabViewBasic`~~ — устранено: общий класс в `gui/widgets/tab_view_basic.py`

@@ -4,13 +4,13 @@ import tkinter as tk
 
 
 class InfoPanel(tk.Frame):
-    def __init__(self, master, model) -> None:
+    def __init__(self, master, task) -> None:
         super().__init__(master) #, text= 'Race info')
         info = {
-            'Exp:': model.task.exp,
-            'Equ:': model.task.equ,
-            'FRTC:': model.task.frtc,
-            'Spectrum:': model.task.spectrum,
+            'Exp:': task.exp,
+            'Equ:': task.equ,
+            'FRTC:': task.frtc,
+            'Spectrum:': task.spectrum,
             }            
         for key, value in info.items():
             var = tk.StringVar(master= self, value=value)
