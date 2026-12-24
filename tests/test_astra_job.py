@@ -10,8 +10,8 @@ from pathlib import Path
 from returns.result import Failure, Success
 
 from astra_box.Task import Task
-from astra_box.workspace_compat import WorkspaceAdapter
-from astra_box.workspace_layers import WorkspaceNavigator
+from astra_box.workspace.compat import WorkspaceAdapter
+from astra_box.workspace.layers import WorkspaceNavigator
 from astra_box.engine import astra_job
 
 PROFILE = {"home": "/home/tmp8/ASTRA-6", "profile": "a4"}

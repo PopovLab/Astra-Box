@@ -12,7 +12,7 @@ import time
 from astra_box.Task import Task
 from astra_box.engine.astra_job import AstraJob
 from astra_box.engine.job import Job
-from astra_box.workspace_compat import WorkspaceAdapter
+from astra_box.workspace.compat import WorkspaceAdapter
 
 
 class Kernel(Job):

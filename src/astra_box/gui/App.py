@@ -5,8 +5,8 @@ from tkinter import filedialog
 
 from astra_box.gui.Window import Windows
 import astra_box.History as History
-from astra_box.workspace_compat import WorkspaceAdapter
-from astra_box.workspace_layers import WorkspaceNavigator
+from astra_box.workspace.compat import WorkspaceAdapter
+from astra_box.workspace.layers import WorkspaceNavigator
 
 class App(tk.Tk):
     def __init__(self):

@@ -55,7 +55,7 @@ def config_check() -> None:
 
 
 def model_create_check() -> None:
-    from astra_box.workspace_layers import WorkspaceNavigator
+    from astra_box.workspace.layers import WorkspaceNavigator
 
     with tempfile.TemporaryDirectory() as tmp:
         nav = WorkspaceNavigator(tmp).ensure()
@@ -64,7 +64,7 @@ def model_create_check() -> None:
 
 
 def navigator_check() -> None:
-    from astra_box.workspace_layers import WorkspaceNavigator
+    from astra_box.workspace.layers import WorkspaceNavigator
 
     with tempfile.TemporaryDirectory() as tmp:
         nav = WorkspaceNavigator(tmp).ensure()
@@ -74,8 +74,8 @@ def navigator_check() -> None:
 
 
 def adapter_check() -> None:
-    from astra_box.workspace_compat import WorkspaceAdapter
-    from astra_box.workspace_layers import WorkspaceNavigator
+    from astra_box.workspace.compat import WorkspaceAdapter
+    from astra_box.workspace.layers import WorkspaceNavigator
 
     with tempfile.TemporaryDirectory() as tmp:
         adapter = WorkspaceAdapter(WorkspaceNavigator(tmp), confirm=lambda _: True)

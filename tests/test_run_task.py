@@ -7,8 +7,8 @@ from pathlib import Path
 
 from astra_box import Config
 from astra_box.Task import Task
-from astra_box.workspace_compat import WorkspaceAdapter
-from astra_box.workspace_layers import WorkspaceNavigator
+from astra_box.workspace.compat import WorkspaceAdapter
+from astra_box.workspace.layers import WorkspaceNavigator
 from tools import run_task
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -11,7 +11,7 @@
         └── RacesNavigator # слой races: .zip + last_task
 
 Типизированные слои (знающие модели) и фасад ``WorkspaceNavigator`` —
-в ``workspace_layers.py``.
+в ``layers.py``.
 
 Раскладка workspace — один корень с подпапками-слоями::
 

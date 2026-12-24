@@ -1,6 +1,6 @@
 # Косметический рефакторинг: snake_case и логичная структура модулей
 
-Статус: `[ ]` — план зафиксирован, не начато.
+Статус: `[~]` — идём по шагам; шаг 1 (`workspace/`) сделан.
 
 ## Контекст
 
@@ -15,6 +15,18 @@
 
 Цель — чисто косметический проход: **snake_case везде** + более логичная
 группировка `gui/` и `models/`. Логика не меняется.
+
+## Прогресс (по шагам)
+
+- [x] **Шаг 1: `workspace/` подпакет** — `navigator.py`, `layers.py` (было
+  `workspace_layers.py`), `compat.py` (было `workspace_compat.py`); импорты
+  `astra_box.workspace.*`; логика не менялась.
+- [ ] Шаг 2: `models/` → snake_case (16 файлов).
+- [ ] Шаг 3: корневые доменные модули (`Astra.py`→`astra.py`, `Config.py`→`config.py`,
+  `History.py`→`history.py`, `RaceZip.py`→`race_zip.py`, `Task.py`→`task.py`).
+- [ ] Шаг 4: `gui/` — `app.py`, `window.py`, `widgets/`, `pages/`, `views/`,
+  `plots/`, `results/`, `dialogs/`.
+- [ ] Шаг 5: финальная проверка (тесты, smoke, ручной GUI-прогон, доки).
 
 ## Принципы
 

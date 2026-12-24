@@ -19,7 +19,7 @@ from returns.pipeline import is_successful
 from returns.result import Failure, Result, Success
 
 from .navigator import LayerNavigator
-from .workspace_layers import WorkspaceNavigator
+from .layers import WorkspaceNavigator
 
 __all__ = [
     "FolderItemAdapter",

@@ -1,4 +1,4 @@
-"""Фаза 3B: headless-тесты ``astra_box.workspace_layers``.
+"""Фаза 3B: headless-тесты ``astra_box.workspace.layers``.
 
 Проверяют, что каждый слой читает/пишет свою модель, диспетчеризацию фасада и
 служебные операции. Не требуют дисплея, WSL и ASTRA.
@@ -13,8 +13,8 @@ from astra_box.models.ExpModel import ExpModel
 from astra_box.models.FRTCModel import FRTCModel
 from astra_box.models.SpectrumModel_v2 import SpectrumModel
 from astra_box.Task import Task
-from astra_box.navigator import LayerNavigator, RacesNavigator
-from astra_box.workspace_layers import (
+from astra_box.workspace.navigator import LayerNavigator, RacesNavigator
+from astra_box.workspace.layers import (
     ExpLayer,
     FrtcLayer,
     RacesLayer,

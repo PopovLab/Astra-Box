@@ -6,7 +6,7 @@ from returns.result import Failure
 
 from astra_box import Astra
 from astra_box.Task import Task
-from astra_box.workspace_compat import WorkspaceAdapter
+from astra_box.workspace.compat import WorkspaceAdapter
 
 import traceback
 

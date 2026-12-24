@@ -1,4 +1,4 @@
-"""Фаза 2: headless-тесты ``astra_box.navigator``.
+"""Фаза 2: headless-тесты ``astra_box.workspace.navigator``.
 
 Не требуют дисплея, WSL и ASTRA. Проверяют дискавер файлов слоёв, фильтр по
 расширениям, сортировку, служебные пути и ``ensure()`` фасада.
@@ -6,8 +6,8 @@
 
 from pathlib import Path
 
-from astra_box.navigator import LayerNavigator, Navigator, RacesNavigator
-from astra_box.workspace_layers import WorkspaceNavigator
+from astra_box.workspace.navigator import LayerNavigator, Navigator, RacesNavigator
+from astra_box.workspace.layers import WorkspaceNavigator
 
 
 def _touch(path: Path, text: str = "x") -> Path:

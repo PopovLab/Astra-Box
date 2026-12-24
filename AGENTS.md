@@ -93,9 +93,10 @@ src/astra_box/              единый пакет проекта
 ├── RaceZip.py              сборка race_data.zip из моделей workspace
 ├── Task.py                 pydantic-модель задания (единица запуска)
 ├── models/                 pydantic-модели файлов и результатов
-├── navigator.py            Navigator / LayerNavigator — только пути и ФС
-├── workspace_layers.py     типизированные слои + фасад WorkspaceNavigator
-├── workspace_compat.py     WorkspaceAdapter — адаптер старого API WorkSpace
+├── workspace/              слой workspace
+│   ├── navigator.py        Navigator / LayerNavigator — только пути и ФС
+│   ├── layers.py           типизированные слои + фасад WorkspaceNavigator
+│   └── compat.py           WorkspaceAdapter — адаптер старого API WorkSpace
 ├── common/                 fsprobe / shell / wsl_discovery (порт из Wave2D)
 ├── engine/                 движок исполнения задач
 │   ├── job.py              Job: поток + отмена + очередь + обработчики loguru
@@ -126,12 +127,12 @@ docs/                       документация (README.md — описан
 
 | Модуль | Статус | Примечание |
 |---|---|---|
-| `astra_box/engine/job.py`, `engine/kernel.py`, `engine/astra_job.py`, `engine/runners/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `Pages/RunAstraPage.py` (`from astra_box.engine.kernel import Kernel`); `Kernel` (обёртка над `Job`) → `AstraJob.run`. В `WSLRunner` есть `run_headless` (CLI): прямой `wsl --cd` со стримингом вывода, явным ожиданием и опциональным `timeout -k 10 <secs>` (rc=124). |
+| `astra_box/engine/job.py`, `engine/kernel.py`, `engine/astra_job.py`, `engine/runners/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `gui/Pages/RunAstraPage.py` (`from astra_box.engine.kernel import Kernel`); `Kernel` (обёртка над `Job`) → `AstraJob.run`. В `WSLRunner` есть `run_headless` (CLI): прямой `wsl --cd` со стримингом вывода, явным ожиданием и опциональным `timeout -k 10 <secs>` (rc=124). |
 | `AstraBox/Kernel.py`, `AstraBox/WSL.py` | **УДАЛЕНЫ** | Легаси-дубли (`asyncio` + `logging`) убраны в фазе 5. |
 
 Слой workspace: старый `AstraBox/WorkSpace.py` **удалён** (фаза 5). Живой слой —
-`src/astra_box/`: `workspace_layers.py` (`WorkspaceNavigator` + типизированные
-слои) и `workspace_compat.py` (`WorkspaceAdapter` — адаптер старого API
+`src/astra_box/workspace/`: `layers.py` (`WorkspaceNavigator` + типизированные
+слои) и `compat.py` (`WorkspaceAdapter` — адаптер старого API
 `WorkSpace` для `Window`/`Pages`/`Views`/`RaceZip`).
 
 Версии модулей `_v2` (не путать с легаси!):
@@ -146,7 +147,7 @@ docs/                       документация (README.md — описан
 ## Доменная модель и форматы
 
 **Workspace** — папка пользователя. `WorkspaceNavigator(root).ensure()`
-(`src/astra_box/workspace_layers.py`) создаёт/читает подпапки-слои:
+(`src/astra_box/workspace/layers.py`) создаёт/читает подпапки-слои:
 
 | Папка | content_type | Расширения |
 |---|---|---|

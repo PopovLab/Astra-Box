@@ -1,4 +1,4 @@
-"""Фаза 3B: headless-тесты адаптера ``astra_box.workspace_compat``.
+"""Фаза 3B: headless-тесты адаптера ``astra_box.workspace.compat``.
 
 Проверяют совместимость со старым API ``WorkSpace`` (folder/observer/
 ``refresh_folder``/``messagebox`` через ``confirm``). Без GUI, WSL, ASTRA.
@@ -10,12 +10,12 @@ from returns.pipeline import is_successful
 
 from astra_box.models.FRTCModel import FRTCModel
 from astra_box.Task import Task
-from astra_box.workspace_compat import (
+from astra_box.workspace.compat import (
     FolderAdapter,
     FolderItemAdapter,
     WorkspaceAdapter,
 )
-from astra_box.workspace_layers import WorkspaceNavigator
+from astra_box.workspace.layers import WorkspaceNavigator
 
 
 def make_adapter(tmp_path: Path, *, confirm=lambda name: True) -> WorkspaceAdapter:

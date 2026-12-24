@@ -16,7 +16,7 @@ from astra_box.gui.Pages.ExpPage import ExpPage
 from astra_box.gui.Pages.TextPage import TextPage
 from astra_box.gui.Pages.RacePage import RacePage
 from astra_box.gui.Pages.RunAstraPage import RunAstraPage
-from astra_box.workspace_compat import WorkspaceAdapter
+from astra_box.workspace.compat import WorkspaceAdapter
 
 
 geo_file = "data/geo.ini"
