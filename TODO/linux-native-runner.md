@@ -34,10 +34,10 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
    - `start_exec` — `start wsl ...` (команда `cmd.exe`, новое консольное окно);
    - `check_dir` — `wsl bash <dir>` (код 126 = «это каталог»).
 2. **Мелочи GUI:**
-   - `astra_box/gui/Pages/RunAstraPage.py:76` — `os.system(f'start notepad ...')`;
-   - `astra_box/gui/Window.py:136,140` — `os.system(f'start {help_path}/')`,
+   - `astra_box/gui/pages/run_astra_page.py:76` — `os.system(f'start notepad ...')`;
+   - `astra_box/gui/window.py:136,140` — `os.system(f'start {help_path}/')`,
      `os.startfile(url)`;
-   - `AstraProfiles.py`/`config.py`/`astra.py` — поле `dest` с UNC-путями
+   - `models/astra_profiles.py`/`config.py`/`astra.py` — поле `dest` с UNC-путями
      (в коде не используется — артефакт WSL).
 
 ## Целевая архитектура

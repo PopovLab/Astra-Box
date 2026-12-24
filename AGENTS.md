@@ -104,15 +104,16 @@ src/astra_box/              единый пакет проекта
 │   ├── astra_job.py        AstraJob — оркестрация расчёта ASTRA (без Tk)
 │   └── runners/wsl.py      WSLRunner (put/get/exec/check + run_headless)
 └── gui/                    GUI-слой (Tkinter)
-    ├── App.py              tk.Tk (скрытый) + создание окна Window
-    ├── Window.py           главное окно (Toplevel), меню, роутинг страниц
-    ├── UIElement.py        базовые UI-элементы
-    ├── Widgets.py          виджеты (StringBox и т.п.)
-    ├── Pages/              страницы рабочей зоны (по типу модели)
-    ├── Views/              вьюхи/панели внутри страниц
-    ├── RaceTab/            вкладки результатов расчёта (траектории, спектры…)
-    ├── ToolBox/            графики matplotlib
-    └── Dialogs/            диалоги настроек
+    ├── app.py              tk.Tk (скрытый) + создание окна Window
+    ├── window.py           главное окно (Toplevel), меню, роутинг страниц
+    ├── widgets/            общие виджеты (ui_element, widgets, combo_box,
+    │                       image_button, slider, header_panel, rack_frame,
+    │                       list_view, table_view, log_console, …)
+    ├── pages/              страницы рабочей зоны (по типу модели)
+    ├── views/              вьюхи/панели над моделями (frtc_view, spectrum_view, …)
+    ├── plots/              графики matplotlib (maxwell_plot, spectrum_plot, …)
+    ├── results/            вкладки результатов расчёта (бывший RaceTab)
+    └── dialogs/            диалоги настроек
 script/                     bash-скрипты для запуска ASTRA внутри WSL
 tests/                      headless pytest (доменные тесты)
 tools/smoke_test.py         headless smoke-тест
@@ -170,7 +171,7 @@ docs/                       документация (README.md — описан
 
 ## Поток запуска расчёта
 
-1. `gui/Pages/RunAstraPage.py` собирает `Task` из `ConfigPanel` → `Kernel.start(...)`.
+1. `gui/pages/run_astra_page.py` собирает `Task` из `ConfigPanel` → `Kernel.start(...)`.
 2. `astra_box/engine/kernel.py: Kernel.start` → `Job.start` (поток) →
    `engine/astra_job.py: AstraJob.run` (`work_space` — `WorkspaceAdapter`):
    - `RaceZip.create_race_zip(work_space, task)` → `race_data.zip`;

@@ -1,0 +1,324 @@
+import os
+import json
+import encodings
+import pathlib 
+from pathlib import Path
+import zipfile
+import io
+import numpy as np
+import pandas as pd
+from io import BytesIO
+import f90nml
+from returns.result import safe
+from astra_box.models.equ_model import EquModel
+from astra_box.models.exp_model import ExpModel
+from astra_box.models.frtc_model import FRTCModel
+from astra_box.models.plain_text_model import PlainTextModel
+from astra_box.models.spectrum_model import SpectrumModel
+from astra_box.models.timestamp_files import TimestampFilesManager
+from astra_box.task import Task, TaskList
+from astra_box.models.root_model import RootModel
+import astra_box.models.radial_data as radial_data
+import astra_box.models.data_series as data_series
+import astra_box.astra as astra
+
+class RaceModel(RootModel):
+
+    def __init__(self, path: Path) -> None:
+        super().__init__('default_name')
+        self._path = path
+        self.race_zip_file = str(path)
+        print(self.race_zip_file)
+        self.name = path.name
+        self.stem = path.stem
+        self.version = 'v1'
+        self.sel_task= None
+        self._equilibrium_files_manager = None
+
+    @classmethod
+    def load(cls, path):
+        rm = cls(path)
+        rm.load_model_data()
+        return rm
+    
+    @property
+    def zip_root(self) -> zipfile.Path:
+        return zipfile.Path(self.race_zip_file)  
+
+    def load_model_data(self):
+        print('load_model_data !!!!!!!!!!')
+        zip_root = zipfile.Path(self.race_zip_file)
+        task_file = zip_root / astra.TASK_JSON
+        if task_file.exists():
+            print(f'{task_file.name} exists!!')
+            self.version = 'v2'
+            self.task = Task.load_from_file(task_file)
+            print(self.task)
+
+            self.frtc_model = FRTCModel.from_file(zip_root / astra.FRTC_MODEL_JSON)
+            self.spectrum_model = SpectrumModel.from_file(zip_root / astra.SPECTRUM_MODEL_JSON)
+
+            self.exp_model = ExpModel.from_file(zip_root / astra.EXP_DIR / self.task.exp)
+            self.equ_model = EquModel.from_file(zip_root / astra.EQU_DIR / self.task.equ)
+
+            task_list_file = zip_root / astra.TASK_LIST_JSON
+            if task_list_file.exists():
+                print(f'{task_list_file.name} exists!!')
+                self.version = 'v3'
+                with task_list_file.open(mode= "r") as json_file:
+                    data = json_file.read()
+                    self.task_list = TaskList.load(data)
+                    
+        else:
+            raise Exception("Старый формат архива (v1) больше не поддерживается")
+
+
+    def read_comment(self):
+        try:
+            with zipfile.ZipFile(self.race_zip_file) as zip:
+                comment = zip.comment.decode("utf-8")            
+        except:
+            comment = 'no comment'      
+        return comment
+
+    def write_comment(self, text:str):
+        print(text)
+        with zipfile.ZipFile(self.race_zip_file, 'a') as zip:
+            zip.comment = bytes(text,'UTF-8')
+             #zip.writestr('comment.txt',text)
+
+    def read_csv(self, file_name, names = None):
+        try:
+            with zipfile.ZipFile(self.race_zip_file) as zip:
+                with zip.open(file_name) as file:
+                    return pd.read_csv(file, sep='\\s+', names= names)     
+        except Exception as error:
+            print(error)
+            return None #{ 'X' : [], 'Y': [] }        
+
+    def read_exec_time(self, f):
+        try:
+            with zipfile.ZipFile(self.race_zip_file) as zip:
+                with zip.open(f) as file:
+                    return pd.read_csv(file, sep='\\s+', names=['X', 'Y'])     
+        except Exception as error:
+            print(error)
+            return { 'X' : [], 'Y': [] }
+        
+    def get_exec_time(self):
+        series = {}
+        series['lhcd'] = self.read_csv(astra.LHCD_TIME_DAT, ['X', 'Y'])
+        series['driven current'] = self.read_csv(astra.DRIVEN_CURRENT_TIME_DAT, ['X', 'Y'])
+        return series
+
+    def read_dat(self, fn) -> pd.DataFrame:
+        try:
+            with zipfile.ZipFile(self.race_zip_file) as zip:
+                with zip.open(fn) as file:
+                    return pd.read_csv(file, sep='\\s+')           
+        except Exception as error:
+            print(error)
+            #return f'не смог прочитать {f}'
+            return None
+
+    @safe
+    def read_dat_no_header(self, fn) -> pd.DataFrame:
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with zip.open(fn) as file:
+                return pd.read_csv(file, sep='\\s+', header=None)           
+
+
+    def get_driven_current(self):
+        f = astra.DC_RESULT_DAT
+        try:
+            with zipfile.ZipFile(self.race_zip_file) as zip:
+                with zip.open(f) as file:
+                    return pd.read_csv(file, sep='\\s+')           
+        except Exception as error:
+            return str(error)
+
+    def task_suffix(self, path:str):
+        if self.sel_task:
+            task_folder = f'task_{self.sel_task.index:05}'
+            return f'{task_folder}/{path}'    
+        else:
+            return path
+        
+    def get_time_series(self):
+        f = self.task_suffix('dat/time_series.dat')
+        try:
+            with zipfile.ZipFile(self.race_zip_file) as zip:
+                with zip.open(f) as file:
+                    return pd.read_csv(file, sep='\\s+')     
+        except Exception as error:
+            return str(error)
+     
+
+    def read_dc_data(self, fn:str):
+        p = pathlib.Path(fn)
+        if p.suffix != '.dat': return
+        time_stamp = float(p.stem)
+        print(time_stamp) 
+        res = {'Time': time_stamp, 'Data': None}
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with zip.open(fn) as file:
+                res['Data'] = pd.read_csv(file, sep='\\s+')
+        return res
+        
+
+            
+    def read_radial_data(self,f):
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with zip.open(f) as file:
+                return radial_data.read_radial_data(file)        
+
+    def data_files_exists(self, folder_name):
+        list= self.get_data_files(folder_name)
+        return True if len(list)>0 else False
+
+    def check_v2_file(self, folder_name):
+        folder = astra.data_folder[folder_name]
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            p = zipfile.Path(zip, folder + 'v2')
+            return p.exists()
+
+    def get_data_files(self, folder_name):
+        folder = astra.data_folder[folder_name]
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            p = zipfile.Path(zip, folder)
+            list = [folder + x.name for x in p.iterdir() if x.is_file() and x.suffix == '.dat']
+            list.sort()  
+        return list
+    
+    def read_maxwell_data(self, folder_name):
+        p = pathlib.Path(astra.data_folder[folder_name])
+        print(p.suffix)
+        print(p.stem)
+        if p.suffix != '.bin': return
+
+    @property
+    def equilibrium_files_manager(self):
+        """Get the equilibrium files manager."""
+        if self._equilibrium_files_manager is None:
+            folder = self.task_suffix(astra.data_folder['EQUILIBRIUM'])
+            self._equilibrium_files_manager= TimestampFilesManager(self.race_zip_file, folder)
+        return self._equilibrium_files_manager
+    
+    def get_file_list(self, folder_name):
+        folder = self.task_suffix(astra.data_folder[folder_name])
+        length = len(folder)
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            list =  [ z.filename for z in zip.filelist if (z.filename.startswith(folder)  and len(z.filename)>length+1 )]
+            list.sort()       
+        return list
+
+    def read_diffusion(self, f):
+        p = pathlib.Path(f)
+        print(p.suffix)
+        print(p.stem)
+        if p.suffix != '.dat': return
+        time_stamp = float(p.stem)
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with zip.open(f) as file:
+                return data_series.read_XY_series(file), time_stamp      
+
+    def read_maxwell_distribution(self, f):
+        p = pathlib.Path(f)
+        print(p.suffix)
+        print(p.stem)
+        if p.suffix != '.dat': return
+        time_stamp = float(p.stem)
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with zip.open(f) as file:
+                return data_series.read_XY_series(file), time_stamp        
+    
+    def get_time_stamp(self,f):
+        p = pathlib.Path(f)
+        print(p.suffix)
+        print(p.stem)
+        if p.suffix == '.dat' or p.suffix == '.nml':
+            return float(p.stem)
+        else:
+            return None
+
+    def read_equilibrium(self, f):
+        p = pathlib.Path(f)
+        print(p.suffix)
+        print(p.stem)
+        if p.suffix != '.nml': return
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with io.TextIOWrapper(zip.open(f), encoding="utf-8") as file:
+                return f90nml.read(file)      
+        #with open('test.nml') as nml_file:
+        #    nml = f90nml.read(nml_file)
+        #return nml
+
+    def read_distribution(self, f):
+        p = pathlib.Path(f)
+        print(p.suffix)
+        print(p.stem)
+        if p.suffix != '.dat': return
+        try:
+            time_stamp = float(p.stem)
+        except ValueError:
+            return [], 0.0
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with zip.open(f) as file:
+                return data_series.read_original_distribution_file(file), time_stamp
+
+
+    def read_trajectory_series(self, fn):
+        p = pathlib.Path(fn)
+        if p.suffix != '.dat': return
+        time_stamp = float(p.stem)
+        print(time_stamp)     
+        traj_series = []
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with zip.open(fn) as file:
+                buffer = bytearray()
+                series = None
+                for item in file:
+                    buffer += item
+                    if len(item)<3:
+                        if series is None:
+                            series = {}
+                            di= pd.read_csv(BytesIO(buffer), sep='\\s+').to_dict(orient='index')
+                            series = di[0]
+                            series['traj'] = None
+                            if series['mbad'] == 1:
+                                traj_series.append(series)
+                                series = None
+                            buffer = bytearray()
+                        else:
+                            series['traj'] = pd.read_csv(BytesIO(buffer), sep='\\s+', index_col=False)
+                            traj_series.append(series)
+                            series = None
+                            buffer = bytearray()
+        print(len(traj_series))
+        return traj_series
+
+    def get_rays(self, f):
+        ''' читаю лучи из файла и собираю их в список'''
+        p = pathlib.Path(f)
+        if p.suffix != '.dat': return
+        time_stamp = float(p.stem)
+        #time_stamp = float(f[13:20])
+        print(time_stamp)
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with zip.open(f) as file:
+                traj = pd.read_csv(file, sep='\\s+')
+                n_traj_list = np.unique(traj['N_traj'])
+                rays = []
+                for nt in n_traj_list:
+                    ray = traj[traj['N_traj'] == nt]
+                    rays.append(ray.reset_index(drop=True))
+                    #rays.append(ray)
+        return rays, time_stamp  
+
+
+    def read_plasma_bound(self):
+        Icms_path = astra.LCMS_DAT
+        with zipfile.ZipFile(self.race_zip_file) as zip:
+            with zip.open(Icms_path) as file:
+                lcms = pd.read_csv(file, sep='\\s+')
+        return lcms.rename(columns={"R(m)": "R", "Z(m)": "Z"})

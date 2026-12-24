@@ -1,6 +1,6 @@
 # Косметический рефакторинг: snake_case и логичная структура модулей
 
-Статус: `[~]` — идём по шагам; шаг 1 (`workspace/`) сделан.
+Статус: `[~]` — шаги 1–5 сделаны (код + доки); ждём ручной проверки GUI.
 
 ## Контекст
 
@@ -29,10 +29,19 @@
 - [x] **Шаг 3: корневые доменные модули** — `Config.py`→`config.py`,
   `History.py`→`history.py`, `RaceZip.py`→`race_zip.py`, `Task.py`→`task.py`;
   импорты `config.*`, `race_zip.*`, `history.*`, `from astra_box.task import Task`.
-- [ ] Шаг 4: `models/` → snake_case (16 файлов).
-- [ ] Шаг 5: `gui/` — `app.py`, `window.py`, `widgets/`, `pages/`, `views/`,
-  `plots/`, `results/`, `dialogs/`.
-- [ ] Шаг 6: финальная проверка (тесты, smoke, ручной GUI-прогон, доки).
+- [x] **Шаг 4: `models/` → snake_case** (16 файлов: `exp_model.py`,
+  `frtc_model.py`, `race_model.py`, `spectrum_model.py` (было
+  `SpectrumModel_v2.py`), `timestamp_files.py` (было
+  `TimestampFilesManager.py`) и т.д.); алиасы модулей — `radial_data`,
+  `data_series`, `root_model`, `spectrum_model`.
+- [x] **Шаг 5: `gui/`** — `app.py`, `window.py` + подпакеты `widgets/`,
+  `pages/`, `views/`, `plots/`, `results/` (бывший `RaceTab`), `dialogs/`
+  (все файлы snake_case); импорты переписаны по всему репо (52 файла).
+  Нюанс Windows: каталоги `Pages`/`Views`/`Dialogs` и новые `pages`/`views`/
+  `dialogs` — одна и та же папка (регистронезависимая ФС) — переименовано
+  через временное имя, старые `__init__.py` убраны из индекса.
+- [ ] **Шаг 6: финальная проверка** — тесты/smoke/compileall ✅; остался
+  ручной GUI-прогон → перенести тему в `done/`.
 
 ## Принципы
 

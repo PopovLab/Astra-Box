@@ -19,8 +19,8 @@ ASTRA (фортрановский бинарник, который мы запу
 | Запуск: `bash ./run_astra.sh {user} {exp} {equ} {options}`, опции `pause`/`timeout`/`no_pause` | `engine/astra_job.py:75`, `script/run_astra.sh`, `tools/run_task.py` (`no_pause` по умолчанию) |
 | Бинарник/сборка: `.exe/astra`, `Astra/.exe/Checklbu`, платформа `Intel-oneAPI`, `ifort`, `~/intel/oneapi/setvars.sh` | только `script/*.sh`, скилл FRTC_v8 и TODO; в Python-коде отсутствует |
 | Обмен/архив: `race_data.zip`, `unzip -o race_data.zip`, `zip -r race_data.zip dat/lhcd`, `kernel.log` | `engine/astra_job.py:63,92,93,97,105` |
-| Входная раскладка: `exp/…`, `equ/…`, `sbr/…`, `lhcd/parameters.nml`, `lhcd/spectrum.dat`, `frtc_model.json`, `spectrum_model.json`, `task.json` | `race_zip.py:68-109`, `models/FRTCModel.py:158`, `models/SpectrumModel_v2.py:67`, `models/RaceModel.py:51,58,59` |
-| Чтение результатов по именам: `lhcd/lhcd_time.dat`, `drivencurrent_time.dat`, `dc_result.dat`, `out/lcms.dat`, `spectrum.dat`, `full_spectrum.dat`, `kernel.log` | `models/RaceModel.py:110,111,132,320`, `gui/RaceTab/SpectrumTabView.py:23,24,51`, `gui/Pages/RacePage.py:44` |
+| Входная раскладка: `exp/…`, `equ/…`, `sbr/…`, `lhcd/parameters.nml`, `lhcd/spectrum.dat`, `frtc_model.json`, `spectrum_model.json`, `task.json` | `race_zip.py:68-109`, `models/frtc_model.py:158`, `models/spectrum_model.py:67`, `models/race_model.py:51,58,59` |
+| Чтение результатов по именам: `lhcd/lhcd_time.dat`, `drivencurrent_time.dat`, `dc_result.dat`, `out/lcms.dat`, `spectrum.dat`, `full_spectrum.dat`, `kernel.log` | `models/race_model.py:110,111,132,320`, `gui/results/spectrum_tab_view.py:23,24,51`, `gui/pages/race_page.py:44` |
 | Очистка профиля: `rm -f …` по папкам, `*.mod`, `sbr/*.f90` | `engine/runners/wsl.py: clear_work_folders` |
 
 ## Решения (согласовано с человеком)
@@ -100,9 +100,9 @@ class AstraProfile(BaseModel): ...
    `FRTC_MODEL_JSON`/`SPECTRUM_MODEL_JSON`, `PROFILE_CLEAR_GLOB`/`MOD_GLOB`/
    `SBR_F90_GLOB`.
 2. **[x] Литералы заменены на `astra.X`**: `race_zip.py`, `engine/astra_job.py`,
-   `engine/runners/wsl.py`, `models/RaceModel.py`, `models/FRTCModel.py`,
-   `models/SpectrumModel_v2.py`, `gui/RaceTab/SpectrumTabView.py`,
-   `gui/Pages/RacePage.py`, `gui/Pages/RunAstraPage.py`, `tools/run_task.py`.
+   `engine/runners/wsl.py`, `models/race_model.py`, `models/frtc_model.py`,
+   `models/spectrum_model.py`, `gui/results/spectrum_tab_view.py`,
+   `gui/pages/race_page.py`, `gui/pages/run_astra_page.py`, `tools/run_task.py`.
    Проверено сканом AST: строковых литералов путей/имён ASTRA вне `astra.py` — 0;
    значения `data_folder` совпадают с прежними.
 3. **[x] Тесты:** существующие проходят без правок (`pytest tests` — 98 passed).
@@ -131,7 +131,7 @@ class AstraProfile(BaseModel): ...
 
 ## Открытые вопросы
 
-1. `models/FRTCModel.py`: `get_dest_path()` возвращает `astra.RAY_TRACING_DAT`
+1. `models/frtc_model.py`: `get_dest_path()` возвращает `astra.RAY_TRACING_DAT`
    (`lhcd/ray_tracing.dat`) — вынесено в константу с пометкой «остаток
    удалённого RT-стека»; решить отдельно, мёртвое ли это.
 2. Ключ `data_folder['TRAJECTROY']` — опечатка (исторически). Переименовать

@@ -10,7 +10,11 @@
     `workspace_compat.py`);
   - корневые модули: `Astra.py`→`astra.py`, `Config.py`→`config.py`,
     `History.py`→`history.py`, `RaceZip.py`→`race_zip.py`,
-    `Task.py`→`task.py` (`from astra_box.task import Task`)
+    `Task.py`→`task.py` (`from astra_box.task import Task`);
+  - `models/` — все модули в snake_case (`exp_model.py`, `frtc_model.py`,
+    `spectrum_model.py` вместо `SpectrumModel_v2.py` и т.д.);
+  - `gui/` — `app.py`, `window.py` + подпакеты `widgets/`, `pages/`, `views/`,
+    `plots/`, `results/` (бывший `RaceTab`), `dialogs/`; все модули в snake_case
 - знание о программе ASTRA собрано в `astra.py` плоскими константами
   (раскладка результатов/входов, имя скрипта запуска и опции, бинарники,
   платформа/компилятор, имена файлов обмена/архива, очистка профиля);
