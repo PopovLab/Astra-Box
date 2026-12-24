@@ -23,6 +23,7 @@
 | [`linux-native-runner.md`](linux-native-runner.md) | Astra-Box на Ubuntu без WSL (`LocalRunner`, GUI + CLI) | `[ ]` |
 | [`cosmetic-refactor-snake-case.md`](cosmetic-refactor-snake-case.md) | Косметический рефакторинг: snake_case + логичная структура модулей | `[~]` |
 | [`astra-knowledge-module.md`](astra-knowledge-module.md) | Модуль знания о программе ASTRA (`astra.py`): собрать контракт в одном месте | `[~]` |
+| [`repo-quality-review.md`](repo-quality-review.md) | Обзор качества репозитория: сильные/слабые места, приоритеты | `[ ]` |
 
 ### Выполнено (`done/`)
 
