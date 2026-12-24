@@ -114,6 +114,9 @@ class TrajectoryPlot_v2(ttk.Frame):
         lbl.grid(row=3, column=0, sticky=tk.N) 
         btn = image_button.create(self, 'gear.png', self.show_option_windows)
         btn.grid(row=4, column=0, sticky=tk.N) 
+        self.loading_label = tk.Label(
+            self, text='Загрузка данных…', bg='white', relief=tk.GROOVE, padx=10, pady=5
+        )
         self.columnconfigure(1, weight=1)
         self.columnconfigure(2, weight=1)
         self.rowconfigure(2, weight=1)
@@ -182,6 +185,17 @@ class TrajectoryPlot_v2(ttk.Frame):
             self, self.plot_options, CHECKBOXES, self.update_plot_options
         )
         self.option_windows.show()
+
+    def show_loading(self, text: str = 'Загрузка данных…'):
+        """Показать поверх графика надпись о чтении данных (и перерисовать)."""
+        self.loading_label.config(text=text)
+        self.loading_label.place(relx=0.5, rely=0.5, anchor='center')
+        self.loading_label.lift()
+        self.update_idletasks()
+
+    def hide_loading(self):
+        self.loading_label.place_forget()
+        self.update_idletasks()
 
     def update_plot_options(self):
         old_flags = {key: getattr(self, key) for key in PLOT_FLAGS}

@@ -37,8 +37,12 @@ class TrajectoryView_v2(tk.Frame):
     def select_moment(self, index):
         print(index)
         self.time_stamp = path_to_time(self.traj_model.trajectory_series_list[index])
-        self.traj_model.select_series(index)
-        self.plot.update()
+        self.plot.show_loading()
+        try:
+            self.traj_model.select_series(index)
+            self.plot.update()
+        finally:
+            self.plot.hide_loading()
         #traj_series['time'] = time_stamp
         #print_traj_series(self.traj_model.traj_series, self.time_stamp)
         
@@ -112,6 +116,9 @@ class TrajectoryTab(TabViewBasic):
 
     def init_ui(self): 
         self.index = 0 
+        loading = tk.Label(self, text='Загрузка данных…')
+        loading.grid(row=1, column=0, columnspan=4, pady=20)
+        self.update_idletasks()
         self.traj_model = TrajectoryModel(self.race_model, self.folder_name)
         if self.traj_model.num_traj>0: 
 
@@ -150,11 +157,13 @@ class TrajectoryTab(TabViewBasic):
                     self.traj_view = TrajectoryView_v1(self, self.traj_model)
 
             self.traj_view.grid(row=1, column=0, columnspan=4, padx=5, pady=5,sticky=tk.N + tk.S + tk.E + tk.W)   
+            loading.destroy()
 
             self.columnconfigure(0, weight=1)
             self.rowconfigure(1, weight=1)
 
         else:
+            loading.destroy()
             label = tk.Label(master=self, text='Нет данных')
             label.grid(row=0, column=1, padx=5, sticky=tk.N + tk.S + tk.E + tk.W)            
 
