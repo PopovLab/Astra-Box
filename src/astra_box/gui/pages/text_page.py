@@ -1,6 +1,5 @@
 import tkinter as tk
 import tkinter.ttk as ttk
-from tkinter.scrolledtext import ScrolledText
 from astra_box.gui.widgets.header_panel import HeaderPanel
 import astra_box.models.root_model as root_model
 from astra_box.gui.views.text_view import TextView

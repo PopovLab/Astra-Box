@@ -1,6 +1,3 @@
-import os
-import json
-import encodings
 import pathlib 
 from pathlib import Path
 import zipfile
@@ -13,7 +10,6 @@ from returns.result import safe
 from astra_box.models.equ_model import EquModel
 from astra_box.models.exp_model import ExpModel
 from astra_box.models.frtc_model import FRTCModel
-from astra_box.models.plain_text_model import PlainTextModel
 from astra_box.models.spectrum_model import SpectrumModel
 from astra_box.models.timestamp_files import TimestampFilesManager
 from astra_box.task import Task, TaskList
@@ -77,7 +73,7 @@ class RaceModel(RootModel):
         try:
             with zipfile.ZipFile(self.race_zip_file) as zip:
                 comment = zip.comment.decode("utf-8")            
-        except:
+        except (zipfile.BadZipFile, OSError, UnicodeDecodeError):
             comment = 'no comment'      
         return comment
 
@@ -156,7 +152,8 @@ class RaceModel(RootModel):
 
     def read_dc_data(self, fn:str):
         p = pathlib.Path(fn)
-        if p.suffix != '.dat': return
+        if p.suffix != '.dat':
+            return
         time_stamp = float(p.stem)
         print(time_stamp) 
         res = {'Time': time_stamp, 'Data': None}
@@ -194,7 +191,8 @@ class RaceModel(RootModel):
         p = pathlib.Path(astra.data_folder[folder_name])
         print(p.suffix)
         print(p.stem)
-        if p.suffix != '.bin': return
+        if p.suffix != '.bin':
+            return
 
     @property
     def equilibrium_files_manager(self):
@@ -216,7 +214,8 @@ class RaceModel(RootModel):
         p = pathlib.Path(f)
         print(p.suffix)
         print(p.stem)
-        if p.suffix != '.dat': return
+        if p.suffix != '.dat':
+            return
         time_stamp = float(p.stem)
         with zipfile.ZipFile(self.race_zip_file) as zip:
             with zip.open(f) as file:
@@ -226,7 +225,8 @@ class RaceModel(RootModel):
         p = pathlib.Path(f)
         print(p.suffix)
         print(p.stem)
-        if p.suffix != '.dat': return
+        if p.suffix != '.dat':
+            return
         time_stamp = float(p.stem)
         with zipfile.ZipFile(self.race_zip_file) as zip:
             with zip.open(f) as file:
@@ -245,7 +245,8 @@ class RaceModel(RootModel):
         p = pathlib.Path(f)
         print(p.suffix)
         print(p.stem)
-        if p.suffix != '.nml': return
+        if p.suffix != '.nml':
+            return
         with zipfile.ZipFile(self.race_zip_file) as zip:
             with io.TextIOWrapper(zip.open(f), encoding="utf-8") as file:
                 return f90nml.read(file)      
@@ -257,7 +258,8 @@ class RaceModel(RootModel):
         p = pathlib.Path(f)
         print(p.suffix)
         print(p.stem)
-        if p.suffix != '.dat': return
+        if p.suffix != '.dat':
+            return
         try:
             time_stamp = float(p.stem)
         except ValueError:
@@ -269,7 +271,8 @@ class RaceModel(RootModel):
 
     def read_trajectory_series(self, fn):
         p = pathlib.Path(fn)
-        if p.suffix != '.dat': return
+        if p.suffix != '.dat':
+            return
         time_stamp = float(p.stem)
         print(time_stamp)     
         traj_series = []
@@ -300,7 +303,8 @@ class RaceModel(RootModel):
     def get_rays(self, f):
         ''' читаю лучи из файла и собираю их в список'''
         p = pathlib.Path(f)
-        if p.suffix != '.dat': return
+        if p.suffix != '.dat':
+            return
         time_stamp = float(p.stem)
         #time_stamp = float(f[13:20])
         print(time_stamp)

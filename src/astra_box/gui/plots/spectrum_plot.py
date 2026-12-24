@@ -1,10 +1,8 @@
-from enum import auto
-import os
-from pathlib import Path
 import tkinter as tk
 import tkinter.ttk as ttk
 from tkinter import filedialog 
 import numpy as np
+import numpy.ma as ma
 from matplotlib import cm
 import pandas as pd
 
@@ -64,7 +62,7 @@ class Plot3D(ttk.Frame):
         canvas.get_tk_widget().grid(row=1, column=0)
         frame = ttk.Frame(self)
         frame.grid(row=0, column=0, sticky=tk.W)
-        toobar = NavigationToolbar2Tk(canvas, frame)   
+        NavigationToolbar2Tk(canvas, frame)   
 
     def destroy(self):
         print("Plot2D destroy")
@@ -79,7 +77,8 @@ class Navigator(VerticalNavigationToolbar2Tk):
       
     def mouse_move(self, event):
         #self._set_cursor(event)
-        if event.button == None: return
+        if event.button is None:
+            return
         if event.inaxes and event.inaxes.get_navigate():
             try:
                 s = event.inaxes.format_coord(event.xdata, event.ydata)
@@ -255,8 +254,6 @@ class ScatterPlot3D(ttk.Frame):
         if self.fig:
             plt.close(self.fig)
         super().destroy()   
-
-import numpy.ma as ma
 
 def downsample_with_max_mask(data, window_size, factor):
     """
@@ -489,7 +486,7 @@ def cumtrapz(x,y):
     xy= (y+y1)*(x1-x)/2
     r = np.cumsum(xy)
     print(type(r))
-    if type(r) == pd.Series:
+    if isinstance(r, pd.Series):
         r.iloc[-1] = r.iloc[-2]
     else: # numpy.ndarray
         r[-1] = r.take(-2)
@@ -535,21 +532,17 @@ class SpectrumChart(ttk.Frame):
                 p = np.sum(s["Amp"])
                 #p = np.trapz(s["Amp"], s['Ntor'])
                 r = s['trapz']
-                if type(r) == pd.Series:
-                    p2 = r.iloc[-1]
+                if isinstance(r, pd.Series):
                     size = r.size
-                    v = s['Ntor'].iloc[-1]
                 else: # numpy.ndarray
-                    p2 = r[-1]
                     size = len(r)
-                    v = s['Ntor'][-1]
-                l = len(key)
+                key_len = len(key)
                 lines.append(indent + f'{key}: {p} ')
                 #lines.append(indent + f'{key}: {p2} ')
-                lines.append(indent + " "*(l-4)  +'beam' + f': {p/xsgs:.4f} MW')
-                #lines.append(indent + " "*(l-4)  +'beam' + f': {p2/xsgs:.4f} MW')
-                lines.append(indent + " "*(l-5)  +'total' + f': {self.nteta*p/xsgs:.4f} MW ')
-                lines.append(indent + " "*(l-4)  +'size' + f': {size} ')
+                lines.append(indent + " "*(key_len-4)  +'beam' + f': {p/xsgs:.4f} MW')
+                #lines.append(indent + " "*(key_len-4)  +'beam' + f': {p2/xsgs:.4f} MW')
+                lines.append(indent + " "*(key_len-5)  +'total' + f': {self.nteta*p/xsgs:.4f} MW ')
+                lines.append(indent + " "*(key_len-4)  +'size' + f': {size} ')
                 
         text_box.insert(tk.END, '\n'.join(lines))
         text_box.config(state='disabled')

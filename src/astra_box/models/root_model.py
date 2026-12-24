@@ -1,6 +1,5 @@
 import uuid
 import os
-import pathlib
 import json
 
 def get_uuid_id():

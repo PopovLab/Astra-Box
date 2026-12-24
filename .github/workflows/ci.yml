@@ -34,3 +34,6 @@ jobs:
 
       - name: Headless pytest
         run: uv run pytest tests
+
+      - name: Ruff lint
+        run: uv run ruff check src tools tests main.py

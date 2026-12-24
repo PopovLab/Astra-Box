@@ -1,15 +1,11 @@
 import tkinter as tk
 import tkinter.ttk as ttk
-import tkinter.messagebox as messagebox
 
 from returns.pipeline import is_successful
 
 from astra_box.models import spectrum_model
-import astra_box.models.root_model as root_model
 from astra_box.gui.widgets.header_panel import HeaderPanel
 from astra_box.gui.views.spectrum_view import GaussianSpectrumView, ScatterSpectrumView, Spectrum1DView, Spectrum2DView
-import astra_box.gui.widgets.widgets as widgets
-from astra_box.gui.views.frtc_view import FRTCView
 
 
 class SpectrumPage(ttk.Frame):

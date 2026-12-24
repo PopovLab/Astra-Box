@@ -3,12 +3,10 @@ import tkinter.ttk as ttk
 import numpy as np
 import pandas as pd
 import matplotlib as mpl
-from matplotlib.colors import LinearSegmentedColormap, ListedColormap
-from matplotlib import cm
 import matplotlib.pyplot as plt
-from matplotlib import collections, transforms
+from matplotlib import collections
 
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
 import astra_box.gui.widgets.image_button as image_button
 from astra_box.models.trajectory_model import TrajectoryModel
@@ -61,7 +59,7 @@ class TrajectoryPlotOptionWindows():
 
         frame = tk.Frame(win)
         frame.pack(padx=5, pady=1, fill=tk.X)
-        tk.Label(frame, text =f"x axis" ).pack(pady=5, side=tk.LEFT)
+        tk.Label(frame, text ="x axis" ).pack(pady=5, side=tk.LEFT)
         self.combo1 = ttk.Combobox(frame, width= 20 )# command=lambda x=self: self.update(x))  
         self.combo1.bind("<<ComboboxSelected>>", self.combo_selected1)
         self.combo1['values'] =  self.plot_options['term_list']
@@ -70,7 +68,7 @@ class TrajectoryPlotOptionWindows():
 
         frame = tk.Frame(win)
         frame.pack(padx=5, pady=1, fill=tk.X)
-        tk.Label(frame, text =f"y axis" ).pack(pady=5, side=tk.LEFT, fill=tk.X)
+        tk.Label(frame, text ="y axis" ).pack(pady=5, side=tk.LEFT, fill=tk.X)
         self.combo2 = ttk.Combobox(frame, width= 20 )# command=lambda x=self: self.update(x))  
         self.combo2.bind("<<ComboboxSelected>>", self.combo_selected2)
         self.combo2['values'] =  self.plot_options['term_list']
@@ -237,8 +235,10 @@ class TrajectoryPlot_v2(ttk.Frame):
             else:
                 line_2 = ['graph']
         mosaic = []
-        if len(line_1)>0: mosaic.append(line_1)
-        if len(line_2)>0: mosaic.append(line_2)
+        if len(line_1)>0:
+            mosaic.append(line_1)
+        if len(line_2)>0:
+            mosaic.append(line_2)
         # mosaic = [['trajectory', 'power'],
         #               ['graph', 'graph']]
         if len(mosaic)>0:
@@ -410,7 +410,7 @@ class TrajectoryPlot_v2(ttk.Frame):
         return ( series for series in self.traj_model.traj_series 
                 if self.check_theta_lim(series['theta'])
                 if self.check_spectrum_lim(series['index'])   
-                if not series['traj'] is None )
+                if series['traj'] is not None )
     
     def create_markers(self, dr2, dr4, clr, offset_transform):
         stars = collections.RegularPolyCollection(

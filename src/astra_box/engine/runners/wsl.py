@@ -113,7 +113,7 @@ def copy_file_to_folder(src, dst):
     except PermissionError:
         print("Permission denied.")
  
-    except:
+    except OSError:
         print(f"Error occurred while copying file: {src} to {dst}")
 
 def copy_file(src, dst):
@@ -130,7 +130,7 @@ def copy_file(src, dst):
     except PermissionError:
         print("Permission denied.")
  
-    except:
+    except OSError:
         print(f"Error occurred while copying file: {src} to {dst}")
 
 # сколько секунд между SIGTERM и SIGKILL у GNU timeout (timeout -k)
@@ -143,7 +143,6 @@ class WSLRunner():
         self.log.info('create WSLRunner')
 
     def check_astra_profile(self, astra_profile)-> bool:
-        astra_user = astra_profile["profile"]
         astra_home = astra_profile["home"]
         print('check dir')
         print(astra_home)

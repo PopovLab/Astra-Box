@@ -1,16 +1,10 @@
 
 import tkinter as tk
-import tkinter.ttk as ttk
 
-import numpy as np
-import pandas as pd
 
 from astra_box.models.race_model import RaceModel
 from astra_box.gui.results.tab_view_basic import TabViewBasic
 from astra_box.gui.results.lhcd_radial_plot import LHCDRadialPlot
-from astra_box.gui.plots.spectrum_plot import SpectrumChart, ScatterPlot2D3D
-from astra_box.gui.widgets.sheet_view import SheetView
-from astra_box.gui.views.spectrum_view import OptionsPanel
 
 import pathlib
 
@@ -91,7 +85,8 @@ class LHCDRadialDataView(TabViewBasic):
         lhcd_data['cur'] = self.race_model.read_dc_data(file)
         time_index = self.find_time_index(lhcd_data['cur']['Time'])
         #print(time_index)
-        if time_index<0: return lhcd_data
+        if time_index<0:
+            return lhcd_data
         if len(self.pos_list)>time_index:
             file = self.pos_list[time_index]
             #print(f'{file} {time_index}')

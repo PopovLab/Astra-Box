@@ -1,9 +1,8 @@
 import tkinter as tk
 import tkinter.ttk as ttk
 
-from matplotlib import cm
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
 
 
@@ -18,7 +17,7 @@ class DistributionPlot(ttk.Frame):
         #  show distribution
         for line in distribution:
             #self.ax1.plot(line['X'], line['Y'])
-            self.ax1.plot(line['X'], line['logY']);
+            self.ax1.plot(line['X'], line['logY'])
 
 
         self.canvas = FigureCanvasTkAgg(self.fig, self)
@@ -36,7 +35,7 @@ class DistributionPlot(ttk.Frame):
         self.ax1.clear()
         for line in distribution:
             #self.ax1.plot(line['X'], line['Y'])
-            self.ax1.plot(line['X'], line['logY']);
+            self.ax1.plot(line['X'], line['logY'])
 
         self.ax1.set_ylim(-30, 0)
         #self.ax1.autoscale_view(True,True,True)        

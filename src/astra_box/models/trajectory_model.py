@@ -4,7 +4,8 @@ from astra_box.models.race_model import RaceModel
 
 def path_to_time(p):
     p = pathlib.Path(p)
-    if p.suffix != '.dat': return 0.0
+    if p.suffix != '.dat':
+        return 0.0
     return float(p.stem)
 
 class TrajectoryModel:
@@ -33,7 +34,7 @@ class TrajectoryModel:
         return start, finish
 
     def get_rays(self, index):
-        if not index in self.rays_cache:
+        if index not in self.rays_cache:
             print(f'{index} not in cache')
             self.rays_cache[index] = self.race_model.get_rays(self.trajectory_series_list[index])
         rays, time_stamp = self.rays_cache[index]        
@@ -66,13 +67,13 @@ class TrajectoryModel:
     def select_series(self, index):
         self.time_stamp = path_to_time(self.trajectory_series_list[index])
         
-        if not index in self.traj_cache:
+        if index not in self.traj_cache:
             self.traj_cache[index] = self.read_trajectory_series(self.trajectory_series_list[index])
         self.traj_series = self.traj_cache[index]
 
     def get_term_list(self):
         for series in self.traj_series:
-            if not series['traj'] is None:
+            if series['traj'] is not None:
                 traj = series['traj']
                 break
         return  ['index'] + list(traj.columns)

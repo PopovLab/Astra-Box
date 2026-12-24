@@ -81,9 +81,9 @@ def prepare_task_zip(work_space: WorkspaceAdapter, task: Task, zip_file):
 
         # новая версия v2
         if task.frtc is None: 
-            raise Exception(f"FRTC is not exists")
+            raise Exception("FRTC is not exists")
         if task.spectrum is None: 
-            raise Exception(f"Spectrum is not exists")
+            raise Exception("Spectrum is not exists")
 
         frtc_model = work_space.load_model(task.frtc)
         frtc_model.bind(lambda base: model_dump_to_zip(zip, model= base, file_name=astra.FRTC_MODEL_JSON))

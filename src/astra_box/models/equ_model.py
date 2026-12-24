@@ -1,7 +1,4 @@
-import os
-import json
 import pathlib 
-from astra_box.models.root_model import RootModel
 
 class EquModel():
 

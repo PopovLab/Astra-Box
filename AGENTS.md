@@ -41,7 +41,7 @@
 - Менеджер зависимостей — **uv** (`uv.lock`, `run.bat`, `update.bat`).
   Команда `uv` может отсутствовать в PATH — тогда используй `.venv\Scripts\python.exe`.
 - Зависимости: `numpy`, `matplotlib`, `pandas`, `pydantic`, `rich`,
-  `tkinter-tooltip`, `f90nml`, `returns`, `loguru`.
+  `tkinter-tooltip`, `f90nml`, `returns`, `loguru`. Dev-группа: `pytest`, `ruff`.
 
 ### Установка и запуск
 
@@ -77,10 +77,15 @@ uv run python main.py   # run.bat
 
 # 3. Headless pytest (доменные тесты, не требуют GUI/WSL/ASTRA)
 .\.venv\Scripts\python.exe -m pytest tests
+
+# 4. Линтер (дефолтные правила ruff: E4/E7/E9/F)
+.\.venv\Scripts\python.exe -m ruff check src tools tests main.py
 ```
 
 `tools/smoke_test.py` и `tests/` не требуют GUI, WSL и ASTRA. Если добавил новый
 модуль — он подхватится smoke-тестом автоматически (обход пакета `astra_box`).
+
+Те же 4 шага гоняет CI (`.github/workflows/ci.yml`, `windows-latest`).
 
 ## Карта кода
 

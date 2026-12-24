@@ -1,9 +1,8 @@
 import tkinter as tk
 import tkinter.ttk as ttk
 import numpy as np
-from matplotlib import cm
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
 
 speed_of_light = 3.0e+10
@@ -219,7 +218,7 @@ class MaxwellPlot(ttk.Frame):
         #print(cross)
         legend=f"v ={sx[index]:.5f}"            
         print(legend)
-        self.ax2.plot(range(i1,i2), cross, label= legend);        
+        self.ax2.plot(range(i1,i2), cross, label= legend)        
         if self.уscale_log:
             self.ax2.set_yscale('log')
         else:

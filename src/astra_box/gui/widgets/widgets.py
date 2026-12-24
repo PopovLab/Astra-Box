@@ -1,7 +1,5 @@
-import ast
 import tkinter as tk
 import tkinter.ttk as ttk
-from turtle import width
 from tktooltip import ToolTip
 
 LABEL_WIDTH = 12

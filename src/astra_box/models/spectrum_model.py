@@ -1,12 +1,4 @@
 import uuid
-import numpy as np
-import os
-from math import fsum
-from pathlib import Path
-import pathlib 
-from typing import Literal
-from typing_extensions import Annotated
-from typing import ClassVar
 from pydantic import BaseModel, Field
 from returns.result import Success, Failure, Result, safe
 
@@ -119,7 +111,7 @@ class SpectrumModel(BaseModel):
 
         if isinstance(res, Success):
             spectrum_data = res.unwrap()
-            test = self.spectrum_data_to_text(spectrum_data)
+            self.spectrum_data_to_text(spectrum_data)
 
         else:
             return "Spectrum Data is not available"
@@ -128,7 +120,7 @@ class SpectrumModel(BaseModel):
         '''"Экспорт Spectrum параметров в nml-формат'''
         #spectrum_kind, spectrum_PWM нужно что бы знать тип спектра для файла конфигурации FRTC
         lines = []
-        lines.append(f"&spectrum")
+        lines.append("&spectrum")
         match self.spectrum.kind:
             case 'gauss_spectrum' | 'spectrum_1D':
                 if self.spectrum.PWM:

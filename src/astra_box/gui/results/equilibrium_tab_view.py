@@ -1,20 +1,16 @@
 import time
 import tkinter as tk
 import tkinter.ttk as ttk
-from typing import Any
-import tkinter.messagebox as messagebox
 import matplotlib
 import pandas as pd
-from matplotlib import cm, collections
+from matplotlib import collections
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import  FigureCanvasTkAgg, NavigationToolbar2Tk
-from astra_box.models.timestamp_files import TimestampFilesManager
+from matplotlib.backends.backend_tkagg import  FigureCanvasTkAgg
 from astra_box.models.trajectory_model import TrajectoryModel
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
 
 from astra_box.gui.results.tab_view_basic import TabViewBasic
 from astra_box.models.race_model import RaceModel
-from astra_box.gui.plots.maxwell_plot import MaxwellPlot
 import numpy as np
 from numpy.polynomial import polynomial as P
 
@@ -35,7 +31,6 @@ class MagneticConfiguration():
         rm = self.equilibrium['GEOMETRY']['rm']
         r0 = self.equilibrium['GEOMETRY']['r0']
         z0 = self.equilibrium['GEOMETRY']['z0']
-        b_tor = self.equilibrium['FIELDS']['b_tor0']
         #xdl=fdf(xr,cdl,ncoef,xdlp) 
         xdl = self.delta(xr)
         #xly=fdf(xr,cly,ncoef,xlyp)
@@ -159,7 +154,7 @@ class PoloidalView(tk.Frame):
 
     def get_good_traj(self):
         return ( series for series in self.traj_model.traj_series 
-                if not series['traj'] is None )
+                if series['traj'] is not None )
 
     def divider(self, ray: pd.DataFrame):
         curve = np.column_stack([ray['R'], ray['Z']])
@@ -180,7 +175,6 @@ class PoloidalView(tk.Frame):
         #axis.clear()
         #axis.plot(self.plasma_bound['R'], self.plasma_bound['Z'])
 
-        cut_index = -1 #self.plot_options['cut_index']
         segs = []
         segs_colors = []
         for series in self.get_good_traj():

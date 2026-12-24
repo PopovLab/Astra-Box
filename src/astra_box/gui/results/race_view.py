@@ -1,12 +1,6 @@
 #from cgitb import enable
 import tkinter as tk
-import tkinter.ttk as ttk
-from typing import Any
-import tkinter.messagebox as messagebox
 import pandas as pd
-from matplotlib import cm
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 
 from astra_box.gui.results.tab_view_basic import TabViewBasic
 
@@ -14,7 +8,6 @@ from astra_box.models.race_model import RaceModel
 
 from astra_box.gui.plots.radial_data_plot import RadialDataPlot
 from astra_box.gui.plots.time_series_plot import TimeSeriesPlot
-from astra_box.gui.plots.radial_data_plot import RadialDataPlot
 from astra_box.gui.plots.distribution_plot import DistributionPlot
 from astra_box.gui.plots.driven_current_plot import DrivenCurrentPlot
 from astra_box.gui.plots.exec_time_plot import ExecTimePlot
@@ -30,7 +23,7 @@ class ExecTimeView(TabViewBasic):
     def init_ui(self):
         print('init Exec Time View')
         self.data_series = self.race_model.get_exec_time()
-        if type(self.data_series) == dict:
+        if isinstance(self.data_series, dict):
             self.make_plot()
         else:
             label = tk.Label(master=self, text=self.data_series)
@@ -70,7 +63,7 @@ class DrivenCurrentView(TabViewBasic):
     def init_ui(self):
         print('init Time Series View')
         self.data_frame = self.race_model.get_driven_current()
-        if type(self.data_frame) == pd.DataFrame:
+        if isinstance(self.data_frame, pd.DataFrame):
             self.make_plot()
         else:
             label = tk.Label(master=self, text=self.data_frame)
@@ -90,7 +83,7 @@ class TimeSeriesView(TabViewBasic):
     def init_ui(self):
         print('init Time Series View')
         self.time_series = self.race_model.get_time_series()
-        if type(self.time_series) == pd.core.frame.DataFrame:
+        if isinstance(self.time_series, pd.core.frame.DataFrame):
             self.plot = TimeSeriesPlot(self, self.time_series)
             self.plot.grid(row=1, column=0, columnspan=3, padx=4, sticky=tk.N + tk.S + tk.E + tk.W)
             self.columnconfigure(1, weight=1)
@@ -148,7 +141,7 @@ class RadialDrivenCurrentView(TabViewBasic):
         self.plot.update(dc_data)
 
     def update_var(self, var, indx, mode):
-        radial_data = self.get_dc_data(self.index_var.get())
+        self.get_dc_data(self.index_var.get())
         #self.plot.update(radial_data)
 
 class RadialDataView(TabViewBasic):

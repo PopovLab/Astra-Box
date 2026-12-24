@@ -1,5 +1,4 @@
 import tkinter as tk
-import tkinter.ttk as ttk
 
 class SheetView(tk.Frame):
     def __init__(self, master: tk.Misc | None = None, items = [] , col_num= 4) -> None:

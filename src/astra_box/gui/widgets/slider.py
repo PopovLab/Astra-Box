@@ -1,5 +1,5 @@
-from tkinter import *
-from tkinter.ttk import *
+from tkinter import Canvas
+from tkinter.ttk import Frame
 
 from typing import TypedDict, List, Callable, Optional, Union
 
@@ -35,7 +35,7 @@ class Slider(Frame):
         removable = False,
         addable = False,
     ):
-        if step_size == None:
+        if step_size is None:
             # inherit from class variable
             step_size = self.STEP_SIZE
         assert step_size >= 0, "step size must be positive"
@@ -44,7 +44,7 @@ class Slider(Frame):
 
         Frame.__init__(self, master, height=height, width=width)
         self.master = master
-        if init_lis == None:
+        if init_lis is None:
             init_lis = [min_val]
         self.init_lis = init_lis
         self.max_val = max_val
@@ -107,8 +107,7 @@ class Slider(Frame):
 
     def _moveBar(self, event):
         x = event.x
-        y = event.y
-        if self.selected_idx == None:
+        if self.selected_idx is None:
             return False
         pos = self.__calcPos(x)
         idx = self.selected_idx
@@ -120,9 +119,7 @@ class Slider(Frame):
         self.__moveBar(idx, pos)
 
     def _removeBar(self, event):
-        x = event.x
-        y = event.y
-        if self.selected_idx == None:
+        if self.selected_idx is None:
             return False
         idx = self.selected_idx
         ids = self.bars[idx]["Ids"]
@@ -132,9 +129,8 @@ class Slider(Frame):
 
     def _addBar(self, event):
         x = event.x
-        y = event.y
 
-        if self.selected_idx == None:
+        if self.selected_idx is None:
             pos = self.__calcPos(x)
             ids = []
             bar = {
@@ -154,10 +150,9 @@ class Slider(Frame):
                 bar["Ids"] = self.__addBar(bar["Pos"])
 
     def __addTrack(self, startx, starty, endx, endy):
-        id1 = self.canv.create_line(
+        return self.canv.create_line(
             startx, starty, endx, endy, fill=Slider.LINE_COLOR, width=Slider.LINE_WIDTH
         )
-        return id
 
     def __addBar(self, pos):
         """@ pos: position of the bar, ranged from (0,1)"""

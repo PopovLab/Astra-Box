@@ -1,7 +1,4 @@
-import gc
-import json
 import tkinter as tk
-import tkinter
 import tkinter.ttk as ttk
 from astra_box.gui.dialogs.setting import PlotSetting
 from astra_box.gui.dialogs.setting import SubPlot
@@ -85,7 +82,7 @@ class CheckPanel(ttk.Frame):
         self.ignore = False
 
     def check_clicked(self):
-        print(f'check_clicked ')
+        print('check_clicked ')
         checked = []
         for term, v,  in self.vars.items():
             if v.get() > 0:

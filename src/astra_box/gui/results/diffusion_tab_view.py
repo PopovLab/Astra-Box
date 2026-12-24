@@ -1,15 +1,9 @@
 import tkinter as tk
-import tkinter.ttk as ttk
 
-import numpy as np
-import pandas as pd
 
 from astra_box.models.race_model import RaceModel
 from astra_box.gui.results.tab_view_basic import TabViewBasic
 from astra_box.gui.plots.series_plot import SeriesPlot
-from astra_box.gui.plots.spectrum_plot import SpectrumChart, ScatterPlot2D3D
-from astra_box.gui.widgets.sheet_view import SheetView
-from astra_box.gui.views.spectrum_view import OptionsPanel
 
 
 class DiffusionTabView(TabViewBasic):

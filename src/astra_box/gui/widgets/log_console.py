@@ -1,13 +1,9 @@
 #from asyncio.windows_events import NULL
 
 import pathlib
-import queue
-import logging
 import tkinter as tk
 import re
 from tkinter.scrolledtext import ScrolledText
-from tkinter import ttk, VERTICAL, HORIZONTAL, N, S, E, W
-import os
 
 
 
@@ -50,7 +46,7 @@ class LogConsole(ScrolledText):
     def load_text(self, file_path: pathlib.Path):
         try:
             log_text = file_path.read_text(encoding='utf-8')
-        except:
+        except (OSError, UnicodeDecodeError):
             log_text = f'There is no file "{file_path.name}" in the archive.'
         finally:
             self.insert_text(log_text)

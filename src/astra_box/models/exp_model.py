@@ -1,8 +1,5 @@
-import os
-import json
 from pathlib import Path
 import pyparsing as pp
-from astra_box.models.root_model import RootModel
 
 
 class Experiment:
@@ -19,9 +16,6 @@ class Experiment:
         self.scalars, self.grid_vars = self.parsing(text)     
 
     def parsing(self, text):
-        comm1 = pp.AtLineStart(pp.White()) + pp.rest_of_line
-        comm2 = pp.AtLineStart(pp.Literal('!')) + pp.rest_of_line
-        comments = comm1 | comm2 
         #POINTS   81    GRIDTYPE 1    NAMEXP TIX    NTIMES 1
         word = pp.Word(pp.printables)
         var_name = pp.Word(init_chars= pp.alphas, body_chars= pp.alphanums)

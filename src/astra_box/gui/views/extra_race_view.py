@@ -4,7 +4,6 @@ import tkinter.ttk as ttk
 
 import numpy as np
 
-from matplotlib import cm
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from mpl_toolkits.axes_grid1 import make_axes_locatable
@@ -88,7 +87,8 @@ class Navigator(NavigationToolbar2Tk):
     on_cross = None
     def mouse_move(self, event):
         #self._set_cursor(event)
-        if event.button == None: return
+        if event.button is None:
+            return
         if event.inaxes and event.inaxes.get_navigate():
             try:
                 s = event.inaxes.format_coord(event.xdata, event.ydata)
@@ -119,7 +119,7 @@ class ZimPlot(ttk.Frame):
         self.canvas.get_tk_widget().grid(row=1, column=0)
         frame = ttk.Frame(self)
         frame.grid(row=0, column=0, sticky=tk.W)
-        toobar = Navigator(self.canvas, frame) 
+        Navigator(self.canvas, frame) 
 
     def destroy(self):
         print("ZimPlot destroy")

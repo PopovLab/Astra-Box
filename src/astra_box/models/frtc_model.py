@@ -1,8 +1,6 @@
 import pathlib 
-from typing import Literal
 import uuid
 from returns.result import safe
-from typing_extensions import Annotated
 from typing import ClassVar
 from pydantic import BaseModel, Field
 
@@ -147,7 +145,7 @@ class FRTCModel(BaseModel):
     def construct(cls, dump):
         try:
             return cls.model_validate_json(dump)
-        except:
+        except Exception:
             return None
         
     def get_dump(self):

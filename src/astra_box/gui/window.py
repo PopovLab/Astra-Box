@@ -1,13 +1,13 @@
 import importlib
 import os
 import tkinter as tk
+import tomllib
 from tkinter import filedialog
 from tkinter import messagebox
 
 from astra_box import history
 from astra_box.gui.pages.frtc_page import FRTCPage
 from astra_box.gui.pages.spectrum_page import SpectrumPage
-from astra_box.gui.views.frtc_view import FRTCView
 import astra_box.gui.widgets.rack_frame as rack_frame
 from astra_box.gui.widgets.content_frame import ContentFrame
 
@@ -27,7 +27,7 @@ def load_geometry():
         f = open(geo_file,'r')
         geo =f.read()
         f.close()
-    except:
+    except OSError:
         print ('error reading geo-file')    
         geo = None
     return geo
@@ -39,16 +39,15 @@ def save_geometry(geo):
                 f.write(geo)
                 print('save geo')
                 f.close()
-        except:
+        except OSError:
             print('file error')    
 
-import tomllib
 def get_version(pk_name):
     try:
         with open("pyproject.toml", "rb") as f:
             pyproject = tomllib.load(f)
         version = pyproject["project"]["version"]
-    except Exception as e:
+    except Exception:
         version = importlib.metadata.version(pk_name)
     return version
 

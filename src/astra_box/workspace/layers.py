@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import uuid
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from returns.result import Failure, Result, Success
 

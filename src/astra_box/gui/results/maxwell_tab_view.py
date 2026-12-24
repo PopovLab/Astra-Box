@@ -1,11 +1,4 @@
 import tkinter as tk
-import tkinter.ttk as ttk
-from typing import Any
-import tkinter.messagebox as messagebox
-import pandas as pd
-from matplotlib import cm
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 
 from astra_box.gui.results.tab_view_basic import TabViewBasic
 from astra_box.models.race_model import RaceModel

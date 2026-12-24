@@ -1,9 +1,6 @@
-import datetime
 import queue
-import threading
 import tkinter as tk
 import tkinter.ttk as ttk
-import json
 import pathlib as pathlib
 import os 
 from pathlib import Path
@@ -12,7 +9,6 @@ import tkinter.messagebox as messagebox
 from astra_box.gui.widgets.header_panel import HeaderPanel
 from astra_box.gui.widgets.log_console import LogConsole
 import astra_box.models.astra_profiles
-from astra_box.gui.widgets.widgets import StringBox
 from astra_box import astra
 import astra_box.config as config
 from astra_box.gui.widgets.combo_box import ComboBox
@@ -114,7 +110,7 @@ class RunAstraPage(ttk.Frame):
         self.config_panel = ConfigPanel(self, last_task)
         self.config_panel.grid(row=2, column=0, padx=5, sticky=tk.N + tk.S + tk.E + tk.W)
         
-        runframe = ttk.LabelFrame(self,  text=f"Calculation log:")
+        runframe = ttk.LabelFrame(self,  text="Calculation log:")
         self.log_console = LogConsole(runframe)
         self.log_console.grid(row=1, column=0, sticky=tk.N + tk.S + tk.E + tk.W)
         runframe.columnconfigure(0, weight=1)
@@ -143,28 +139,30 @@ class RunAstraPage(ttk.Frame):
             return False
         
     def multy_run(self):
-        if self.kernel_is_running(): return
+        if self.kernel_is_running():
+            return
         if messagebox.askokcancel("Run", "Do you want to Multy Run?"):
             print('run multy run')
             work_space = self.winfo_toplevel().work_space # type: ignore
             exp_list =  work_space.get_folder_content('ExpModel')
             equ = self.config_panel.equ_combo.get()
             for exp in exp_list:
-                if self.terminated: break
+                if self.terminated:
+                    break
                 race_name = f"{self.race_name['value']}_{Path(equ).stem}-{Path(exp).stem} "
                 print(race_name)
                 #self.single_run(race_name, exp, 'no_pause')
                 #self.batch_run()
 
     def run_with_pause(self):
-        if self.kernel_is_running(): return
-        exp = self.config_panel.exp_combo.get()
+        if self.kernel_is_running():
+            return
         task= self.config_panel.get_task()
         self.run_task(task, astra.RUN_OPTION_PAUSE)
 
     def run(self):
-        if self.kernel_is_running(): return
-        exp = self.config_panel.exp_combo.get()
+        if self.kernel_is_running():
+            return
         task= self.config_panel.get_task()
         self.run_task(task, astra.DEFAULT_RUN_OPTION)
 
@@ -194,7 +192,7 @@ class RunAstraPage(ttk.Frame):
             while True:
                 msg = self.kernel.message_queue.get_nowait()
                 if msg == "__DONE__\n":
-                    self.log_console.insert_text(f"--- ЗАВЕРШЕНО ---\n")
+                    self.log_console.insert_text("--- ЗАВЕРШЕНО ---\n")
                     self.work_done()
                 else:
                     self.log_console.insert_text(msg)

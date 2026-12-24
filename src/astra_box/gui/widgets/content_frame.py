@@ -1,4 +1,3 @@
-import tkinter as tk
 import tkinter.ttk as ttk
 from astra_box.gui.pages.empty_page import EmptyPage
 from astra_box.gui.pages.read_me_page import ReadMePage

@@ -73,7 +73,7 @@ if __name__ == '__main__':
         print(f'frtc load from {frtc_dump_file}')
     else:
         frtc = FRTCModel()
-        print(f'create new frtc')
+        print('create new frtc')
     #save_rtp(frtc, 'test_frtc_model.txt')
     root = tk.Tk() 
     root.geometry ("700x600") 

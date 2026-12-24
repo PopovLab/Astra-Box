@@ -1,9 +1,8 @@
 import tkinter as tk
 import tkinter.ttk as ttk
 
-from matplotlib import cm
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
 
 
@@ -41,7 +40,7 @@ class SeriesPlot(ttk.Frame):
 
         #  show distribution
         for item in self.series:
-            self.ax1.plot(item['X'], item['Y']);
+            self.ax1.plot(item['X'], item['Y'])
 
         if self.уscale_log:
             self.ax1.set_yscale('log')
@@ -117,7 +116,7 @@ class SeriesPlot(ttk.Frame):
             i2 = len(self.series)
         print(f'{i1} {i2}')
         for item in self.series[i1:i2]:
-            self.ax1.plot(item['X'], item['Y']);
+            self.ax1.plot(item['X'], item['Y'])
         if self.уscale_log:
             self.ax1.set_yscale('log')
         if save_lim:

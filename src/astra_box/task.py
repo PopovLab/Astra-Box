@@ -1,7 +1,6 @@
 from pathlib import Path
 from datetime import datetime
-from typing import Literal
-from typing import List, Optional
+from typing import Optional
 from pydantic import BaseModel, Field
 
 def datetime_now() -> str:
@@ -61,7 +60,7 @@ if __name__ == '__main__':
     print(task1)
     task2 = Task.load_from_file(Path('task1.tsk'))
     for name, value in task2:
-        if not value is None:
+        if value is not None:
             print(f'{name}: {value}')
 
 

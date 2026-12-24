@@ -1,10 +1,8 @@
 
 import zipfile
-import re
 from pathlib import Path
 from typing import List, Optional, Tuple, Union
 import io
-from io import BytesIO
 import f90nml
 
 class TimestampFilesManager:
@@ -163,7 +161,8 @@ class TimestampFilesManager:
             Содержимое nml-файла в виде dict
         """
         file_path, _, _  = self.find_closest_file(target_time)
-        if Path(file_path).suffix != '.nml': return {}
+        if Path(file_path).suffix != '.nml':
+            return {}
 
         with self._open_zip() as zip_ref:
             with io.TextIOWrapper(zip_ref.open(file_path), encoding="utf-8") as file:

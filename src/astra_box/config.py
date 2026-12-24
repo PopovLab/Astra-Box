@@ -1,6 +1,5 @@
 import os
 import json
-import re 
 
 __instance = {
         'Astra Profiles':{

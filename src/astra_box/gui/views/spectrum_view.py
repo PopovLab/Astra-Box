@@ -1,24 +1,16 @@
-import os 
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox
 import tkinter.ttk as ttk
 from tkinter import filedialog as fd
-from matplotlib import cm
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
-from returns.result import Success, Failure, Result
+from returns.result import Success
 
 from astra_box.gui.widgets import ui_element
-from astra_box.models.spectrum import BaseSpectrum, GaussSpectrum, ScatterSpectrum, Spectrum1D, Spectrum2D
-from astra_box.gui.plots.spectrum_plot import ScatterPlot
-from astra_box.gui.plots.spectrum_plot import RotatedSpectrumPlot
-from astra_box.gui.plots.spectrum_plot import ScatterPlot3D
+from astra_box.models.spectrum import BaseSpectrum, ScatterSpectrum, Spectrum1D, Spectrum2D
 from astra_box.gui.plots.spectrum_plot import Plot2DArray
 from astra_box.gui.plots.spectrum_plot import SpectrumPlot
 from astra_box.gui.plots.spectrum_plot import ScatterPlot2D3D
 from astra_box.models.spectrum_model import SpectrumModel
-import astra_box.gui.widgets.widgets as widgets
 
 
 class OptionsPanel(tk.Frame):
@@ -45,7 +37,7 @@ class GaussianSpectrumView(tk.LabelFrame):
         super().__init__(master, text='Gaussian Spectrum')        
 
         self.model = model
-        self.label = ttk.Label(self,  text=f'Spectrum View')
+        self.label = ttk.Label(self,  text='Spectrum View')
         self.label.grid(row=0, column=0, padx=5, pady=5,sticky=tk.N + tk.S + tk.E + tk.W)  
 
         self.options_box = OptionsPanel(self, self.model.spectrum)
@@ -88,7 +80,8 @@ class FileSourcePanel(tk.Frame):
         print(spectrum_folder)
         filename = fd.askopenfilename(initialdir= spectrum_folder)
         self.update() # An update is needed to avoid freezes.
-        if len(filename) < 1 : return
+        if len(filename) < 1:
+            return
         fp = Path(filename)
         if fp.is_relative_to(spectrum_folder):
             filename = fp.name
@@ -102,7 +95,7 @@ class Spectrum1DView(tk.LabelFrame):
         super().__init__(master, text='Spectrum 1D')        
         self.spectrum_plot = None
         self.model = model
-        self.label = ttk.Label(self,  text=f'Spectrum View')
+        self.label = ttk.Label(self,  text='Spectrum View')
         self.label.grid(row=0, column=0, padx=5, pady=5,sticky=tk.N + tk.S + tk.E + tk.W)  
 
         self.control_panel = FileSourcePanel(self, self.model.spectrum, self.load_source)
@@ -149,7 +142,7 @@ class Spectrum2DView(tk.LabelFrame):
         self.spectrum_data = None
         self.model = model
         self.numper_points = tk.IntVar(self, value=0) 
-        self.label = ttk.Label(self,  text=f'Spectrum View')
+        self.label = ttk.Label(self,  text='Spectrum View')
         self.label.grid(row=0, column=0, padx=5, pady=5,sticky=tk.N + tk.S + tk.E + tk.W)  
 
         self.control_panel = FileSourcePanel(self, self.model.spectrum, self.on_set_file_name)

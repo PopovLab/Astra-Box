@@ -1,9 +1,7 @@
 import tkinter as tk
 import tkinter.ttk as ttk
-import pandas as pd
 
 from tkinter.scrolledtext import ScrolledText
-from astra_box.gui.widgets.header_panel import HeaderPanel
 from astra_box.models.race_model import RaceModel
 
 

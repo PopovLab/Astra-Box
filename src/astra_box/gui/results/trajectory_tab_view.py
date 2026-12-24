@@ -1,12 +1,7 @@
 #from cgitb import enable
 import tkinter as tk
 import tkinter.ttk as ttk
-from typing import Any
 import tkinter.messagebox as messagebox
-import pandas as pd
-from matplotlib import cm
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from returns.pipeline import is_successful
 
 from astra_box.models.race_model import RaceModel
@@ -16,7 +11,6 @@ from astra_box.gui.results.tab_view_basic import TabViewBasic
 from astra_box.gui.plots.trajectory_plot import TrajectoryPlot
 from astra_box.gui.plots.trajectory_plot_v2 import TrajectoryPlot_v2
 
-from astra_box.gui.widgets.slider import Slider
 
 
 def print_traj_series(ts, time):
@@ -100,8 +94,10 @@ class TrajectoryView_v1(tk.Frame):
             print(f'update sliders {self.len_rays}')
             self.slider_1.configure(tickinterval= self.len_rays/4, to=self.len_rays-1)
             self.slider_2.configure(tickinterval= self.len_rays/4, to=self.len_rays-1)
-        if i2>self.len_rays: i2 = self.len_rays
-        if i1>self.len_rays: i1 = self.len_rays
+        if i2>self.len_rays:
+            i2 = self.len_rays
+        if i1>self.len_rays:
+            i1 = self.len_rays
         self.plot.update(self.rays[i1:i2], self.time_stamp)
 
     def select_moment(self, index):
@@ -148,8 +144,10 @@ class TrajectoryTab(TabViewBasic):
             bnt.grid(row=0, column=3, padx=5, pady=5) 
 
             match self.traj_model.version:
-                case 2: self.traj_view = TrajectoryView_v2(self, self.traj_model)
-                case 1: self.traj_view = TrajectoryView_v1(self, self.traj_model)
+                case 2:
+                    self.traj_view = TrajectoryView_v2(self, self.traj_model)
+                case 1:
+                    self.traj_view = TrajectoryView_v1(self, self.traj_model)
 
             self.traj_view.grid(row=1, column=0, columnspan=4, padx=5, pady=5,sticky=tk.N + tk.S + tk.E + tk.W)   
 

@@ -1,7 +1,5 @@
-import tkinter as tk
 import tkinter.ttk as ttk
 import re
-import tkinter as tk
 import tkinter.font as tkfont
 import tkinter.scrolledtext as tkscroll
 import rich
@@ -150,7 +148,6 @@ class ReadMePage(ttk.Frame):
         #label.grid(row=0, column=0, columnspan=5, padx=5, sticky=tk.N + tk.S + tk.E + tk.W)
         self.columnconfigure(0, weight=1)        
         self.rowconfigure(0, weight=1)    
-        default_font = tkfont.nametofont("TkDefaultFont")
         #default_font.configure(size=12)
 
         text = SimpleMarkdownText(self, width=45, height=22,  wrap="none")

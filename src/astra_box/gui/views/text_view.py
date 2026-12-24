@@ -1,7 +1,6 @@
 import tkinter as tk
 import tkinter.ttk as ttk
 from tkinter.scrolledtext import ScrolledText
-from astra_box.gui.widgets.header_panel import HeaderPanel
 
 class FindToolBar(ttk.Frame):
     def __init__(self, master, text_box) -> None:
@@ -61,7 +60,6 @@ class FindToolBar(ttk.Frame):
 class TextView(ttk.Frame):
     def __init__(self, master, model, state:str= 'noraml') -> None:
         super().__init__(master)        
-        title = f"{model.name}"
         self.model = model
         self.text_box = ScrolledText(self, bg = "mint cream", wrap="none")
         self.text_box.grid(row=2, column=0, columnspan=5, padx=10, pady=5, sticky=tk.N + tk.S + tk.E + tk.W)

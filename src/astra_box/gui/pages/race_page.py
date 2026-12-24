@@ -1,10 +1,6 @@
 #from cgitb import enable
 import tkinter as tk
 import tkinter.ttk as ttk
-import pandas as pd
-from matplotlib import cm
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from returns.pipeline import is_successful
 
 from astra_box.gui.pages.info_panel import InfoPanel

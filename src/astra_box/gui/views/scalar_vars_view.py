@@ -2,10 +2,10 @@ import tkinter as tk
 import tkinter.ttk as ttk
 
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
 
-from astra_box.models.exp_model import ExpModel, Experiment
+from astra_box.models.exp_model import ExpModel
 
 class TabViewBasic(ttk.Frame):
     """Базовый класс для вкладок, для перехвата события видимости, что бы потом инициализировать вкладку"""
@@ -68,11 +68,16 @@ class ExpGridPlot(ttk.Frame):
         self.canvas = FigureCanvasTkAgg(self.fig, self)   
         if grid['data']:
             match grid['GRIDTYPE']:
-                case 1: self.show_type_1(grid)
-                case 10: self.show_type_10(grid)
-                case 13: self.show_type_13(grid)
-                case 19: self.show_type_19(grid)
-                case _: pass
+                case 1:
+                    self.show_type_1(grid)
+                case 10:
+                    self.show_type_10(grid)
+                case 13:
+                    self.show_type_13(grid)
+                case 19:
+                    self.show_type_19(grid)
+                case _:
+                    pass
         else:
             self.ax1.text(0.5, 0.5, 'No data', 
             horizontalalignment='center', # сокращенно ha='center'
@@ -212,7 +217,6 @@ class ScrollableFrame(TabViewBasic):
 class ScalarVarsView(ScrollableFrame):
     def __init__(self, master, model: ExpModel) -> None:
         super().__init__(master, model)        
-        title = f"{model.name}"
         self.visible_series = {}
         self.grid_series = {}
         self.model = model
@@ -224,7 +228,7 @@ class ScalarVarsView(ScrollableFrame):
         scalars = {}
         series = {}
         for key, v in self.exp.scalars.items():
-            if type(v) == list:
+            if isinstance(v, list):
                 series[key] = v
             else:
                 scalars[key] = v
@@ -254,7 +258,7 @@ class ScalarVarsView(ScrollableFrame):
         row = 0
         for key, v in vars.items():
             #print(key, row, column)
-            if type(v) == list:
+            if isinstance(v, list):
                 text = f'{key:7}: list[{len(v)}]'
             else:
                 text = f'{key:7}: {v}'
@@ -290,5 +294,5 @@ class ScalarVarsView(ScrollableFrame):
             time = [t for t, _ in var]
             value =[v for t, v in var]
             self.visible_series[event.widget.value_key] = {'time': time,  "values": value}
-        if not self.scalar_plot is None:
+        if self.scalar_plot is not None:
             self.scalar_plot.show_series(self.visible_series)

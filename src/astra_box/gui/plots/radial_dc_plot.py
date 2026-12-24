@@ -1,13 +1,9 @@
-import json
 import tkinter as tk
-import tkinter
 import tkinter.ttk as ttk
 
-from matplotlib import cm
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
-from astra_box.gui.dialogs.plot_setting_dialog import PlotSettingDialog
 import astra_box.gui.widgets.image_button as image_button
 
 

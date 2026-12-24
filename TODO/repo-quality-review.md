@@ -6,14 +6,16 @@
 
 - `src/astra_box`: 100 `.py`-файлов, ~10 400 строк.
 - Тесты: 11 файлов, 98 тестов, ~2 с (headless, без GUI/WSL).
-- `print(` в `src`: **314**; `bare except:` — **7**; `pass` — **19**;
+- `print(` в `src`: **314**; `bare except:` — **0** (вычищены ruff-чисткой); `pass` — **20**;
   TODO/FIXME-комментариев — 1 (весь техдолг вынесен в `TODO/`).
 - Крупнейшие файлы: `gui/plots/spectrum_plot.py` 620, `gui/plots/trajectory_plot_v2.py`
   561, `models/race_model.py` 324, `workspace/layers.py` 311,
   `gui/views/scalar_vars_view.py` 294, `gui/views/spectrum_view.py` 290,
   `gui/plots/trajectory_plot.py` 269, `gui/plots/maxwell_plot.py` 265,
   `gui/results/race_view.py` 252, `workspace/compat.py` 242.
-- CI/линтеры: `.github/`, `ruff`, `flake8`, `mypy`, `pre-commit` — **отсутствуют**.
+- CI/линтеры: **есть** `.github/workflows/ci.yml` (`windows-latest`:
+  `compileall` + `smoke_test.py` + `pytest` + `ruff check`) и `[tool.ruff]`
+  в `pyproject.toml` (дефолтные `E4/E7/E9/F`); `mypy`/`pre-commit` пока нет.
 
 ## Общая оценка
 
@@ -40,12 +42,17 @@
 
 ## Слабые места
 
-### 1. Нет CI и линтеров (самое дешёвое к исправлению)
+### 1. ~~Нет CI и линтеров~~ (сделано: CI + `ruff`)
 
-- Нет `.github/`, `ruff`/`flake8`/`mypy`/`pre-commit`; всё качество держится
-  на ручном прогоне DoD.
-- `ruff` сразу нашёл бы: 314 `print(` в `src` (модели и GUI печатают в
-  stdout), неиспользуемые импорты (`main.py`), мёртвый код.
+- ~~Нет `.github/`, `ruff`/`flake8`/`mypy`/`pre-commit`; всё качество держится
+  на ручном прогоне DoD.~~
+- Сделано: `.github/workflows/ci.yml` (`windows-latest`, `uv sync` →
+  `compileall` → `smoke_test.py` → `pytest` → `ruff check`), `ruff` в
+  dev-зависимостях и `[tool.ruff]` (`select = ["E4", "E7", "E9", "F"]`),
+  baseline-чистка (300 замечаний: 217 автофиксом, 79 вручную; 7 `bare except`
+  заменены на конкретные исключения).
+- Что осталось: `mypy`/`pre-commit` (не входили в приоритет 1), расширение
+  набора правил `ruff` и `print` → логгер — см. п. 5 приоритетов.
 
 ### 2. Наследие GUI/models: дубли и крупные файлы
 
@@ -113,8 +120,8 @@
 
 ## Приоритеты (предварительно)
 
-1. **CI + `ruff`** (GitHub Actions: `compileall` + smoke + pytest; ruff хотя бы
-   F/E) — дёшево, сразу страхует рефакторинги.
+1. **~~CI + `ruff`~~** — сделано (`.github/workflows/ci.yml`: `compileall` +
+   smoke + pytest + ruff на `windows-latest`; дефолтные правила `E4/E7/E9/F`).
 2. **Пути/конфиг:** один хелпер `data_dir()` (без cwd-зависимости), профили —
    pydantic-модель с валидацией (заодно оживить `AstraProfile`/`type: WSL|Local`),
    убрать дубли дефолтов.
