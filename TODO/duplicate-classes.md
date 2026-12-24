@@ -61,7 +61,7 @@ GUI/models: дубли и крупные файлы».
   `race_page.py:120` передаёт `self.model.task`. `RaceModel.load()` заполняет
   `self.task`, так что поведение сохранено. Проверки — ok.
 
-### 4. `ComboBox` — `[ ]`
+### 4. `ComboBox` — `[x]` (сделано)
 
 - Дубль: `gui/widgets/combo_box.py:4` — рабочий виджет (label + combobox,
   API `(master, title, values, width)`), используется в `run_astra_page.py`.
@@ -72,6 +72,9 @@ GUI/models: дубли и крупные файлы».
   - если мёртв — удалить `widgets.py` целиком отдельным коммитом;
   - если нужен — удалить дубль-заглушку, а `create_widget` привязать к
     рабочему `combo_box.ComboBox` (потребует адаптер `item → title/values`).
+- Сделано: `widgets.py` удалён целиком (115 строк, вкл. заглушку `ComboBox`),
+  из `ui_element.py` убран мёртвый комментарий `#return StringBox(...)`.
+  `ruff`/`compileall`/`smoke_test`/`pytest` (107) — ok.
 
 ### 5. `Navigator` (коллизия имён, matplotlib-тулбары) — `[ ]`
 

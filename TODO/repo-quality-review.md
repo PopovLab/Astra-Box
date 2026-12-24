@@ -80,7 +80,9 @@
 ### 2. Наследие GUI/models: дубли и крупные файлы
 
 - Дубли классов:
-  - `ComboBox` — `widgets/combo_box.py` и `widgets/widgets.py`;
+  - ~~`ComboBox`~~ — устранено: дубль-заглушка удалена вместе с мёртвым
+    `gui/widgets/widgets.py` (`duplicate-classes.md`, п. 4); живой —
+    `gui/widgets/combo_box.py`;
   - ~~`InfoPanel`~~ — устранено: один в `pages/info_panel.py` (`InfoPanel(master, task)`),
     копия из `pages/task_page.py` удалена (`duplicate-classes.md`, п. 3);
   - `Navigator` — `workspace/navigator.py`, `plots/spectrum_plot.py`,
