@@ -1,5 +1,13 @@
 # Changelog for Astra-Box
 
+## [Unreleased]
+
+### Changed
+
+- слой workspace выделен в подпакет `astra_box.workspace`: `navigator.py`,
+  `layers.py` (было `workspace_layers.py`), `compat.py` (было
+  `workspace_compat.py`) — шаг 1 косметического рефакторинга (snake_case)
+
 ## [0.3.5] - 2026-12-24
 
 ### Added
