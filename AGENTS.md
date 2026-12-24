@@ -136,18 +136,20 @@ docs/                       документация (README.md — описан
 
 | Модуль | Статус | Примечание |
 |---|---|---|
-| `astra_box/engine/job.py`, `engine/kernel.py`, `engine/astra_job.py`, `engine/runners/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `gui/Pages/RunAstraPage.py` (`from astra_box.engine.kernel import Kernel`); `Kernel` (обёртка над `Job`) → `AstraJob.run`. В `WSLRunner` есть `run_headless` (CLI): прямой `wsl --cd` со стримингом вывода, явным ожиданием и опциональным `timeout -k 10 <secs>` (rc=124). |
+| `astra_box/engine/job.py`, `engine/kernel.py`, `engine/astra_job.py`, `engine/runners/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `gui/pages/run_astra_page.py` (`from astra_box.engine.kernel import Kernel`); `Kernel` (обёртка над `Job`) → `AstraJob.run`. В `WSLRunner` есть `run_headless` (CLI): прямой `wsl --cd` со стримингом вывода, явным ожиданием и опциональным `timeout -k 10 <secs>` (rc=124). |
 | `AstraBox/Kernel.py`, `AstraBox/WSL.py` | **УДАЛЕНЫ** | Легаси-дубли (`asyncio` + `logging`) убраны в фазе 5. |
 
 Слой workspace: старый `AstraBox/WorkSpace.py` **удалён** (фаза 5). Живой слой —
 `src/astra_box/workspace/`: `layers.py` (`WorkspaceNavigator` + типизированные
 слои) и `compat.py` (`WorkspaceAdapter` — адаптер старого API
-`WorkSpace` для `Window`/`Pages`/`Views`/`RaceZip`).
+`WorkSpace` для `window`/`pages`/`views`/`run/race_zip`).
 
 Версии модулей `_v2` (не путать с легаси!):
-- `SpectrumModel_v2.py` — формат FRTC (`Task.frtc` + `Task.spectrum`).
-- `TrajectoryPlot.py` и `TrajectoryPlot_v2.py` — оба используются в
-  `RaceTab/TrajectoryView.py` (старый/новый формат файлов траекторий ASTRA).
+- `models/spectrum_model.py` (было `SpectrumModel_v2.py`) — формат FRTC
+  (`Task.frtc` + `Task.spectrum`).
+- `gui/plots/trajectory_plot.py` и `gui/plots/trajectory_plot_v2.py` — оба
+  используются в `gui/results/trajectory_tab_view.py` (старый/новый формат
+  файлов траекторий ASTRA).
 
 Стек ray tracing (`RTModel`, `SpectrumModel_v1`, `SpectrumView_v1`,
 `RayTracingPage`, слой `ray_tracing`) **удалён** в фазе 5 — RT больше не
@@ -172,8 +174,8 @@ docs/                       документация (README.md — описан
 `name`, `title`, `exp`, `equ`, `frtc?`, `spectrum?`, `astra_profile`.
 Сохраняется в `races/last_task`, дублируется в `task.json` внутри архива.
 
-**Профили ASTRA** — `data/config.json` (`config.get_astra_profile`),
-дефолты — `astra_box/models/AstraProfiles.py`.
+**Профили ASTRA** — `data/config.json` (`astra_box/appdata/config.py: get_astra_profile`),
+дефолты — `astra_box/models/astra_profiles.py`.
 
 **История** — `data/history.json` (`astra_box/appdata/history.py`).
 
@@ -182,7 +184,7 @@ docs/                       документация (README.md — описан
 1. `gui/pages/run_astra_page.py` собирает `Task` из `ConfigPanel` → `Kernel.start(...)`.
 2. `astra_box/engine/kernel.py: Kernel.start` → `Job.start` (поток) →
    `engine/astra_job.py: AstraJob.run` (`work_space` — `WorkspaceAdapter`):
-   - `RaceZip.create_race_zip(work_space, task)` → `race_data.zip`;
+   - `run/race_zip.py: create_race_zip(work_space, task)` → `race_data.zip`;
    - `WSLRunner.put_file` → `unzip` в `{astra_home}/{astra_user}`;
    - `runner.start_exec(home, 'bash ./run_astra.sh ...')` (явный `bash`: у
      `run_astra.sh` нет shebang, без него под `timeout` он попадает в `/bin/sh`);
@@ -202,9 +204,9 @@ docs/                       документация (README.md — описан
   в фазе 5.
 - **Импорты** — абсолютные: `astra_box.*` (пакет `astra_box` лежит в `src/` и
   ставится editable).
-- **UI** — Tkinter/ttk. Страница — во `Pages/`, вьюха — во `Views/`,
-  график matplotlib — в `ToolBox/`. Регистрация типа модели → страница —
-  `Window.py: show_FolderItem` (match по `model_kind`).
+- **UI** — Tkinter/ttk. Страница — в `gui/pages/`, вьюха — в `gui/views/`,
+  график matplotlib — в `gui/plots/`. Регистрация типа модели → страница —
+  `gui/window.py: show_FolderItem` (match по `model_kind`).
 - **Не добавляй** новые внешние зависимости без обновления `pyproject.toml`
   и `uv.lock`.
 
