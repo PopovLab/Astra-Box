@@ -17,7 +17,7 @@
 | Файл | Тема | Статус |
 |---|---|---|
 | [`main-py-unused-imports.md`](main-py-unused-imports.md) | Неиспользуемые импорты в `main.py` | `[ ]` |
-| [`core-kernel-refactor.md`](core-kernel-refactor.md) | `core/kernel.py`: разделить lifecycle и оркестрацию (вариант C) | `[~]` |
+| [`core-kernel-refactor.md`](core-kernel-refactor.md) | `engine/`: разделить lifecycle и оркестрацию (вариант C) | `[~]` |
 | [`astra-no-display.md`](astra-no-display.md) | Режим ASTRA без X-дисплея (headless-графика) | `[ ]` |
 | [`agent-integration.md`](agent-integration.md) | Агент в Astra-Box: работа с workspace FRTC_v8 (шаг 1 — агент-пригодность) | `[~]` |
 | [`linux-native-runner.md`](linux-native-runner.md) | Astra-Box на Ubuntu без WSL (`LocalRunner`, GUI + CLI) | `[ ]` |

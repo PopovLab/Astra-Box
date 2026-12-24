@@ -1,6 +1,6 @@
 """Headless-запуск в WSL: тесты ``WSLRunner.run_headless`` без запуска WSL."""
 
-from core import wsl
+from astra_box.engine.runners import wsl
 
 WORK_DIR = "/home/u/ASTRA-6"
 ASTRA_CMD = "./run_astra.sh a4 e.exp q.equ no_pause"

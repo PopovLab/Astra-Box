@@ -1,4 +1,4 @@
-"""Headless-тесты ``core/job.py``: Job — поток, очередь, отмена, логи.
+"""Headless-тесты ``astra_box/engine/job.py``: Job — поток, очередь, отмена, логи.
 
 Без GUI, WSL и ASTRA: задачи — обычные функции.
 """
@@ -10,7 +10,7 @@ import time
 import pytest
 from loguru import logger
 
-from core.job import Job
+from astra_box.engine.job import Job
 
 
 def handler_count() -> int:

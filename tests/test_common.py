@@ -1,13 +1,13 @@
 """Фаза 1: тесты нового пакета ``astra_box.common``.
 
 Headless: не требуют дисплея, WSL и ASTRA. Проверяют таймаут-проверки ФС
-(``fsprobe``) и что обнаружение WSL (``wsl``) не падает и возвращает
+(``fsprobe``) и что обнаружение WSL (``wsl_discovery``) не падает и возвращает
 ожидаемые типы. ``shell`` не тестируется — открывает внешние программы.
 """
 
 import time
 
-from astra_box.common import fsprobe, shell, wsl
+from astra_box.common import fsprobe, shell, wsl_discovery
 
 
 # --- fsprobe: is_dir / is_file -------------------------------------------
@@ -72,14 +72,14 @@ def test_shell_exports_callables():
     assert callable(shell.open_in_default_app)
 
 
-# --- wsl ------------------------------------------------------------------
+# --- wsl_discovery ---------------------------------------------------------
 
 def test_wsl_distros_is_list():
-    assert isinstance(wsl.wsl_distros(), list)
+    assert isinstance(wsl_discovery.wsl_distros(), list)
 
 
 def test_wsl_roots_is_list_of_pairs():
-    roots = wsl.wsl_roots()
+    roots = wsl_discovery.wsl_roots()
     assert isinstance(roots, list)
     for distro, path in roots:
         assert isinstance(distro, str) and distro

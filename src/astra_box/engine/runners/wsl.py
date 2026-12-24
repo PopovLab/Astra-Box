@@ -1,3 +1,8 @@
+"""Раннер запуска команд в WSL (Windows + WSL2): ``WSLRunner``.
+
+Обнаружение WSL-дистрибутивов — в ``astra_box/common/wsl_discovery.py``.
+"""
+
 import asyncio
 import platform
 import shutil

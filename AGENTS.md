@@ -53,14 +53,14 @@ uv run python main.py   # run.bat
 ```
 
 `uv sync` ставит проект editable (`[tool.hatch.build.targets.wheel] packages =
-["AstraBox", "core", "src/astra_box"]` в `pyproject.toml`), поэтому
+["AstraBox", "src/astra_box"]` в `pyproject.toml`), поэтому
 `import astra_box` работает без `sys.path`-хака.
 
 ### Ограничения среды
 
 - **GUI требует дисплей.** Запуск `main.py` открывает окно Tkinter.
 - **Запуск расчётов работает только на Windows + WSL2 + установленный ASTRA.**
-  `core/wsl.py` использует `ctypes.windll` и команду `wsl`.
+  `astra_box/engine/runners/wsl.py` использует `ctypes.windll` и команду `wsl`.
 - Без WSL/ASTRA можно и нужно проверять **импорты, модели, работу с workspace,
   парсинг/генерацию nml и JSON** — они не требуют ни дисплея, ни WSL.
 
@@ -70,7 +70,7 @@ uv run python main.py   # run.bat
 
 ```powershell
 # 1. Синтаксис/байткод всех модулей
-.\.venv\Scripts\python.exe -m compileall -q AstraBox core src main.py
+.\.venv\Scripts\python.exe -m compileall -q AstraBox src tools main.py
 
 # 2. Headless smoke-тест (импорт всех модулей + базовая доменная логика)
 .\.venv\Scripts\python.exe tools\smoke_test.py
@@ -99,16 +99,16 @@ AstraBox/
 ├── RaceTab/                вкладки результатов расчёта (траектории, спектры…)
 ├── ToolBox/                графики matplotlib
 └── Dialogs/                диалоги настроек
-src/astra_box/              новый слой workspace (фазы 0–4)
+src/astra_box/              новый слой: workspace + common + engine
 ├── navigator.py            Navigator / LayerNavigator — только пути и ФС
 ├── workspace_layers.py     типизированные слои + фасад WorkspaceNavigator
 ├── workspace_compat.py     WorkspaceAdapter — адаптер старого API WorkSpace
-└── common/                 fsprobe / shell / wsl (порт из Wave2D)
-core/
-├── job.py                  Job: поток + отмена + очередь + обработчики loguru
-├── kernel.py               Kernel — GUI-обёртка над Job для запуска ASTRA
-├── astra_job.py            АКТИВНЫЙ: AstraJob — оркестрация расчёта ASTRA (без Tk)
-└── wsl.py                  АКТИВНЫЙ WSL: WSLRunner (put/get/exec/check)
+├── common/                 fsprobe / shell / wsl_discovery (порт из Wave2D)
+└── engine/                 движок исполнения задач
+    ├── job.py              Job: поток + отмена + очередь + обработчики loguru
+    ├── kernel.py           Kernel — GUI-обёртка над Job для запуска ASTRA
+    ├── astra_job.py        AstraJob — оркестрация расчёта ASTRA (без Tk)
+    └── runners/wsl.py      WSLRunner (put/get/exec/check + run_headless)
 script/                     bash-скрипты для запуска ASTRA внутри WSL
 tests/                      headless pytest (доменные тесты)
 tools/smoke_test.py         headless smoke-тест
@@ -119,11 +119,11 @@ docs/                       документация (README.md — описан
 
 ## ⚠️ Активная vs устаревшая реализация (главное!)
 
-Запуск ASTRA — **только** через `core/`:
+Запуск ASTRA — **только** через `astra_box/engine/`:
 
 | Модуль | Статус | Примечание |
 |---|---|---|
-| `core/job.py`, `core/kernel.py`, `core/astra_job.py`, `core/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `Pages/RunAstraPage.py` (`from core.kernel import Kernel`); `Kernel` (обёртка над `Job`) → `AstraJob.run`. В `WSLRunner` есть `run_headless` (CLI): прямой `wsl --cd` со стримингом вывода, явным ожиданием и опциональным `timeout -k 10 <secs>` (rc=124). |
+| `astra_box/engine/job.py`, `engine/kernel.py`, `engine/astra_job.py`, `engine/runners/wsl.py` | **АКТИВНЫЕ** | Поток (`threading`), `loguru`, `WSLRunner`. `Pages/RunAstraPage.py` (`from astra_box.engine.kernel import Kernel`); `Kernel` (обёртка над `Job`) → `AstraJob.run`. В `WSLRunner` есть `run_headless` (CLI): прямой `wsl --cd` со стримингом вывода, явным ожиданием и опциональным `timeout -k 10 <secs>` (rc=124). |
 | `AstraBox/Kernel.py`, `AstraBox/WSL.py` | **УДАЛЕНЫ** | Легаси-дубли (`asyncio` + `logging`) убраны в фазе 5. |
 
 Слой workspace: старый `AstraBox/WorkSpace.py` **удалён** (фаза 5). Живой слой —
@@ -167,8 +167,8 @@ docs/                       документация (README.md — описан
 ## Поток запуска расчёта
 
 1. `Pages/RunAstraPage.py` собирает `Task` из `ConfigPanel` → `Kernel.start(...)`.
-2. `core/kernel.py: Kernel.start` → `Job.start` (поток) → `core/astra_job.py:
-   AstraJob.run` (`work_space` — `WorkspaceAdapter`):
+2. `astra_box/engine/kernel.py: Kernel.start` → `Job.start` (поток) →
+   `engine/astra_job.py: AstraJob.run` (`work_space` — `WorkspaceAdapter`):
    - `RaceZip.create_race_zip(work_space, task)` → `race_data.zip`;
    - `WSLRunner.put_file` → `unzip` в `{astra_home}/{astra_user}`;
    - `runner.start_exec(home, 'bash ./run_astra.sh ...')` (явный `bash`: у
@@ -185,11 +185,10 @@ docs/                       документация (README.md — описан
 - **Ошибки/пути** — библиотека `returns` (`Result`/`Success`/`Failure`),
   проверка через `returns.pipeline.is_successful`. Не бросай исключения там,
   где соседний код возвращает `Result`.
-- **Логирование** — `loguru` (в `core/`). Легаси на `logging` удалён в фазе 5.
-- **Импорты** — абсолютные: `AstraBox.*`, `core.*`, `astra_box.*`. Пакет
-  `astra_box` лежит в `src/`; пока `src` кладётся в `sys.path` бутстрапом
-  `main.py`/`tools/smoke_test.py` (packaging — фаза 5, шаг 4). `AstraBox/__init__.py`
-  не нужен (уже пустой).
+- **Логирование** — `loguru` (в `astra_box/engine/`). Легаси на `logging` удалён
+  в фазе 5.
+- **Импорты** — абсолютные: `AstraBox.*`, `astra_box.*` (пакет `astra_box` лежит
+  в `src/` и ставится editable). `AstraBox/__init__.py` не нужен (уже пустой).
 - **UI** — Tkinter/ttk. Страница — во `Pages/`, вьюха — во `Views/`,
   график matplotlib — в `ToolBox/`. Регистрация типа модели → страница —
   `Window.py: show_FolderItem` (match по `model_kind`).

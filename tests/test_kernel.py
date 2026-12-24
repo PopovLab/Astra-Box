@@ -1,4 +1,4 @@
-"""Headless-тесты ``core/kernel.py``: Kernel как обёртка над Job (шаг 2).
+"""Headless-тесты ``astra_box/engine/kernel.py``: Kernel как обёртка над Job (шаг 2).
 
 Проверяем GUI-контракт: сигнатуры вызовов, ``kernel_id``, ``is_running``,
 ``message_queue`` и делегирование в ``AstraJob`` (без WSL и ASTRA).
@@ -10,7 +10,7 @@ import pytest
 from loguru import logger
 
 from AstraBox.Task import Task
-from core.kernel import Kernel
+from astra_box.engine.kernel import Kernel
 
 
 def handler_count() -> int:
@@ -28,7 +28,7 @@ def make_stub_astra_job(monkeypatch, calls, status=0, release=None):
                 release.wait(timeout=5)
             return status
 
-    monkeypatch.setattr("core.kernel.AstraJob", StubAstraJob)
+    monkeypatch.setattr("astra_box.engine.kernel.AstraJob", StubAstraJob)
 
 
 def test_kernel_id_maps_to_job_id():

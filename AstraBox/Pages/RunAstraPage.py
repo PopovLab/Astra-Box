@@ -19,7 +19,7 @@ from AstraBox.ToolBox.ComboBox import ComboBox
 import AstraBox.ToolBox.ImageButton as ImageButton
 
 from AstraBox.Task import Task
-from core.kernel import Kernel
+from astra_box.engine.kernel import Kernel
 
 class ConfigPanel(ttk.Frame):
     def __init__(self, master, last_task) -> None:

@@ -1,4 +1,4 @@
-# Рефакторинг `core/kernel.py`: разделить lifecycle и оркестрацию (вариант C)
+# Рефакторинг ядра запуска (`engine/`): разделить lifecycle и оркестрацию (вариант C)
 
 Статус: `[~]` — шаги 0 (P1), 1 и 2 сделаны. Родительская тема —
 [`src-astra-box-navigator.md`](done/src-astra-box-navigator.md). В фазу 5 **не входит** —
@@ -6,7 +6,7 @@
 
 ## Контекст
 
-`core/kernel.py` — **активный** запуск ASTRA (см. `AGENTS.md`, раздел
+`astra_box/engine/kernel.py` — **активный** запуск ASTRA (см. `AGENTS.md`, раздел
 «Активная vs устаревшая реализация»). Сейчас один класс `Kernel` совмещает
 три роли:
 
@@ -20,7 +20,7 @@
 Плюс демо-ветка `_run_test` и диспетчер на `match kwargs`.
 
 `AstraBox/Kernel.py` (asyncio-дубль) к этой теме отношения не имеет — он
-удаляется в фазе 5. Здесь речь только про `core/kernel.py` и `core/wsl.py`.
+удаляется в фазе 5. Здесь речь только про `engine/kernel.py` и `engine/runners/wsl.py`.
 
 Смежная тема «мёртвых дублей»: [`legacy-duplicate-modules.md`](legacy-duplicate-modules.md).
 
@@ -40,10 +40,11 @@
 Разделить на два класса по зонам ответственности:
 
 ```text
-core/
-├── job.py         # Job: поток + stop_flag + очередь + управление обработчиками логов
-├── astra_job.py   # AstraJob: профиль → RaceZip → WSL → packaging (чистая оркестрация)
-└── wsl.py         # WSLRunner (роль не меняется)
+src/astra_box/engine/
+├── job.py              # Job: поток + stop_flag + очередь + управление обработчиками логов
+├── kernel.py           # Kernel(Job) — GUI-обёртка
+├── astra_job.py        # AstraJob: профиль → RaceZip → WSL → packaging (чистая оркестрация)
+└── runners/wsl.py      # WSLRunner (роль не меняется)
 ```
 
 **`Job`** — переиспользуемый исполнитель:
@@ -80,12 +81,12 @@ GUI-контракт (`message_queue`, `__DONE__`, `is_running`, `kernel_id`) в
    `Kernel.close()` (идемпотентно). Тесты — `tests/test_kernel.py`.
 1. **[x] Вынести `AstraJob` из `_run_astra`** (behavior-preserving), вызвать из старого
    `Kernel`. Тесты через мок `wsl.create_runner`.
-   Сделано: `core/astra_job.py` (`AstraJob(log, log_file)`, `run(ws, task, options)`, `print` → лог),
+   Сделано: `astra_box/engine/astra_job.py` (`AstraJob(log, log_file)`, `run(ws, task, options)`, `print` → лог),
    `Kernel._run_astra` делегирует, тесты — `tests/test_astra_job.py` (моки WSL/Config/RaceZip).
 2. **[x] Ввести `Job` (lifecycle + логи); `Kernel` становится тонкой обёрткой.**
-   Сделано: `core/job.py` (`Job.start(target, *args, **kwargs)`, `result`,
+   Сделано: `astra_box/engine/job.py` (`Job.start(target, *args, **kwargs)`, `result`,
    `is_cancelled()`, `stop()`, `close()`, обработчики loguru с фильтром по
-   `job_id` — из шага 0); `core/kernel.py: Kernel(Job)` — свойство `kernel_id`
+   `job_id` — из шага 0); `astra_box/engine/kernel.py: Kernel(Job)` — свойство `kernel_id`
    → `job_id`, `start(work_space, task, options)` создаёт `AstraJob(self.log,
    self.log_file)` и вызывает `Job.start(job.run, ...)`; убраны `match kwargs`
    и `_run_astra`; `_run_test` пока остался (перенос в тесты — шаг 4).
@@ -100,7 +101,7 @@ GUI-контракт (`message_queue`, `__DONE__`, `is_running`, `kernel_id`) в
 - `pytest tests` — зелёные (`tools/smoke_test.py` → `ALL OK`);
 - headless-тест: два последовательных job → число обработчиков loguru не растёт,
   логи не пересекаются;
-- нет `match kwargs` и `print(` в `core/kernel.py`;
+- нет `match kwargs` и `print(` в `engine/kernel.py`;
 - `grep -rn "AstraBox\.WorkSpace\|AstraBox.Kernel" core` — пусто;
 - **вручную**: `uv run python main.py` → запуск расчёта, отмена, повторный запуск.
 
@@ -110,7 +111,7 @@ GUI-контракт (`message_queue`, `__DONE__`, `is_running`, `kernel_id`) в
    покрываются. Контракт менять минимально.
 2. **WSL нет в CI** — `AstraJob` тестируется только через мок `WSLRunner`.
 3. Отмена расчёта (P2) упирается в `asyncio.run(progress_run(...))` в
-   `core/wsl.py`: прерывание subprocess — отдельная подзадача, может выйти за
+   `engine/runners/wsl.py`: прерывание subprocess — отдельная подзадача, может выйти за
    рамки.
 4. Порядок шагов: P1 трогает тот же файл, что и фаза 5 (шаг 1/2) — если делать
    P1 отдельно, не смешивать с удалением легаси.
@@ -124,7 +125,7 @@ GUI-контракт (`message_queue`, `__DONE__`, `is_running`, `kernel_id`) в
 3. Нужен ли мультизапуск (`task.exp == '*.*'`, сейчас ветка закомментирована) —
    см. [`legacy-duplicate-modules.md`](legacy-duplicate-modules.md)?
 4. Прерывание subprocess (P2): терпим «не настоящую» отмену или переводим
-   `core/wsl.py` на отменяемый `subprocess`/`asyncio` с таймаутом?
+   `engine/runners/wsl.py` на отменяемый `subprocess`/`asyncio` с таймаутом?
 
 ## Связь
 

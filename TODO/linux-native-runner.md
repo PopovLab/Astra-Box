@@ -4,7 +4,7 @@
 
 ## Контекст
 
-Сейчас запуск ASTRA зашит в Windows/WSL: `core/wsl.py` (`WSLRunner`) выполняет
+Сейчас запуск ASTRA зашит в Windows/WSL: `astra_box/engine/runners/wsl.py` (`WSLRunner`) выполняет
 команды через `wsl --cd ...`, копирует файлы через UNC-пути `\\wsl$\...`,
 открывает консольное окно Windows-командой `start wsl ...`. Цель — чтобы
 Astra-Box целиком работал на Ubuntu native (без Windows и WSL), в двух режимах:
@@ -14,7 +14,7 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
 
 - `src/astra_box/` (Navigator, слои, `WorkspaceAdapter`, storage) — чистый Python/`pathlib`.
 - `AstraBox/Models/*` (pydantic), `Task`, `RaceZip` — чистый Python.
-- `core/kernel.py` (поток, `queue`, `loguru`), `core/astra_job.py` — платформонезависимы
+- `astra_box/engine/job.py` (поток, `queue`, `loguru`), `engine/astra_job.py` — платформонезависимы
   (знают только интерфейс раннера).
 - `tools/run_task.py` — argparse + `Config` + `loguru`.
 - GUI Tkinter + matplotlib (`TkAgg`) — кроссплатформенно (системно нужны
@@ -22,11 +22,11 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
 - `script/run_astra.sh` — Linux-скрипт (Linux oneAPI `setvars.sh`), на Ubuntu родной.
 - `AstraBox/Config.py` профили — `home`/`profile` уже Linux-пути.
 - `astra_box/common/shell.py`, `fsprobe` — кроссплатформенные (`xdg-open`).
-- `src/astra_box/common/wsl.py` — сам отключается при `os.name != "nt"`.
+- `astra_box/common/wsl_discovery.py` — сам отключается при `os.name != "nt"`.
 
 ## Что Windows/WSL-specific (что менять)
 
-1. **`core/wsl.py` (`WSLRunner`) — весь раннер:**
+1. **`astra_box/engine/runners/wsl.py` (`WSLRunner`) — весь раннер:**
    - `ctypes.windll` / `GetConsoleOutputCP` / `get_CP()` (Windows-only);
    - `win_wsl_path()` → `wsl wslpath -w`;
    - `put_file`/`get_file` — копирование по UNC `\\wsl$\...`;
@@ -47,7 +47,7 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
 `run_headless`, `start_exec`) и две реализации:
 
 - **`WslRunner`** — как сейчас (Windows + WSL), без изменения поведения GUI.
-- **`LocalRunner`** (`core/local.py`) — Ubuntu native:
+- **`LocalRunner`** (`astra_box/engine/runners/local.py`) — Ubuntu native:
   - команды локально: `asyncio.create_subprocess_shell(cmd, cwd=...)`
     (вместо `wsl --cd ...`);
   - `put_file`/`get_file` — `shutil.copy` в локальной ФС (`win_wsl_path` не нужен);
@@ -79,7 +79,7 @@ Ubuntu-профиля (`home: /home/<user>/ASTRA-6`, `profile: a4`, `dest` не 
 1. Абстракция `Runner`: вынести `WslRunner` под общий протокол/базовый класс,
    фабрика `create_runner(log, astra_profile)` — `AstraJob` и `Kernel` не
    меняют вызовов (только прокинуть `astra_profile`).
-2. `core/local.py: LocalRunner` — `check_astra_profile`, `clear_work_folders`,
+2. `astra_box/engine/runners/local.py: LocalRunner` — `check_astra_profile`, `clear_work_folders`,
    `put_file`, `get_file`, `exec`, `run_headless`; тесты (часть команд можно
    гонять реально на Linux, моки — для кросс-платформы CI).
 3. GUI-режим `LocalRunner.start_exec`: выбрать (а) терминал-эмулятор или

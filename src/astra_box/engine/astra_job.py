@@ -1,7 +1,7 @@
 # astra_job.py
 """Оркестрация расчёта ASTRA без привязки к GUI/потокам.
 
-Вынесено из ``core/kernel.py: Kernel._run_astra`` (шаг 1 рефакторинга,
+Вынесено из ``Kernel._run_astra`` (шаг 1 рефакторинга,
 ``TODO/core-kernel-refactor.md``). ``AstraJob`` не знает про Tk и потоки:
 получает логгер (и путь к файловому логу) и выполняет расчёт синхронно.
 """
@@ -13,8 +13,8 @@ from returns.pipeline import is_successful
 
 from AstraBox import Config, RaceZip
 from AstraBox.Task import Task, TaskList
+from astra_box.engine.runners import wsl
 from astra_box.workspace_compat import WorkspaceAdapter
-from core import wsl
 
 
 # код возврата GNU timeout при срабатывании таймаута

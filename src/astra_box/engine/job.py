@@ -5,7 +5,7 @@
 глобальными обработчиками loguru (файл + очередь). Ничего не знает про
 ASTRA/Config/WSL/Task: задача — любой callable, передаваемый в ``start()``.
 
-Выделено из ``core/kernel.py`` (шаг 2, ``TODO/core-kernel-refactor.md``).
+Выделено из ``Kernel`` (шаг 2, ``TODO/core-kernel-refactor.md``).
 """
 
 import threading

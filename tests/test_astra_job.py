@@ -1,4 +1,4 @@
-"""Шаг 1 рефакторинга ``core/kernel.py``: headless-тесты ``core/astra_job.py``.
+"""Шаг 1 рефакторинга: headless-тесты ``astra_box/engine/astra_job.py``.
 
 Оркестрация расчёта ASTRA проверяется через моки ``WSLRunner``/``Config``/
 ``RaceZip``. Без GUI, WSL и ASTRA.
@@ -12,7 +12,7 @@ from returns.result import Failure, Success
 from AstraBox.Task import Task
 from astra_box.workspace_compat import WorkspaceAdapter
 from astra_box.workspace_layers import WorkspaceNavigator
-from core import astra_job
+from astra_box.engine import astra_job
 
 PROFILE = {"home": "/home/tmp8/ASTRA-6", "profile": "a4"}
 WSL_PATH = "/home/tmp8/ASTRA-6/a4"

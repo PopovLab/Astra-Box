@@ -86,7 +86,6 @@ def adapter_check() -> None:
 def main() -> int:
     print("[1/5] imports")
     check("import AstraBox.*", lambda: import_package_tree("AstraBox"))
-    check("import core.*", lambda: import_package_tree("core"))
     check("import astra_box.*", lambda: import_package_tree("astra_box"))
 
     print("[2/5] navigator + adapter")

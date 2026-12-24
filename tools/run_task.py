@@ -29,7 +29,7 @@ from AstraBox import Config
 from AstraBox.Task import Task
 from astra_box.workspace_compat import WorkspaceAdapter
 from astra_box.workspace_layers import WorkspaceNavigator
-from core.astra_job import TIMEOUT_RC, AstraJob
+from astra_box.engine.astra_job import TIMEOUT_RC, AstraJob
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGS_DIR = ROOT / "logs"
