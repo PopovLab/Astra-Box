@@ -183,11 +183,11 @@ class WSLRunner():
 
     def clear_work_folders(self, astra_home, astra_user):
         for key, folder in astra.data_folder.items():
-            clear_cmd = f'rm -f {astra_user}/{folder}' + '{v*,*.*}'
+            clear_cmd = f'rm -f {astra_user}/{folder}{astra.PROFILE_CLEAR_GLOB}'
             self.exec(astra_home, clear_cmd)
-        clear_cmd = f'rm -f {astra_user}/' + '*.mod'
+        clear_cmd = f'rm -f {astra_user}/{astra.MOD_GLOB}'
         self.exec(astra_home, clear_cmd)
-        clear_cmd = f'rm -f {astra_user}/sbr/' + '*.f90'
+        clear_cmd = f'rm -f {astra_user}/{astra.SBR_F90_GLOB}'
         self.exec(astra_home, clear_cmd)   
 
     def get_file(self, wsl_src, local_dst):

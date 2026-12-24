@@ -25,7 +25,7 @@ from pathlib import Path
 
 from loguru import logger
 
-from astra_box import config
+from astra_box import astra, config
 from astra_box.task import Task
 from astra_box.workspace.compat import WorkspaceAdapter
 from astra_box.workspace.layers import WorkspaceNavigator
@@ -56,8 +56,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--spectrum", default=None, help="имя файла в слое spectrum")
     parser.add_argument("--profile", default=None, help="ключ профиля из data/config.json")
     parser.add_argument(
-        "--options", default="no_pause",
-        help="4-й аргумент run_astra.sh (по умолчанию no_pause)",
+        "--options", default=astra.DEFAULT_RUN_OPTION,
+        help=f"4-й аргумент {astra.RUN_SCRIPT} (по умолчанию {astra.DEFAULT_RUN_OPTION})",
     )
     parser.add_argument(
         "--timeout", type=int, default=None,

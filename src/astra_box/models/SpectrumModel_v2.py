@@ -10,6 +10,7 @@ from typing import ClassVar
 from pydantic import BaseModel, Field
 from returns.result import Success, Failure, Result, safe
 
+from astra_box import astra
 from astra_box.models.Spectrum import GaussSpectrum, ScatterSpectrum, Spectrum1D, Spectrum2D
 
 def random_name():
@@ -64,7 +65,7 @@ class SpectrumModel(BaseModel):
         return self.model_dump_json(indent= 2)
     
     def get_dest_path(self):
-        return 'lhcd/spectrum.dat'
+        return astra.SPECTRUM_DAT
 
     def load_spectrum_data(self, filename= None) -> Result[dict, Exception]:   
         print('load_spectrum_data')

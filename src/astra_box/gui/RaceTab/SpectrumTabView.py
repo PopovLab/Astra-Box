@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 from returns.pipeline import is_successful
 
+from astra_box import astra
 from astra_box.models.RaceModel import RaceModel
 from astra_box.gui.RaceTab.TabViewBasic import TabViewBasic
 from astra_box.gui.ToolBox.SpectrumPlot import SpectrumChart, ScatterPlot2D3D
@@ -20,10 +21,10 @@ class SpectrumTabView(TabViewBasic):
         print('create SpectrumView')
         self.spectrums = {}
 
-        self.spectrums['origin'] = self.read_spectrum('spectrum.dat')
-        self.spectrums['full_spectrum'] = self.read_spectrum('full_spectrum.dat')        
-        self.spectrums['spectrum_pos'] = self.read_spectrum('spectrum_pos.dat')
-        self.spectrums['spectrum_neg'] = self.read_spectrum('spectrum_neg.dat')        
+        self.spectrums['origin'] = self.read_spectrum(astra.SPECTRUM_DAT)
+        self.spectrums['full_spectrum'] = self.read_spectrum(astra.FULL_SPECTRUM_DAT)
+        self.spectrums['spectrum_pos'] = self.read_spectrum(astra.SPECTRUM_POS_DAT)
+        self.spectrums['spectrum_neg'] = self.read_spectrum(astra.SPECTRUM_NEG_DAT)
 
         if is_successful(self.race_model.spectrum_model):
             frtc = self.race_model.frtc_model.unwrap()
@@ -47,8 +48,8 @@ class SpectrumTabView(TabViewBasic):
         self.columnconfigure(0, weight=1)
         self.rowconfigure(0, weight=1)
     
-    def read_spectrum(self, fname):
-        res = self.race_model.read_dat_no_header(f'lhcd/{fname}')
+    def read_spectrum(self, path):
+        res = self.race_model.read_dat_no_header(path)
         if is_successful(res):
             spectr = res.unwrap()
             spectr = spectr.set_axis(['Ntor', 'Npol', 'Amp'], axis=1)

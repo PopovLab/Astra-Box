@@ -6,6 +6,8 @@ from typing_extensions import Annotated
 from typing import ClassVar
 from pydantic import BaseModel, Field
 
+from astra_box import astra
+
 
 class Text(BaseModel):
     title: str
@@ -155,7 +157,7 @@ class FRTCModel(BaseModel):
         return self.export_to_text()
 
     def get_dest_path(self):
-        return 'lhcd/ray_tracing.dat'
+        return astra.RAY_TRACING_DAT
 
     def export_to_text(self, spectrum_kind:str, spectrum_PWM: bool):
         '''"Экспорт в формат для кода FRTC'''

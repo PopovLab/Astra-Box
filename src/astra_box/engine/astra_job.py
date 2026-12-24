@@ -11,7 +11,7 @@ import zipfile
 from loguru import logger
 from returns.pipeline import is_successful
 
-from astra_box import config, race_zip
+from astra_box import astra, config, race_zip
 from astra_box.task import Task, TaskList
 from astra_box.engine.runners import wsl
 from astra_box.workspace.compat import WorkspaceAdapter
@@ -38,7 +38,7 @@ class AstraJob:
 
         Возвращает статус: 0 — успех; 124 — таймаут (архив с частичными
         результатами всё равно собран); 1 — инфраструктурный сбой (нет профиля
-        ASTRA, ошибка RaceZip); иное — код возврата run_astra.sh.
+        ASTRA, ошибка RaceZip); иное — код возврата скрипта запуска.
         """
         self.log.info("try start ASTRA")
         runner = wsl.create_runner(self.log)
@@ -60,7 +60,7 @@ class AstraJob:
         if is_successful(res):
             zip_file = res.unwrap()
             runner.put_file(zip_file, wsl_path)
-            runner.exec(wsl_path, 'unzip -o race_data.zip')
+            runner.exec(wsl_path, f'unzip -o {astra.RACE_ZIP}')
 
             task_list = None
             return_code = 0
@@ -72,7 +72,7 @@ class AstraJob:
                 # явный bash: у run_astra.sh нет shebang, и при запуске через
                 # glibc execvp (например, под timeout) он попал бы в /bin/sh (dash),
                 # где нет source и не подхватывается окружение oneAPI/ifort
-                astra_cmd = f'bash ./run_astra.sh {astra_user} {task.exp} {task.equ} {options}'
+                astra_cmd = f'bash ./{astra.RUN_SCRIPT} {astra_user} {task.exp} {task.equ} {options}'
                 self.log.info(f'run: {astra_cmd}')
                 if self.headless:
                     return_code = runner.run_headless(
@@ -84,25 +84,27 @@ class AstraJob:
                             'упакованы частичные результаты'
                         )
                     elif return_code != 0:
-                        self.log.warning(f'run_astra.sh завершился с кодом {return_code}')
+                        self.log.warning(
+                            f'{astra.RUN_SCRIPT} завершился с кодом {return_code}'
+                        )
                 else:
                     runner.start_exec(astra_home, astra_cmd)
 
                 self.log.info('----- pack results data -------')
-                runner.exec(wsl_path, 'zip -r race_data.zip dat')
-                runner.exec(wsl_path, 'zip -r race_data.zip lhcd')
+                runner.exec(wsl_path, f'zip -r {astra.RACE_ZIP} {astra.DATA_DIR}')
+                runner.exec(wsl_path, f'zip -r {astra.RACE_ZIP} {astra.LHCD_DIR}')
 
             zip_path = work_space.get_path('RaceModel').joinpath(f'{task.name}.zip')
             race_zip_file = str(zip_path)
-            src = f'{astra_home}/{astra_user}/race_data.zip'
+            src = f'{astra_home}/{astra_user}/{astra.RACE_ZIP}'
             runner.get_file(src, race_zip_file)
             self.log.info('finish')
             with zipfile.ZipFile(race_zip_file, 'a', compression=zipfile.ZIP_DEFLATED, compresslevel=2) as zip:
                 if task_list:
                     dump = task_list.model_dump_json(indent=2)
-                    zip.writestr('task_list.json', dump)
+                    zip.writestr(astra.TASK_LIST_JSON, dump)
                 if self.log_file is not None:
-                    zip.write(self.log_file, arcname="kernel.log")
+                    zip.write(self.log_file, arcname=astra.KERNEL_LOG)
         else:
             self.log.error(res)
             self.log.info("Вычисления завершены")

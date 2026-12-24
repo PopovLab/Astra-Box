@@ -11,6 +11,11 @@
   профили); импорты `astra.data_folder` в `RaceModel`, `RaceZip`, `WSLRunner`
 - корневые модули в snake_case: `Config.py`→`config.py`, `History.py`→`history.py`,
   `RaceZip.py`→`race_zip.py`, `Task.py`→`task.py` (`from astra_box.task import Task`)
+- знание о программе ASTRA собрано в `astra.py` плоскими константами
+  (раскладка результатов/входов, имя скрипта запуска и опции, бинарники,
+  платформа/компилятор, имена файлов обмена/архива, очистка профиля);
+  строковые литералы убраны из `race_zip`, `engine/astra_job`, раннера WSL,
+  `models` и GUI
 
 ## [0.3.5] - 2026-12-24
 

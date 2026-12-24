@@ -22,7 +22,7 @@
 | [`agent-integration.md`](agent-integration.md) | Агент в Astra-Box: работа с workspace FRTC_v8 (шаг 1 — агент-пригодность) | `[~]` |
 | [`linux-native-runner.md`](linux-native-runner.md) | Astra-Box на Ubuntu без WSL (`LocalRunner`, GUI + CLI) | `[ ]` |
 | [`cosmetic-refactor-snake-case.md`](cosmetic-refactor-snake-case.md) | Косметический рефакторинг: snake_case + логичная структура модулей | `[~]` |
-| [`astra-knowledge-module.md`](astra-knowledge-module.md) | Модуль знания о программе ASTRA (`astra.py`): собрать контракт в одном месте | `[ ]` |
+| [`astra-knowledge-module.md`](astra-knowledge-module.md) | Модуль знания о программе ASTRA (`astra.py`): собрать контракт в одном месте | `[~]` |
 
 ### Выполнено (`done/`)
 

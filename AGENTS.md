@@ -87,7 +87,7 @@ uv run python main.py   # run.bat
 ```
 main.py                     точка входа: App.App().mainloop()
 src/astra_box/              единый пакет проекта
-├── astra.py                знание о программе ASTRA: data_folder (папки результатов), профили
+├── astra.py                знание о программе ASTRA: раскладка результатов/входов, запуск, платформа, имена обмена, профили
 ├── config.py               data/config.json — профили ASTRA
 ├── history.py              data/history.json — недавние workspace
 ├── race_zip.py             сборка race_data.zip из моделей workspace

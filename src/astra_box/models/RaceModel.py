@@ -48,20 +48,20 @@ class RaceModel(RootModel):
     def load_model_data(self):
         print('load_model_data !!!!!!!!!!')
         zip_root = zipfile.Path(self.race_zip_file)
-        task_file = zip_root / "task.json"
+        task_file = zip_root / astra.TASK_JSON
         if task_file.exists():
             print(f'{task_file.name} exists!!')
             self.version = 'v2'
             self.task = Task.load_from_file(task_file)
             print(self.task)
 
-            self.frtc_model = FRTCModel.from_file(zip_root / "frtc_model.json")
-            self.spectrum_model = SpectrumModel.from_file(zip_root / "spectrum_model.json")
+            self.frtc_model = FRTCModel.from_file(zip_root / astra.FRTC_MODEL_JSON)
+            self.spectrum_model = SpectrumModel.from_file(zip_root / astra.SPECTRUM_MODEL_JSON)
 
-            self.exp_model = ExpModel.from_file(zip_root/"exp"/self.task.exp)
-            self.equ_model = EquModel.from_file(zip_root/"equ"/self.task.equ)
+            self.exp_model = ExpModel.from_file(zip_root / astra.EXP_DIR / self.task.exp)
+            self.equ_model = EquModel.from_file(zip_root / astra.EQU_DIR / self.task.equ)
 
-            task_list_file = zip_root / "task_list.json"
+            task_list_file = zip_root / astra.TASK_LIST_JSON
             if task_list_file.exists():
                 print(f'{task_list_file.name} exists!!')
                 self.version = 'v3'
@@ -107,8 +107,8 @@ class RaceModel(RootModel):
         
     def get_exec_time(self):
         series = {}
-        series['lhcd'] = self.read_csv('lhcd/lhcd_time.dat', ['X', 'Y'])
-        series['driven current'] = self.read_csv('lhcd/drivencurrent_time.dat', ['X', 'Y'])
+        series['lhcd'] = self.read_csv(astra.LHCD_TIME_DAT, ['X', 'Y'])
+        series['driven current'] = self.read_csv(astra.DRIVEN_CURRENT_TIME_DAT, ['X', 'Y'])
         return series
 
     def read_dat(self, fn) -> pd.DataFrame:
@@ -129,7 +129,7 @@ class RaceModel(RootModel):
 
 
     def get_driven_current(self):
-        f = 'lhcd/dc_result.dat'
+        f = astra.DC_RESULT_DAT
         try:
             with zipfile.ZipFile(self.race_zip_file) as zip:
                 with zip.open(f) as file:
@@ -317,7 +317,7 @@ class RaceModel(RootModel):
 
 
     def read_plasma_bound(self):
-        Icms_path = 'lhcd/out/lcms.dat'
+        Icms_path = astra.LCMS_DAT
         with zipfile.ZipFile(self.race_zip_file) as zip:
             with zip.open(Icms_path) as file:
                 lcms = pd.read_csv(file, sep='\\s+')

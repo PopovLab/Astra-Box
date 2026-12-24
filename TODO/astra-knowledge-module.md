@@ -1,6 +1,7 @@
 # Модуль знания о программе ASTRA (`astra.py`): собрать контракт в одном месте
 
-Статус: `[ ]` — план зафиксирован, не начато. Смежная тема —
+Статус: `[~]` — код сделан, ждём ручной проверки GUI (после неё — в `done/`).
+Смежная тема —
 [`linux-native-runner.md`](linux-native-runner.md) (профили `WSL`/`Local`).
 
 ## Контекст
@@ -89,11 +90,23 @@ class AstraProfile(BaseModel): ...
 
 ## Механика
 
-1. Добавить константы в `astra.py` (разделы-комментарии).
-2. Заменить литералы на `astra.X` в перечисленных файлах.
-3. Тесты: существующие обновить (строки команд собираются из констант),
-   при желании добавить проверки-инварианты (например, `data_folder['lhcd']`).
-4. `AGENTS.md` (описание `astra.py`), `CHANGELOG` [Unreleased].
+1. **[x] Константы в `astra.py`** (разделы-комментарии): `DATA_DIR`/`LHCD_DIR`,
+   `data_folder` (значения не изменились), `EXP_DIR`/`EQU_DIR`/`SBR_DIR`,
+   `PARAMETERS_NML`, `SPECTRUM*_DAT`, `LHCD_TIME_DAT`/`DRIVEN_CURRENT_TIME_DAT`/
+   `DC_RESULT_DAT`/`LCMS_DAT`/`RAY_TRACING_DAT`, `RUN_SCRIPT`/`RUN_OPTION_*`/
+   `DEFAULT_RUN_OPTION`/`ASTRA_EXE`, `PLATFORM`/`COMPILER`/`ENV_SETUP`/
+   `BUILD_SCRIPT`, `RACE_ZIP`/`TASK_JSON`/`TASK_LIST_JSON`/`KERNEL_LOG`/
+   `FRTC_MODEL_JSON`/`SPECTRUM_MODEL_JSON`, `PROFILE_CLEAR_GLOB`/`MOD_GLOB`/
+   `SBR_F90_GLOB`.
+2. **[x] Литералы заменены на `astra.X`**: `race_zip.py`, `engine/astra_job.py`,
+   `engine/runners/wsl.py`, `models/RaceModel.py`, `models/FRTCModel.py`,
+   `models/SpectrumModel_v2.py`, `gui/RaceTab/SpectrumTabView.py`,
+   `gui/Pages/RacePage.py`, `gui/Pages/RunAstraPage.py`, `tools/run_task.py`.
+   Проверено сканом AST: строковых литералов путей/имён ASTRA вне `astra.py` — 0;
+   значения `data_folder` совпадают с прежними.
+3. **[x] Тесты:** существующие проходят без правок (`pytest tests` — 98 passed).
+4. **[x] Доки:** `AGENTS.md` (описание `astra.py`), `CHANGELOG` [Unreleased].
+5. **[ ] Ручная проверка GUI** (`main.py` → Run) и `tools/run_task.py` → перенести тему в `done/`.
 
 ## DoD
 
@@ -104,8 +117,9 @@ class AstraProfile(BaseModel): ...
 
 ## Открытые вопросы
 
-1. `models/FRTCModel.py:158` возвращает `'lhcd/ray_tracing.dat'` — это
-   остаток удалённого RT-стека? Если мёртвое — вынести/убрать отдельно.
+1. `models/FRTCModel.py`: `get_dest_path()` возвращает `astra.RAY_TRACING_DAT`
+   (`lhcd/ray_tracing.dat`) — вынесено в константу с пометкой «остаток
+   удалённого RT-стека»; решить отдельно, мёртвое ли это.
 2. Ключ `data_folder['TRAJECTROY']` — опечатка (исторически). Переименовать
    ключи словаря заодно (нужно проверить всех потребителей) или оставить.
 3. Опция `timeout` в `run_astra.sh` (цикл на 60 с) — нами не используется

@@ -36,7 +36,7 @@ def get_exception_traceback(e, num_frames=3):
 
 def create_race_zip(work_space: WorkspaceAdapter, task: Task):
     print('create_race_zip')
-    res = work_space.join_path('race_data.zip')
+    res = work_space.join_path(astra.RACE_ZIP)
     if is_successful(res): 
         zip_file= res.unwrap()
         try :
@@ -65,19 +65,19 @@ def prepare_task_zip(work_space: WorkspaceAdapter, task: Task, zip_file):
         zip.comment = bytes(task.title,'UTF-8')
         make_folders(zip)
 
-        model_dump_to_zip(zip, model= task, file_name='task.json')
+        model_dump_to_zip(zip, model= task, file_name=astra.TASK_JSON)
 
         exp_model = None
         folder = work_space.folder('ExpModel')
         for name, folder_item in folder.generator(task.exp):
             exp_model = work_space.load_model(folder_item.path)
-            zip.writestr(f"exp/{exp_model.name}", exp_model.text)  
+            zip.writestr(f"{astra.EXP_DIR}/{exp_model.name}", exp_model.text)  
 
         if exp_model is None:
             raise Exception(f"ExpModel {task.exp} not exists")
 
         equ_model = work_space.load_model(task.equ)
-        zip.writestr(f"equ/{task.equ}", equ_model.text)            
+        zip.writestr(f"{astra.EQU_DIR}/{task.equ}", equ_model.text)            
 
         # новая версия v2
         if task.frtc is None: 
@@ -86,24 +86,24 @@ def prepare_task_zip(work_space: WorkspaceAdapter, task: Task, zip_file):
             raise Exception(f"Spectrum is not exists")
 
         frtc_model = work_space.load_model(task.frtc)
-        frtc_model.bind(lambda base: model_dump_to_zip(zip, model= base, file_name='frtc_model.json'))
+        frtc_model.bind(lambda base: model_dump_to_zip(zip, model= base, file_name=astra.FRTC_MODEL_JSON))
         frtc_nml = frtc_model.bind(lambda base: base.export_to_nml())
 
         res = work_space.load_model(task.spectrum)
         if is_successful(res):
             spectrum_model = res.unwrap()
-            model_dump_to_zip(zip, model= spectrum_model, file_name='spectrum_model.json')
+            model_dump_to_zip(zip, model= spectrum_model, file_name=astra.SPECTRUM_MODEL_JSON)
             spm_nml = spectrum_model.export_to_nml()
 
-            zip.writestr('lhcd/parameters.nml', f"{frtc_nml}\n{spm_nml}")
+            zip.writestr(astra.PARAMETERS_NML, f"{frtc_nml}\n{spm_nml}")
             print(spectrum_model)
             spectrum_data = work_space.load_spectrum_data(spectrum_model)
             spectrum_text = spectrum_data.bind(lambda base: spectrum_model.spectrum_data_to_text(base))
             if is_successful(spectrum_text):
-                zip.writestr('lhcd/spectrum.dat', spectrum_text.unwrap())
+                zip.writestr(astra.SPECTRUM_DAT, spectrum_text.unwrap())
             else:
                 print(spectrum_text.failure())
 
         for key, item in work_space.folder_content('SbrModel').items():
             sbr_model = work_space.load_model(item.path)
-            zip.writestr(f"sbr/{sbr_model.name}", sbr_model.text)
+            zip.writestr(f"{astra.SBR_DIR}/{sbr_model.name}", sbr_model.text)

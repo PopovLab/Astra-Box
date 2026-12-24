@@ -17,6 +17,7 @@ from astra_box.gui.Views.FRTCView import FRTCView
 from astra_box.gui.Views.HeaderPanel import HeaderPanel
 from astra_box.gui.Views.ExtraRaceView import ExtraRaceView
 
+from astra_box import astra
 from astra_box.models.RaceModel import RaceModel
 
 from astra_box.gui.RaceTab.RaceView import TimeSeriesView
@@ -41,7 +42,7 @@ class FRTCBook(ttk.Notebook):
         self.add(summary_view, text="Summary", underline=0, sticky=tk.NE + tk.SW)
 
         log_view = LogConsole(self)
-        log_view.load_text(model.zip_root/'kernel.log')
+        log_view.load_text(model.zip_root / astra.KERNEL_LOG)
         self.add(log_view, text="Log", underline=0, sticky=tk.NE + tk.SW)
 
         if hasattr(model, 'exp_model'):

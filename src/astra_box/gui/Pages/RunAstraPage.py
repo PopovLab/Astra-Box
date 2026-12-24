@@ -13,6 +13,7 @@ from astra_box.gui.Views.HeaderPanel import HeaderPanel
 from astra_box.gui.Views.LogConsole import LogConsole
 import astra_box.models.AstraProfiles
 from astra_box.gui.Widgets import StringBox
+from astra_box import astra
 import astra_box.config as config
 from astra_box.gui.ToolBox.ComboBox import ComboBox
 
@@ -159,13 +160,13 @@ class RunAstraPage(ttk.Frame):
         if self.kernel_is_running(): return
         exp = self.config_panel.exp_combo.get()
         task= self.config_panel.get_task()
-        self.run_task(task, 'pause')
+        self.run_task(task, astra.RUN_OPTION_PAUSE)
 
     def run(self):
         if self.kernel_is_running(): return
         exp = self.config_panel.exp_combo.get()
         task= self.config_panel.get_task()
-        self.run_task(task, 'no_pause')
+        self.run_task(task, astra.DEFAULT_RUN_OPTION)
 
     def run_task(self, task, options:str):
         self.hp.update_title(task.name)
