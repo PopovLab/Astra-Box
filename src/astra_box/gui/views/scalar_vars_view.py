@@ -4,27 +4,9 @@ import tkinter.ttk as ttk
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
+from astra_box.gui.widgets.tab_view_basic import TabViewBasic
 
 from astra_box.models.exp_model import ExpModel
-
-class TabViewBasic(ttk.Frame):
-    """Базовый класс для вкладок, для перехвата события видимости, что бы потом инициализировать вкладку"""
-
-    def __init__(self, master, model) -> None:
-        super().__init__(master)  
-        self.race_model = model
-
-        self.first_time = True
-        self.bind('<Visibility>', self.visibilityChanged)
-    
-    def visibilityChanged(self, event):
-        if self.first_time:
-            self.first_time = False
-            self.init_ui()
-
-    def init_ui(self):
-        print('init TabViewBasic')
-        pass
 
 class ScalarPlot(ttk.Frame):
     def __init__(self, master, time_series) -> None:

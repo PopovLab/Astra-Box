@@ -84,11 +84,13 @@
   - `InfoPanel` — `pages/info_panel.py` и `pages/task_page.py`;
   - `Navigator` — `workspace/navigator.py`, `plots/spectrum_plot.py`,
     `views/extra_race_view.py`;
-  - `TabViewBasic` — `results/tab_view_basic.py` и `views/scalar_vars_view.py`;
+  - ~~`TabViewBasic`~~ — устранено: общий класс в `gui/widgets/tab_view_basic.py`
+    (см. [`duplicate-classes.md`](duplicate-classes.md), п. 2);
   - `TrajectoryPlotOptionWindows` — `plots/trajectory_plot.py` и
     `plots/trajectory_plot_v2.py`;
-  - `VerticalNavigationToolbar2Tk` — `plots/vertical_toolbar.py` и
-    `plots/spectrum_plot.py`.
+  - ~~`VerticalNavigationToolbar2Tk`~~ — устранено: живёт в
+    `plots/vertical_toolbar.py`, дубль из `spectrum_plot.py` удалён
+    (`duplicate-classes.md`, п. 1).
 - Крупные файлы (>250 строк, пересчёт после `ba0cb4c`): `spectrum_plot.py` 539,
   `trajectory_plot_v2.py` 485, `race_model.py` 296, `scalar_vars_view.py` 258,
   `layers.py` 258, `spectrum_view.py` 247, `maxwell_plot.py` 241,

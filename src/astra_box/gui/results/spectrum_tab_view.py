@@ -6,7 +6,7 @@ from returns.pipeline import is_successful
 
 from astra_box import astra
 from astra_box.models.race_model import RaceModel
-from astra_box.gui.results.tab_view_basic import TabViewBasic
+from astra_box.gui.widgets.tab_view_basic import TabViewBasic
 from astra_box.gui.plots.spectrum_plot import SpectrumChart, ScatterPlot2D3D
 from astra_box.gui.views.spectrum_view import OptionsPanel
 

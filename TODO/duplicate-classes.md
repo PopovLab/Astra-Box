@@ -28,7 +28,7 @@ GUI/models: дубли и крупные файлы».
 - Сделано: копия из `spectrum_plot.py` удалена, импорт из
   `vertical_toolbar.py`; `ruff`/`compileall`/`smoke_test`/`pytest` (107) — ok.
 
-### 2. `TabViewBasic` — `[ ]`
+### 2. `TabViewBasic` — `[x]` (сделано)
 
 - Дубль: `gui/results/tab_view_basic.py:7` и `gui/views/scalar_vars_view.py:10`
   (идентичный код; отличие только в аннотации `model: RaceModel` vs `model`).
@@ -38,6 +38,10 @@ GUI/models: дубли и крупные файлы».
   `TabViewBasic` из `gui/results/tab_view_basic.py`. Проверить, что
   `ScrollableFrame(container, *args, **kwargs)` передаёт `model` и не ломается
   на аннотации (аннотация рантайм не проверяет).
+- Решение (вариант Б): общий класс живёт в `gui/widgets/tab_view_basic.py`
+  (переиспользуемый виджет, без импорта `RaceModel` — аннотация ослаблена).
+  `results/*` и `views/scalar_vars_view.py` импортируют оттуда; локальная копия
+  в `scalar_vars_view.py` удалена. `ruff`/`compileall`/`smoke_test`/`pytest` (107) — ok.
 
 ### 3. `InfoPanel` — `[ ]`
 

@@ -7,7 +7,7 @@ from returns.pipeline import is_successful
 from astra_box.models.race_model import RaceModel
 from astra_box.models.trajectory_model import TrajectoryModel
 from astra_box.models.trajectory_model import path_to_time
-from astra_box.gui.results.tab_view_basic import TabViewBasic
+from astra_box.gui.widgets.tab_view_basic import TabViewBasic
 from astra_box.gui.plots.trajectory_plot import TrajectoryPlot
 from astra_box.gui.plots.trajectory_plot_v2 import TrajectoryPlot_v2
 

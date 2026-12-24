@@ -1,13 +1,15 @@
 
 from tkinter import ttk
 
-from astra_box.models.race_model import RaceModel
-
 
 class TabViewBasic(ttk.Frame):
-    """Базовый класс для вкладок, для перехвата события видимости, что бы потом инициализировать вкладку"""
+    """Базовый виджет с ленивой инициализацией по событию видимости.
 
-    def __init__(self, master, model: RaceModel) -> None:
+    При первом показе вызывает ``init_ui()`` подкласса; ``model`` сохраняется
+    в ``self.race_model`` (общее имя для всех наследников).
+    """
+
+    def __init__(self, master, model) -> None:
         super().__init__(master)  
         self.race_model = model
 

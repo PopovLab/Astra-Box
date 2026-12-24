@@ -9,7 +9,7 @@ from matplotlib.backends.backend_tkagg import  FigureCanvasTkAgg
 from astra_box.models.trajectory_model import TrajectoryModel
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
 
-from astra_box.gui.results.tab_view_basic import TabViewBasic
+from astra_box.gui.widgets.tab_view_basic import TabViewBasic
 from astra_box.models.race_model import RaceModel
 import numpy as np
 from numpy.polynomial import polynomial as P

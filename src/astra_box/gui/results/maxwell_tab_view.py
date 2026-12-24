@@ -1,6 +1,6 @@
 import tkinter as tk
 
-from astra_box.gui.results.tab_view_basic import TabViewBasic
+from astra_box.gui.widgets.tab_view_basic import TabViewBasic
 from astra_box.models.race_model import RaceModel
 from astra_box.gui.plots.maxwell_plot import MaxwellPlot
 

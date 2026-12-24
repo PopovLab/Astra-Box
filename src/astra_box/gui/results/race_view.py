@@ -2,7 +2,7 @@
 import tkinter as tk
 import pandas as pd
 
-from astra_box.gui.results.tab_view_basic import TabViewBasic
+from astra_box.gui.widgets.tab_view_basic import TabViewBasic
 
 from astra_box.models.race_model import RaceModel
 
