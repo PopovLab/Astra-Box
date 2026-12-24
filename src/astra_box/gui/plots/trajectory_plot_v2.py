@@ -24,6 +24,15 @@ CHECKBOXES = [
     ('show_power_density2', 'show power density2'),
 ]
 
+# Флаги, изменение которых требует пересборки сетки осей (mosaic).
+PLOT_FLAGS = (
+    'show_graph',
+    'show_trajectory',
+    'show_power_density',
+    'show_power_density2',
+    'show_axis_labels',
+)
+
 def default_plot_options():
     return { 
         'show_grid' : False,
@@ -111,45 +120,33 @@ class TrajectoryPlot_v2(ttk.Frame):
         self.fig.savefig(file_name)
 
     def update_spectrum_index(self, vals):
-        print(vals)
         self.min_spectrum_index = vals[0]
         self.max_spectrum_index = vals[1]
         #self.label2.config(text = f'Spectrum {self.min_spectrum_index}, {self.max_spectrum_index}')
         self.update()
 
     def update_theta(self, vals):
-        print(vals)
         self.min_theta = vals[0]
         self.max_theta = vals[1]
         #self.label1.config(text = f'Theta ({self.min_theta}, {self.max_theta}')
         self.update()
 
     def init_axis(self):
-        line_1 = []
+        top_row = []
         if self.show_trajectory:
-            line_1.append('trajectory')
+            top_row.append('trajectory')
         if self.show_power_density:
-            line_1.append('power')
+            top_row.append('power')
         if self.show_power_density2:
-            line_1.append('power2')            
-        line_2 = []
-        if self.show_graph:
-            if len(line_1)>1:
-                line_2 = ['graph']*len(line_1)
-            else:
-                line_2 = ['graph']
-        mosaic = []
-        if len(line_1)>0:
-            mosaic.append(line_1)
-        if len(line_2)>0:
-            mosaic.append(line_2)
-        # mosaic = [['trajectory', 'power'],
-        #               ['graph', 'graph']]
-        if len(mosaic)>0:
-            self.axd = self.fig.subplot_mosaic(mosaic)
-        else:
-            self.axd ={}
+            top_row.append('power2')
 
+        mosaic = []
+        if top_row:
+            mosaic.append(top_row)
+        if self.show_graph:
+            mosaic.append(['graph'] * max(len(top_row), 1))
+
+        self.axd = self.fig.subplot_mosaic(mosaic) if mosaic else {}
 
     def draw_all(self, save_lim= False):
         if self.show_graph:
@@ -159,7 +156,7 @@ class TrajectoryPlot_v2(ttk.Frame):
             ax = self.axd['trajectory']
             ax.set_title(self.time_stamp, fontsize=10)
             ax.axis('equal')
-            self.draw_trajctory(ax, save_lim)
+            self.draw_trajectory(ax, save_lim)
 
         if self.show_power_density:
             ax = self.axd['power']
@@ -185,65 +182,71 @@ class TrajectoryPlot_v2(ttk.Frame):
         self.option_windows.show()
 
     def update_plot_options(self):
-
-        need_update_fig = False
-        if self.show_graph != self.plot_options['show_graph']:
-            need_update_fig = True
-        if self.show_trajectory != self.plot_options['show_trajectory']:
-            need_update_fig = True
-        if self.show_power_density != self.plot_options['show_power_density']:
-            need_update_fig = True
-        if self.show_power_density2 != self.plot_options['show_power_density2']:
-            need_update_fig = True            
-        if self.show_axis_labels != self.plot_options['show_axis_labels']:
-            need_update_fig = True            
-
-        self.show_graph = self.plot_options['show_graph']
-        self.show_trajectory = self.plot_options['show_trajectory']            
-        self.show_power_density = self.plot_options['show_power_density']
-        self.show_power_density2 = self.plot_options['show_power_density2']
-        self.show_axis_labels = self.plot_options['show_axis_labels']
+        old_flags = {key: getattr(self, key) for key in PLOT_FLAGS}
+        for key in PLOT_FLAGS:
+            setattr(self, key, self.plot_options[key])
+        need_update_fig = any(
+            old_flags[key] != getattr(self, key) for key in PLOT_FLAGS
+        )
 
         if need_update_fig:
-            print('nees update fig')
             self.clear_axis()
             self.init_axis()
-        
+
         self.draw_all()
         self.canvas.draw()
 
-    def divider2(self, ray: pd.DataFrame, x_axis, y_axis):
-        match x_axis:
-            case 'index':
-                curve = np.column_stack([ray.index, ray[y_axis]])
-                if self.plot_options['show_marker']:
-                    if 'driver' in ray.columns:
-                        ray2 = ray[ray['driver'] == 2]
-                        ray4 = ray[ray['driver'] == 4]
-                        driver4_points = np.column_stack([ray4.index, ray4[y_axis]])
-                        driver2_points = np.column_stack([ray2.index, ray2[y_axis]])
-                    else:
-                        driver4_points = np.empty([0, 2], dtype=float)
-                        driver2_points = curve
-                else:
-                    driver4_points = np.empty([0, 2], dtype=float)
-                    driver2_points = np.empty([0, 2], dtype=float)
-            case _:
-                curve = np.column_stack([ray[x_axis], ray[y_axis]])
-                if self.plot_options['show_marker']:
-                    if 'driver' in ray.columns:
-                        ray2 = ray[ray['driver'] == 2]
-                        ray4 = ray[ray['driver'] == 4]
-                        driver4_points = np.column_stack([ray4[x_axis], ray4[y_axis]])
-                        driver2_points = np.column_stack([ray2[x_axis], ray2[y_axis]])
-                    else:
-                        driver4_points = np.empty([0, 2], dtype=float)
-                        driver2_points = curve
-                else:
-                    driver4_points = np.empty([0, 2], dtype=float)
-                    driver2_points = np.empty([0, 2], dtype=float)
+    def divider(self, ray: pd.DataFrame, x_axis: str, y_axis: str):
+        """Сегменты луча и точки маркеров driver==2 / driver==4."""
+        if x_axis == 'index':
+            x_series = ray.index
+        else:
+            x_series = ray[x_axis]
+        curve = np.column_stack([x_series, ray[y_axis]])
+
+        driver4_points = np.empty([0, 2], dtype=float)
+        driver2_points = np.empty([0, 2], dtype=float)
+        if self.plot_options['show_marker']:
+            if 'driver' in ray.columns:
+                ray2 = ray[ray['driver'] == 2]
+                ray4 = ray[ray['driver'] == 4]
+                driver4_points = np.column_stack([
+                    ray4.index if x_axis == 'index' else ray4[x_axis],
+                    ray4[y_axis],
+                ])
+                driver2_points = np.column_stack([
+                    ray2.index if x_axis == 'index' else ray2[x_axis],
+                    ray2[y_axis],
+                ])
+            else:
+                driver2_points = curve
         return curve, driver2_points, driver4_points
-    
+
+    def _draw_ray_collection(self, axis, x_axis: str, y_axis: str):
+        """Нарисовать лучи (LineCollection) и маркеры driver'ов на ``axis``."""
+        cut_index = self.plot_options['cut_index']
+        segs = []
+        segs_colors = []
+        driver2_list = []
+        driver4_list = []
+        for series in self.get_good_traj():
+            curve, driver2_points, driver4_points = self.divider(
+                series['traj'].iloc[:cut_index], x_axis, y_axis
+            )
+            segs.append(curve)
+            driver2_list.append(driver2_points)
+            driver4_list.append(driver4_points)
+            segs_colors.append(self.theta_color(series['theta']))
+
+        col = collections.LineCollection(segs, colors=segs_colors, alpha=0.5, linewidth=0.5)
+        axis.add_collection(col, autolim=True)
+
+        if self.plot_options['show_marker']:
+            for dr2, dr4, clr in zip(driver2_list, driver4_list, segs_colors):
+                stars, tri = self.create_markers(dr2, dr4, clr, axis.transData)
+                axis.add_collection(stars, autolim=True)
+                axis.add_collection(tri, autolim=True)
+
     def draw_graphics(self, axis, save_lim= False):
         '''рисавание графиков значений вдоль луча'''
         bottom, top = axis.get_ylim()
@@ -251,30 +254,9 @@ class TrajectoryPlot_v2(ttk.Frame):
         axis.clear()
         x_axis = self.plot_options['x_axis']
         y_axis = self.plot_options['y_axis']
-        cut_index = self.plot_options['cut_index']
         axis.set_ylabel(y_axis, fontsize=10)
         axis.set_xlabel(x_axis, fontsize=10)
-        segs = []
-        segs_colors = []
-        driver2_list = []
-        driver4_list = []
-
-        for series in self.get_good_traj():
-            curve, driver2_points, driver4_points= self.divider2(series['traj'].iloc[:cut_index], x_axis, y_axis)
-            segs.append(curve)
-            driver2_list.append(driver2_points)
-            driver4_list.append(driver4_points)                    
-            segs_colors.append(self.theta_color(series['theta']))
-            segs.append(curve) 
-         
-        col = collections.LineCollection(segs, colors=segs_colors, alpha=0.5, linewidth=0.5)
-        axis.add_collection(col, autolim=True)     
-
-        if self.plot_options['show_marker']:
-            for dr2, dr4, clr in zip(driver2_list, driver4_list, segs_colors):
-                stars, tri = self.create_markers(dr2, dr4, clr, axis.transData)
-                axis.add_collection(stars, autolim=True)            
-                axis.add_collection(tri, autolim=True)  
+        self._draw_ray_collection(axis, x_axis, y_axis)
 
         if save_lim:
             axis.set_ylim(bottom, top)
@@ -296,22 +278,6 @@ class TrajectoryPlot_v2(ttk.Frame):
             return mpl.colors.to_rgba('#0000F0',0.1)
 
     
-    def divider(self, ray: pd.DataFrame):
-        curve = np.column_stack([ray['R'], ray['Z']])
-        if self.plot_options['show_marker']:
-            if 'driver' in ray.columns:
-                ray2 = ray[ray['driver'] == 2]
-                ray4 = ray[ray['driver'] == 4]
-                driver4_points = np.column_stack([ray4['R'], ray4['Z']])
-                driver2_points = np.column_stack([ray2['R'], ray2['Z']])
-            else:
-                driver4_points = np.empty([0, 2], dtype=float)
-                driver2_points = curve
-        else:
-            driver4_points = np.empty([0, 2], dtype=float)
-            driver2_points = np.empty([0, 2], dtype=float)
-        return curve, driver2_points, driver4_points
-
     def get_good_traj(self):
         return ( series for series in self.traj_model.traj_series 
                 if self.check_theta_lim(series['theta'])
@@ -371,79 +337,43 @@ class TrajectoryPlot_v2(ttk.Frame):
         if self.show_power_density: 
             self.draw_power_density(axis)
         else:
-            self.draw_trajctory(axis, save_lim)
+            self.draw_trajectory(axis, save_lim)
+
+    def _draw_power_density(self, axis, color_seg_fn):
+        axis.clear()
+        axis.plot(self.plasma_bound['R'], self.plasma_bound['Z'])
+        cut_index = self.plot_options['cut_index']
+
+        for series in self.get_good_traj():
+            segments, colors = color_seg_fn(series['traj'].iloc[:cut_index])
+            col = collections.LineCollection(segments, colors=colors, linewidth=0.5)
+            axis.add_collection(col, autolim=True)
+
+        if self.plot_options['show_grid']:
+            axis.grid(visible= True)
+
+        if self.plot_options['show_axis_labels']:
+            axis.set_xlabel('R [m]')
+            axis.set_ylabel('Z [m]')
+
+        axis.autoscale_view()
 
     def draw_power_density(self, axis):
-        axis.clear()
-        axis.plot(self.plasma_bound['R'], self.plasma_bound['Z'])
-        cut_index = self.plot_options['cut_index']
-
-        for series in self.get_good_traj():
-            segments, colors = self.make_color_seg(series['traj'].iloc[:cut_index])
-            col = collections.LineCollection(segments, colors= colors, linewidth=0.5)
-            axis.add_collection(col, autolim=True)
-
-        if self.plot_options['show_grid']:
-                axis.grid(visible= True)
-
-        if self.plot_options['show_axis_labels']:
-            axis.set_xlabel('R [m]')
-            axis.set_ylabel('Z [m]')
-
-        axis.autoscale_view()
+        self._draw_power_density(axis, self.make_color_seg)
 
     def draw_power_density2(self, axis):
-        axis.clear()
-        axis.plot(self.plasma_bound['R'], self.plasma_bound['Z'])
-        cut_index = self.plot_options['cut_index']
+        self._draw_power_density(axis, self.make_color_seg_P_tot)
 
-        for series in self.get_good_traj():
-            segments, colors = self.make_color_seg_P_tot(series['traj'].iloc[:cut_index])
-            col = collections.LineCollection(segments, colors= colors, linewidth=0.5)
-            axis.add_collection(col, autolim=True)
-
-        if self.plot_options['show_grid']:
-                axis.grid(visible= True)
-
-        if self.plot_options['show_axis_labels']:
-            axis.set_xlabel('R [m]')
-            axis.set_ylabel('Z [m]')
-
-        axis.autoscale_view()
-
-
-    def draw_trajctory(self, axis, save_lim= False):
-        
+    def draw_trajectory(self, axis, save_lim= False):
         bottom, top = axis.get_ylim()
-        left, right = axis.get_xlim()        
+        left, right = axis.get_xlim()
 
         axis.clear()
         axis.plot(self.plasma_bound['R'], self.plasma_bound['Z'])
-
-        cut_index = self.plot_options['cut_index']
-
-        segs = []
-        segs_colors = []
-        driver2_list = []
-        driver4_list = []
-        for series in self.get_good_traj():
-            curve, driver2_points, driver4_points= self.divider(series['traj'].iloc[:cut_index])
-            segs.append(curve)
-            driver2_list.append(driver2_points)
-            driver4_list.append(driver4_points)
-            segs_colors.append(self.theta_color(series['theta']))
-
-        col = collections.LineCollection(segs, colors=segs_colors, alpha=0.5, linewidth=0.5)
-        axis.add_collection(col, autolim=True)
-        
-        if self.plot_options['show_marker']:
-            for dr2, dr4, clr in zip(driver2_list, driver4_list, segs_colors):
-                stars, tri = self.create_markers(dr2, dr4, clr, axis.transData)
-                axis.add_collection(stars, autolim=True)            
-                axis.add_collection(tri, autolim=True)  
+        self._draw_ray_collection(axis, 'R', 'Z')
 
         if self.plot_options['show_grid']:
-                axis.grid(visible= True)
+            axis.grid(visible= True)
 
         if self.plot_options['show_axis_labels']:
             axis.set_xlabel('R [m]')
@@ -451,7 +381,7 @@ class TrajectoryPlot_v2(ttk.Frame):
 
         if save_lim:
             axis.set_ylim(bottom, top)
-            axis.set_xlim(left, right)                      
+            axis.set_xlim(left, right)
         else:
             axis.autoscale_view()
 
