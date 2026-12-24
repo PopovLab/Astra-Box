@@ -1,7 +1,7 @@
 # Дубли классов (косметика/чистка): устранить по очереди
 
-Статус: `[~]` — в работе, делаем по одному пункту за коммит.
-Источник: [`repo-quality-review.md`](repo-quality-review.md), раздел «Наследие
+Статус: `[x]` — все 6 пунктов сделаны (по одному коммиту).
+Источник: [`../repo-quality-review.md`](../repo-quality-review.md), раздел «Наследие
 GUI/models: дубли и крупные файлы».
 
 ## Правило
@@ -103,7 +103,7 @@ GUI/models: дубли и крупные файлы».
   - `class Navigator` в GUI больше нет (остался только доменный
     `workspace/navigator.py`). Проверки — ok.
 
-### 6. `TrajectoryPlotOptionWindows` — `[ ]`
+### 6. `TrajectoryPlotOptionWindows` — `[x]` (сделано)
 
 - `gui/plots/trajectory_plot.py:11` (старый формат) и
   `gui/plots/trajectory_plot_v2.py:26` (новый формат) — окна настроек с
@@ -117,6 +117,13 @@ GUI/models: дубли и крупные файлы».
   - (б) один класс с флагами возможностей (v1/v2);
   - (в) удалить v1-путь, если старый формат траекторий больше не нужен
     (отдельный вопрос к человеку).
+- Сделано (вариант а): общий класс в новом модуле
+  `gui/plots/trajectory_plot_options.py` (`CheckButtun` +
+  `TrajectoryPlotOptionWindows(master, plot_options, checkboxes, ...)`);
+  v1/v2 передают свой список чекбоксов (`CHECKBOXES`), дубли классов
+  удалены, отладочные `print` в обработчиках убраны. Проверки — ok.
+  Решение человека: v1-путь (`trajectory_plot.py`) пока оставляем — оба
+  формата живые (`trajectory_tab_view` выбирает по версии модели).
 
 ## Проверено при создании заметки
 
@@ -127,6 +134,6 @@ GUI/models: дубли и крупные файлы».
 
 ## Связь
 
-- [`repo-quality-review.md`](repo-quality-review.md) — приоритет 4.
-- [`done/cosmetic-refactor-snake-case.md`](done/cosmetic-refactor-snake-case.md) —
+- [`../repo-quality-review.md`](../repo-quality-review.md) — приоритет 4.
+- [`cosmetic-refactor-snake-case.md`](cosmetic-refactor-snake-case.md) —
   откуда взялись дубли (перенос без чистки).

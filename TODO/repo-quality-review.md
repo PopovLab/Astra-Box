@@ -91,8 +91,9 @@
     (`duplicate-classes.md`, п. 5);
   - ~~`TabViewBasic`~~ — устранено: общий класс в `gui/widgets/tab_view_basic.py`
     (см. [`duplicate-classes.md`](duplicate-classes.md), п. 2);
-  - `TrajectoryPlotOptionWindows` — `plots/trajectory_plot.py` и
-    `plots/trajectory_plot_v2.py`;
+  - ~~`TrajectoryPlotOptionWindows`~~ — устранено: общий в
+    `plots/trajectory_plot_options.py`, v1/v2 передают свой список чекбоксов
+    (`duplicate-classes.md`, п. 6);
   - ~~`VerticalNavigationToolbar2Tk`~~ — устранено: живёт в
     `plots/vertical_toolbar.py`, дубль из `spectrum_plot.py` удалён
     (`duplicate-classes.md`, п. 1).
@@ -195,8 +196,9 @@
    дефолтов и глобал `__instance`.
 3. **Дочистить `core-kernel-refactor`:** шаг 3 (отмена + Terminate), шаг 4
    (`_run_test` в тесты, `print` в engine, P6), шаг 5 (P3-опрос очереди).
-4. **Чистка дублей и мёртвого кода:** `ComboBox`, `VerticalNavigationToolbar2Tk`,
-   `Navigator`, `TabViewBasic`; `basic_folder`, `dest`, `ray_tracing.dat`.
+4. **Чистка дублей и мёртвого кода:** дубли классов устранены (6/6, см.
+   [`duplicate-classes.md`](duplicate-classes.md)); остались `basic_folder`,
+   `dest`, `ray_tracing.dat`.
 5. **Постепенно `print` → логгер** (`bare except` уже 0; осталось ~315 `print`
    по метрике обзора — все вхождения `print(` в `src`, число не двигалось с
    v0.3.5+). Конкретные кандидаты: `models/spectrum_model.py:export_to_text`

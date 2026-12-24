@@ -12,113 +12,17 @@ import astra_box.gui.widgets.image_button as image_button
 from astra_box.models.trajectory_model import TrajectoryModel
 
 from astra_box.gui.widgets.slider import Slider
+from astra_box.gui.plots.trajectory_plot_options import TrajectoryPlotOptionWindows
 
-class CheckButtun(tk.Frame):
-    def __init__(self, master, title, value, command):
-        super().__init__(master)
-        self.chkvar = tk.IntVar(name= title, value= value)
-        chkbtn = tk.Checkbutton(self, text= title, variable= self.chkvar, command= command)
-        chkbtn.pack( pady=5, side=tk.LEFT)
-
-    def get(self):
-        return True if self.chkvar.get() == 1 else False
-    
-class TrajectoryPlotOptionWindows():
-    def __init__(self, master, plot_options, on_update_options= None) -> None:
-        self.master = master
-        self.plot_options = plot_options
-        self.on_update_options = on_update_options
-  
- 
-
-    def show(self):
-        win = tk.Toplevel(self.master)
-        win.title("Settings")
-        win.geometry("220x500")
-
-        self.chk_btn_0 = CheckButtun(win, 'show grid', self.plot_options['show_grid'], self.check_clicked)
-        self.chk_btn_0.pack(padx=5, pady=1, fill=tk.X)
-
-        self.chk_btn_1 = CheckButtun(win, 'show marker', self.plot_options['show_marker'], self.check_clicked)
-        self.chk_btn_1.pack(padx=5, pady=1, fill=tk.X)
-
-        self.chk_btn_5 = CheckButtun(win, 'show axis labels', self.plot_options['show_axis_labels'], self.check_clicked)
-        self.chk_btn_5.pack(padx=5, pady=1, fill=tk.X)
-
-        self.chk_btn_2 = CheckButtun(win, 'show graph', self.plot_options['show_graph'], self.check_clicked)
-        self.chk_btn_2.pack(padx=5, pady=1, fill=tk.X)
-
-        self.chk_btn_3 = CheckButtun(win, 'show trajectory', self.plot_options['show_trajectory'], self.check_clicked)
-        self.chk_btn_3.pack(padx=5, pady=1, fill=tk.X)
-
-        self.chk_btn_4 = CheckButtun(win, 'show power density', self.plot_options['show_power_density'], self.check_clicked)
-        self.chk_btn_4.pack(padx=5, pady=1, fill=tk.X)
-
-        self.chk_btn_6 = CheckButtun(win, 'show power density2', self.plot_options['show_power_density2'], self.check_clicked)
-        self.chk_btn_6.pack(padx=5, pady=1, fill=tk.X)        
-
-        frame = tk.Frame(win)
-        frame.pack(padx=5, pady=1, fill=tk.X)
-        tk.Label(frame, text ="x axis" ).pack(pady=5, side=tk.LEFT)
-        self.combo1 = ttk.Combobox(frame, width= 20 )# command=lambda x=self: self.update(x))  
-        self.combo1.bind("<<ComboboxSelected>>", self.combo_selected1)
-        self.combo1['values'] =  self.plot_options['term_list']
-        self.combo1.current(self.plot_options['term_list'].index(self.plot_options['x_axis']))
-        self.combo1.pack(padx=5, pady=5, side=tk.LEFT, fill=tk.X)
-
-        frame = tk.Frame(win)
-        frame.pack(padx=5, pady=1, fill=tk.X)
-        tk.Label(frame, text ="y axis" ).pack(pady=5, side=tk.LEFT, fill=tk.X)
-        self.combo2 = ttk.Combobox(frame, width= 20 )# command=lambda x=self: self.update(x))  
-        self.combo2.bind("<<ComboboxSelected>>", self.combo_selected2)
-        self.combo2['values'] =  self.plot_options['term_list']
-        self.combo2.current(self.plot_options['term_list'].index(self.plot_options['y_axis']))
-        self.combo2.pack(padx=5, pady=5, side=tk.LEFT, fill=tk.X)
-
-        self.cut_index_var = tk.IntVar(value= self.plot_options['cut_index'])
-        self.cut_index_var.trace_add('write', self.update_index)
-        self.hs = tk.Scale(win, 
-                       variable = self.cut_index_var, 
-                       label='Cut index',
-                       orient=tk.HORIZONTAL,
-                       length=200, 
-                       tickinterval = 100,
-                       from_= 1, 
-                       to= self.plot_options['max_index'] )
-        self.hs.pack(padx=5, pady=5, fill=tk.X)
-        win.grab_set()
-        win.focus_set()
-        win.wait_window()
-
-    def check_clicked(self):
-        self.plot_options['show_grid']          = self.chk_btn_0.get() 
-        self.plot_options['show_marker']        = self.chk_btn_1.get() 
-        self.plot_options['show_graph']         = self.chk_btn_2.get() 
-        self.plot_options['show_trajectory']    = self.chk_btn_3.get()
-        self.plot_options['show_power_density'] = self.chk_btn_4.get()
-        self.plot_options['show_power_density2'] = self.chk_btn_6.get()        
-        self.plot_options['show_axis_labels']   = self.chk_btn_5.get()
-                
-        if self.on_update_options:
-            self.on_update_options()
-
-    def combo_selected1(self, *args):
-        print(self.combo1.get())
-        self.plot_options['x_axis'] = self.combo1.get()
-        if self.on_update_options:
-            self.on_update_options()
-
-    def combo_selected2(self, *args):
-        print(self.combo1.get())
-        self.plot_options['y_axis'] = self.combo2.get()
-        if self.on_update_options:
-            self.on_update_options()
-
-    def update_index(self, *args):
-        self.plot_options['cut_index'] = self.cut_index_var.get()
-        print(self.cut_index_var.get())
-        if self.on_update_options:
-            self.on_update_options()
+CHECKBOXES = [
+    ('show_grid', 'show grid'),
+    ('show_marker', 'show marker'),
+    ('show_axis_labels', 'show axis labels'),
+    ('show_graph', 'show graph'),
+    ('show_trajectory', 'show trajectory'),
+    ('show_power_density', 'show power density'),
+    ('show_power_density2', 'show power density2'),
+]
 
 def default_plot_options():
     return { 
@@ -275,7 +179,9 @@ class TrajectoryPlot_v2(ttk.Frame):
                 ax.remove()
 
     def show_option_windows(self):
-        self.option_windows = TrajectoryPlotOptionWindows(self, self.plot_options, self.update_plot_options)
+        self.option_windows = TrajectoryPlotOptionWindows(
+            self, self.plot_options, CHECKBOXES, self.update_plot_options
+        )
         self.option_windows.show()
 
     def update_plot_options(self):

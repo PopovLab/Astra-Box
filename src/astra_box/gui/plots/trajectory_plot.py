@@ -6,88 +6,13 @@ from matplotlib import collections
 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
+from astra_box.gui.plots.trajectory_plot_options import TrajectoryPlotOptionWindows
 import astra_box.gui.widgets.image_button as image_button
 
-class TrajectoryPlotOptionWindows():
-    def __init__(self, master, plot_options, on_update_options= None) -> None:
-        self.master = master
-        self.plot_options = plot_options
-        self.on_update_options = on_update_options
-
-
-    def show(self):
-        win = tk.Toplevel(self.master)
-        win.title("Settings")
-        win.geometry("220x400")
-
-        frame = tk.Frame(win)
-        frame.pack(padx=5, pady=1, fill=tk.X)
-        self.chkvar1 = tk.IntVar(name= 'show marker', value= self.plot_options['show_marker'])
-        chkbtn = tk.Checkbutton(frame, text='show marker', variable= self.chkvar1, command= self.check_clicked )
-        chkbtn.pack( pady=5, side=tk.LEFT)
-
-        frame = tk.Frame(win)
-        frame.pack(padx=5, pady=1, fill=tk.X)
-        self.chkvar2 = tk.IntVar(name= 'show graph', value= self.plot_options['show_graph'])
-        chkbtn = tk.Checkbutton(frame, text='show graph', variable= self.chkvar2, command= self.check_clicked )
-        chkbtn.pack( pady=5, side=tk.LEFT)
-
-        frame = tk.Frame(win)
-        frame.pack(padx=5, pady=1, fill=tk.X)
-        tk.Label(frame, text ="x axis" ).pack(pady=5, side=tk.LEFT)
-        self.combo1 = ttk.Combobox(frame, width= 20 )# command=lambda x=self: self.update(x))  
-        self.combo1.bind("<<ComboboxSelected>>", self.combo_selected1)
-        self.combo1['values'] =  self.plot_options['term_list']
-        self.combo1.current(self.plot_options['term_list'].index(self.plot_options['x_axis']))
-        self.combo1.pack(padx=5, pady=5, side=tk.LEFT, fill=tk.X)
-
-        frame = tk.Frame(win)
-        frame.pack(padx=5, pady=1, fill=tk.X)
-        tk.Label(frame, text ="y axis" ).pack(pady=5, side=tk.LEFT, fill=tk.X)
-        self.combo2 = ttk.Combobox(frame, width= 20 )# command=lambda x=self: self.update(x))  
-        self.combo2.bind("<<ComboboxSelected>>", self.combo_selected2)
-        self.combo2['values'] =  self.plot_options['term_list']
-        self.combo2.current(self.plot_options['term_list'].index(self.plot_options['y_axis']))
-        self.combo2.pack(padx=5, pady=5, side=tk.LEFT, fill=tk.X)
-
-        self.cut_index_var = tk.IntVar(value= self.plot_options['cut_index'])
-        self.cut_index_var.trace_add('write', self.update_index)
-        self.hs = tk.Scale(win, 
-                       variable = self.cut_index_var, 
-                       label='Cut index',
-                       orient=tk.HORIZONTAL,
-                       length=200, 
-                       tickinterval = 100,
-                       from_= 1, 
-                       to= self.plot_options['max_index'] )
-        self.hs.pack(padx=5, pady=5, fill=tk.X)
-        win.grab_set()
-        win.focus_set()
-        win.wait_window()
-
-    def check_clicked(self):
-        self.plot_options['show_marker'] = True if self.chkvar1.get() == 1 else False
-        self.plot_options['show_graph'] = True if self.chkvar2.get() == 1 else False
-        if self.on_update_options:
-            self.on_update_options()
-
-    def combo_selected1(self, *args):
-        print(self.combo1.get())
-        self.plot_options['x_axis'] = self.combo1.get()
-        if self.on_update_options:
-            self.on_update_options()
-
-    def combo_selected2(self, *args):
-        print(self.combo1.get())
-        self.plot_options['y_axis'] = self.combo2.get()
-        if self.on_update_options:
-            self.on_update_options()
-
-    def update_index(self, *args):
-        self.plot_options['cut_index'] = self.cut_index_var.get()
-        print(self.cut_index_var.get())
-        if self.on_update_options:
-            self.on_update_options()
+CHECKBOXES = [
+    ('show_marker', 'show marker'),
+    ('show_graph', 'show graph'),
+]
 
 def default_plot_options():
     return { 
@@ -159,7 +84,9 @@ class TrajectoryPlot(ttk.Frame):
             self.ax2 = None
 
     def show_option_windows(self):
-        self.option_windows = TrajectoryPlotOptionWindows(self, self.plot_options, self.update_plot_options)
+        self.option_windows = TrajectoryPlotOptionWindows(
+            self, self.plot_options, CHECKBOXES, self.update_plot_options
+        )
         self.option_windows.show()
 
     def update_plot_options(self):

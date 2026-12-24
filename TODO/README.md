@@ -24,12 +24,12 @@
 | [`repo-quality-review.md`](repo-quality-review.md) | Обзор качества репозитория: сильные/слабые места, приоритеты | `[ ]` |
 | [`spectrum-export-to-text.md`](spectrum-export-to-text.md) | `SpectrumModel.export_to_text`: нет `return`, двойная конвертация, `res` может быть не определён | `[ ]` |
 | [`zip-guard-race-results.md`](zip-guard-race-results.md) | Валидация results-архива: `RaceModel`/`run/race_zip.py` — единый контракт открытия, убрать bare `except`+`print` | `[ ]` |
-| [`duplicate-classes.md`](duplicate-classes.md) | Дубли классов (6 пар): устранить по очереди (`VerticalNavigationToolbar2Tk`, `TabViewBasic`, `InfoPanel`, `ComboBox`, `Navigator`, `TrajectoryPlotOptionWindows`) | `[~]` |
 
 ### Выполнено (`done/`)
 
 | Файл | Тема | Статус |
 |---|---|---|
+| [`done/duplicate-classes.md`](done/duplicate-classes.md) | Дубли классов (6 пар): `VerticalNavigationToolbar2Tk`, `TabViewBasic`, `InfoPanel`, `ComboBox`/`widgets.py`, `Navigator`, `TrajectoryPlotOptionWindows` | `[x]` |
 | [`done/cosmetic-refactor-snake-case.md`](done/cosmetic-refactor-snake-case.md) | Косметический рефакторинг: snake_case + логичная структура модулей | `[x]` |
 | [`done/headless-run-cli.md`](done/headless-run-cli.md) | Headless-запуск расчёта ASTRA (CLI): `tools/run_task.py`, `AstraJob` headless, таймаут | `[x]` |
 | [`done/window-os-import.md`](done/window-os-import.md) | В `Window.py` не хватало `import os` (исправлено в 0.3.1) | `[x]` |
