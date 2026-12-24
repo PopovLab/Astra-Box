@@ -1,5 +1,47 @@
 # Changelog for Astra-Box
 
+## [0.3.5] - 2026-12-24
+
+### Added
+
+- headless-запуск расчёта из командной строки: `tools/run_task.py`
+  (`--workspace`, `--exp/--equ/--frtc/--spectrum/--profile`, `--name`,
+  `--options`, `--timeout`; недостающие поля берутся из `races/last_task`;
+  коды возврата 0/124/1, лог в stdout и `logs/run_task_<name>.log`)
+- `WSLRunner.run_headless`: запуск `wsl --cd ...` без окна, стриминг
+  stdout/stderr в лог, явное ожидание и return code; опциональный таймаут
+  `timeout -k 10 <secs>` (rc=124 — таймаут, архив собирается с частичными
+  результатами)
+- таймаут расчёта по умолчанию в `data/config.json` — блок
+  `"Run": {"timeout": 600}` (10 минут), `Config.get_run_timeout()`
+- `astra_box/engine/job.py`: `Job` — поток + отмена + очередь сообщений +
+  управление обработчиками loguru
+- headless-тесты: `test_job.py`, `test_kernel.py`, `test_wsl_runner.py`,
+  `test_config.py`, `test_run_task.py`, `test_astra_job.py` (всего 98 тестов)
+
+### Changed
+
+- структура пакетов: `core/` перенесён в `src/astra_box/engine/` (`job.py`,
+  `kernel.py`, `astra_job.py`, `runners/wsl.py`); `AstraBox/` объединён с
+  `astra_box` (`astra_box/models/`, `astra_box/gui/`, доменные модули
+  `Task.py`, `Config.py`, `RaceZip.py`, `History.py`, `Astra.py`);
+  `common/wsl.py` → `common/wsl_discovery.py`; в `pyproject.toml` остался один
+  пакет `src/astra_box`
+- `Kernel` (`engine/kernel.py`) — тонкая GUI-обёртка над `Job`; оркестрация
+  расчёта вынесена в `AstraJob` (`engine/astra_job.py`, без Tk)
+- `run_astra.sh` запускается явно через `bash` (у скрипта нет shebang, под
+  `timeout` он попадал в `/bin/sh` и не находил `source`/`ifort`)
+
+### Fixed
+
+- утечка глобальных обработчиков loguru и перекрёстное загрязнение
+  `logs/kernel_N.log` между запусками: обработчики создаются в `start()`,
+  фильтруются по id и снимаются в `finally`
+- не-ASCII вывод процессов WSL больше не ломает стриминг (utf-8 с
+  `errors="replace"`)
+- убран неиспользуемый импорт `tkinter` из модели спектра — `import`
+  headless-инструментов больше не тянет GUI
+
 ## [0.3.4] - 2026-11-30
 
 ### Changed
