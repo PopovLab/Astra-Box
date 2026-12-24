@@ -57,6 +57,7 @@ class TrajectoryPlot_v2(ttk.Frame):
         self.traj_model = traj_model
         self._series_cache = []
         self._cache_source = None
+        self._redraw_after_id = None
         self.plot_options = default_plot_options()
         self.traj_model.update_theta_interval()
         self.traj_model.update_spectrum_interval()
@@ -128,12 +129,22 @@ class TrajectoryPlot_v2(ttk.Frame):
         self.min_spectrum_index = vals[0]
         self.max_spectrum_index = vals[1]
         #self.label2.config(text = f'Spectrum {self.min_spectrum_index}, {self.max_spectrum_index}')
-        self.update()
+        self._schedule_update()
 
     def update_theta(self, vals):
         self.min_theta = vals[0]
         self.max_theta = vals[1]
         #self.label1.config(text = f'Theta ({self.min_theta}, {self.max_theta}')
+        self._schedule_update()
+
+    def _schedule_update(self, delay_ms: int = 60):
+        """Отложенная перерисовка: схлопывает поток событий движения слайдера."""
+        if self._redraw_after_id is not None:
+            self.after_cancel(self._redraw_after_id)
+        self._redraw_after_id = self.after(delay_ms, self._deferred_update)
+
+    def _deferred_update(self):
+        self._redraw_after_id = None
         self.update()
 
     def init_axis(self):
@@ -440,6 +451,9 @@ class TrajectoryPlot_v2(ttk.Frame):
 
 
     def destroy(self):
+        if self._redraw_after_id is not None:
+            self.after_cancel(self._redraw_after_id)
+            self._redraw_after_id = None
         if self.fig:
             plt.close(self.fig)
         super().destroy()   
