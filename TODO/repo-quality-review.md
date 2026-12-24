@@ -131,7 +131,7 @@
 
 ## Связь
 
-- [`cosmetic-refactor-snake-case.md`](cosmetic-refactor-snake-case.md),
+- [`done/cosmetic-refactor-snake-case.md`](done/cosmetic-refactor-snake-case.md),
 - [`core-kernel-refactor.md`](core-kernel-refactor.md),
 - [`linux-native-runner.md`](linux-native-runner.md),
 - [`astra-knowledge-module.md`](astra-knowledge-module.md),

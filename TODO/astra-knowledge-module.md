@@ -150,7 +150,7 @@ class AstraProfile(BaseModel): ...
 
 ## Связь
 
-- [`cosmetic-refactor-snake-case.md`](cosmetic-refactor-snake-case.md) — шаг 2,
+- [`done/cosmetic-refactor-snake-case.md`](done/cosmetic-refactor-snake-case.md) — шаг 2,
   переименование `Astra.py` → `astra.py`.
 - [`linux-native-runner.md`](linux-native-runner.md) — `AstraProfile.type`
   (`WSL`/`Local`), профили.
