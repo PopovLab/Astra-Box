@@ -16,13 +16,13 @@
 
 | Файл | Тема | Статус |
 |---|---|---|
-| [`main-py-unused-imports.md`](main-py-unused-imports.md) | Неиспользуемые импорты в `main.py` | `[ ]` |
 | [`core-kernel-refactor.md`](core-kernel-refactor.md) | `engine/`: разделить lifecycle и оркестрацию (вариант C) | `[~]` |
 | [`astra-no-display.md`](astra-no-display.md) | Режим ASTRA без X-дисплея (headless-графика) | `[ ]` |
 | [`agent-integration.md`](agent-integration.md) | Агент в Astra-Box: работа с workspace FRTC_v8 (шаг 1 — агент-пригодность) | `[~]` |
 | [`linux-native-runner.md`](linux-native-runner.md) | Astra-Box на Ubuntu без WSL (`LocalRunner`, GUI + CLI) | `[ ]` |
 | [`astra-knowledge-module.md`](astra-knowledge-module.md) | Модуль знания о программе ASTRA (`astra.py`): собрать контракт в одном месте | `[~]` |
 | [`repo-quality-review.md`](repo-quality-review.md) | Обзор качества репозитория: сильные/слабые места, приоритеты | `[ ]` |
+| [`spectrum-export-to-text.md`](spectrum-export-to-text.md) | `SpectrumModel.export_to_text`: нет `return`, двойная конвертация, `res` может быть не определён | `[ ]` |
 
 ### Выполнено (`done/`)
 
@@ -31,6 +31,7 @@
 | [`done/cosmetic-refactor-snake-case.md`](done/cosmetic-refactor-snake-case.md) | Косметический рефакторинг: snake_case + логичная структура модулей | `[x]` |
 | [`done/headless-run-cli.md`](done/headless-run-cli.md) | Headless-запуск расчёта ASTRA (CLI): `tools/run_task.py`, `AstraJob` headless, таймаут | `[x]` |
 | [`done/window-os-import.md`](done/window-os-import.md) | В `Window.py` не хватало `import os` (исправлено в 0.3.1) | `[x]` |
+| [`done/main-py-unused-imports.md`](done/main-py-unused-imports.md) | Неиспользуемые импорты в `main.py` (удалены ruff-чисткой) | `[x]` |
 | [`done/model-factory-workspace-api.md`](done/model-factory-workspace-api.md) | `ModelFactory` вызывал несуществующие функции модуля `WorkSpace` (живые вызовы → `nav.*`) | `[x]` |
 | [`done/spectrum-v1-location-path.md`](done/spectrum-v1-location-path.md) | `_v1`-модули ссылались на удалённую `WorkSpace.get_location_path()` (`_v1` не поддерживаем) | `[x]` |
 | [`done/legacy-duplicate-modules.md`](done/legacy-duplicate-modules.md) | Мёртвые дубли `AstraBox/Kernel.py`, `AstraBox/WSL.py` (удалены в фазе 5) | `[x]` |
