@@ -1,8 +1,8 @@
 import tkinter as tk
 
-import AstraBox.App as App
-import AstraBox.Window as Window
-import AstraBox.History as History
+import astra_box.gui.App as App
+import astra_box.gui.Window as Window
+import astra_box.History as History
 
 if __name__ == '__main__':
     app = App.App()

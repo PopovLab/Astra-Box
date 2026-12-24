@@ -53,7 +53,7 @@ uv run python main.py   # run.bat
 ```
 
 `uv sync` ставит проект editable (`[tool.hatch.build.targets.wheel] packages =
-["AstraBox", "src/astra_box"]` в `pyproject.toml`), поэтому
+["src/astra_box"]` в `pyproject.toml`), поэтому
 `import astra_box` работает без `sys.path`-хака.
 
 ### Ограничения среды
@@ -70,7 +70,7 @@ uv run python main.py   # run.bat
 
 ```powershell
 # 1. Синтаксис/байткод всех модулей
-.\.venv\Scripts\python.exe -m compileall -q AstraBox src tools main.py
+.\.venv\Scripts\python.exe -m compileall -q src tools main.py
 
 # 2. Headless smoke-тест (импорт всех модулей + базовая доменная логика)
 .\.venv\Scripts\python.exe tools\smoke_test.py
@@ -80,35 +80,38 @@ uv run python main.py   # run.bat
 ```
 
 `tools/smoke_test.py` и `tests/` не требуют GUI, WSL и ASTRA. Если добавил новый
-модуль — он подхватится smoke-тестом автоматически (обход пакетов `AstraBox` и `core`).
+модуль — он подхватится smoke-тестом автоматически (обход пакета `astra_box`).
 
 ## Карта кода
 
 ```
 main.py                     точка входа: App.App().mainloop()
-AstraBox/
-├── App.py                  tk.Tk (скрытый) + создание окна Window
-├── Window.py               главное окно (Toplevel), меню, роутинг страниц
-├── Task.py                 pydantic-модель задания (единица запуска)
-├── RaceZip.py              сборка race_data.zip из моделей workspace
+src/astra_box/              единый пакет проекта
+├── Astra.py                data_folder — папки результатов ASTRA
 ├── Config.py               data/config.json — профили ASTRA
 ├── History.py              data/history.json — недавние workspace
-├── Models/                 pydantic-модели файлов и результатов
-├── Pages/                  страницы рабочей зоны (по типу модели)
-├── Views/                  вьюхи/панели внутри страниц
-├── RaceTab/                вкладки результатов расчёта (траектории, спектры…)
-├── ToolBox/                графики matplotlib
-└── Dialogs/                диалоги настроек
-src/astra_box/              новый слой: workspace + common + engine
+├── RaceZip.py              сборка race_data.zip из моделей workspace
+├── Task.py                 pydantic-модель задания (единица запуска)
+├── models/                 pydantic-модели файлов и результатов
 ├── navigator.py            Navigator / LayerNavigator — только пути и ФС
 ├── workspace_layers.py     типизированные слои + фасад WorkspaceNavigator
 ├── workspace_compat.py     WorkspaceAdapter — адаптер старого API WorkSpace
 ├── common/                 fsprobe / shell / wsl_discovery (порт из Wave2D)
-└── engine/                 движок исполнения задач
-    ├── job.py              Job: поток + отмена + очередь + обработчики loguru
-    ├── kernel.py           Kernel — GUI-обёртка над Job для запуска ASTRA
-    ├── astra_job.py        AstraJob — оркестрация расчёта ASTRA (без Tk)
-    └── runners/wsl.py      WSLRunner (put/get/exec/check + run_headless)
+├── engine/                 движок исполнения задач
+│   ├── job.py              Job: поток + отмена + очередь + обработчики loguru
+│   ├── kernel.py           Kernel — GUI-обёртка над Job для запуска ASTRA
+│   ├── astra_job.py        AstraJob — оркестрация расчёта ASTRA (без Tk)
+│   └── runners/wsl.py      WSLRunner (put/get/exec/check + run_headless)
+└── gui/                    GUI-слой (Tkinter)
+    ├── App.py              tk.Tk (скрытый) + создание окна Window
+    ├── Window.py           главное окно (Toplevel), меню, роутинг страниц
+    ├── UIElement.py        базовые UI-элементы
+    ├── Widgets.py          виджеты (StringBox и т.п.)
+    ├── Pages/              страницы рабочей зоны (по типу модели)
+    ├── Views/              вьюхи/панели внутри страниц
+    ├── RaceTab/            вкладки результатов расчёта (траектории, спектры…)
+    ├── ToolBox/            графики matplotlib
+    └── Dialogs/            диалоги настроек
 script/                     bash-скрипты для запуска ASTRA внутри WSL
 tests/                      headless pytest (доменные тесты)
 tools/smoke_test.py         headless smoke-тест
@@ -155,14 +158,14 @@ docs/                       документация (README.md — описан
 | `races` | `RaceModel` | `.zip` (результаты) |
 | `spectrum_data`, `tmp`, `doc` | — | служебные |
 
-**Task** (`AstraBox/Task.py`, pydantic) — единица запуска:
+**Task** (`astra_box/Task.py`, pydantic) — единица запуска:
 `name`, `title`, `exp`, `equ`, `frtc?`, `spectrum?`, `astra_profile`.
 Сохраняется в `races/last_task`, дублируется в `task.json` внутри архива.
 
 **Профили ASTRA** — `data/config.json` (`Config.get_astra_profile`),
-дефолты — `AstraBox/Models/AstraProfiles.py`.
+дефолты — `astra_box/models/AstraProfiles.py`.
 
-**История** — `data/history.json` (`AstraBox/History.py`).
+**История** — `data/history.json` (`astra_box/History.py`).
 
 ## Поток запуска расчёта
 
@@ -181,14 +184,14 @@ docs/                       документация (README.md — описан
 ## Конвенции кода
 
 - **Модели** — pydantic `BaseModel`; соглашения: `from_file`, `get_dump`/`get_text`,
-  `export_to_nml`, `model_dump_json`. Смотри соседние модели в `AstraBox/Models/`.
+  `export_to_nml`, `model_dump_json`. Смотри соседние модели в `astra_box/models/`.
 - **Ошибки/пути** — библиотека `returns` (`Result`/`Success`/`Failure`),
   проверка через `returns.pipeline.is_successful`. Не бросай исключения там,
   где соседний код возвращает `Result`.
 - **Логирование** — `loguru` (в `astra_box/engine/`). Легаси на `logging` удалён
   в фазе 5.
-- **Импорты** — абсолютные: `AstraBox.*`, `astra_box.*` (пакет `astra_box` лежит
-  в `src/` и ставится editable). `AstraBox/__init__.py` не нужен (уже пустой).
+- **Импорты** — абсолютные: `astra_box.*` (пакет `astra_box` лежит в `src/` и
+  ставится editable).
 - **UI** — Tkinter/ttk. Страница — во `Pages/`, вьюха — во `Views/`,
   график matplotlib — в `ToolBox/`. Регистрация типа модели → страница —
   `Window.py: show_FolderItem` (match по `model_kind`).

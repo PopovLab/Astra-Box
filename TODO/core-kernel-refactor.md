@@ -97,12 +97,12 @@ GUI-контракт (`message_queue`, `__DONE__`, `is_running`, `kernel_id`) в
 
 ## DoD
 
-- `compileall -q AstraBox core src main.py` → 0;
+- `compileall -q src tools main.py` → 0;
 - `pytest tests` — зелёные (`tools/smoke_test.py` → `ALL OK`);
 - headless-тест: два последовательных job → число обработчиков loguru не растёт,
   логи не пересекаются;
 - нет `match kwargs` и `print(` в `engine/kernel.py`;
-- `grep -rn "AstraBox\.WorkSpace\|AstraBox.Kernel" core` — пусто;
+- `grep -rn "WorkSpace\|AstraBox" src` — пусто;
 - **вручную**: `uv run python main.py` → запуск расчёта, отмена, повторный запуск.
 
 ## Риски

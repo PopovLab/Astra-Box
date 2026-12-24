@@ -1,7 +1,7 @@
 # kernel.py
 """``Kernel`` — GUI-совместимый запуск расчёта ASTRA поверх ``astra_box/engine/job.py``.
 
-Сохраняет контракт для ``AstraBox/Pages/RunAstraPage.py``: ``Kernel()``,
+Сохраняет контракт для ``astra_box/gui/Pages/RunAstraPage.py``: ``Kernel()``,
 ``kernel_id``, ``is_running``, ``message_queue``, ``start(work_space=...,
 task=..., options=...)``, ``stop()``. Lifecycle и логи — в ``Job``,
 оркестрация расчёта — в ``engine/astra_job.py`` (``AstraJob``).
@@ -9,7 +9,7 @@ task=..., options=...)``, ``stop()``. Lifecycle и логи — в ``Job``,
 
 import time
 
-from AstraBox.Task import Task
+from astra_box.Task import Task
 from astra_box.engine.astra_job import AstraJob
 from astra_box.engine.job import Job
 from astra_box.workspace_compat import WorkspaceAdapter

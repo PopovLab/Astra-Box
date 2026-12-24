@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from returns.pipeline import is_successful
 
-from AstraBox.Models.ExpModel import ExpModel
-from AstraBox.Models.FRTCModel import FRTCModel
-from AstraBox.Models.SpectrumModel_v2 import SpectrumModel
-from AstraBox.Task import Task
+from astra_box.models.ExpModel import ExpModel
+from astra_box.models.FRTCModel import FRTCModel
+from astra_box.models.SpectrumModel_v2 import SpectrumModel
+from astra_box.Task import Task
 from astra_box.navigator import LayerNavigator, RacesNavigator
 from astra_box.workspace_layers import (
     ExpLayer,

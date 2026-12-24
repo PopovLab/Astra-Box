@@ -13,14 +13,14 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
 ## Что уже портабельно (проверено по коду)
 
 - `src/astra_box/` (Navigator, слои, `WorkspaceAdapter`, storage) — чистый Python/`pathlib`.
-- `AstraBox/Models/*` (pydantic), `Task`, `RaceZip` — чистый Python.
+- `astra_box/models/*` (pydantic), `Task`, `RaceZip` — чистый Python.
 - `astra_box/engine/job.py` (поток, `queue`, `loguru`), `engine/astra_job.py` — платформонезависимы
   (знают только интерфейс раннера).
 - `tools/run_task.py` — argparse + `Config` + `loguru`.
 - GUI Tkinter + matplotlib (`TkAgg`) — кроссплатформенно (системно нужны
   `python3-tk`, X11/Wayland; `xdg-utils`).
 - `script/run_astra.sh` — Linux-скрипт (Linux oneAPI `setvars.sh`), на Ubuntu родной.
-- `AstraBox/Config.py` профили — `home`/`profile` уже Linux-пути.
+- `astra_box/Config.py` профили — `home`/`profile` уже Linux-пути.
 - `astra_box/common/shell.py`, `fsprobe` — кроссплатформенные (`xdg-open`).
 - `astra_box/common/wsl_discovery.py` — сам отключается при `os.name != "nt"`.
 
@@ -34,8 +34,8 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
    - `start_exec` — `start wsl ...` (команда `cmd.exe`, новое консольное окно);
    - `check_dir` — `wsl bash <dir>` (код 126 = «это каталог»).
 2. **Мелочи GUI:**
-   - `AstraBox/Pages/RunAstraPage.py:76` — `os.system(f'start notepad ...')`;
-   - `AstraBox/Window.py:136,140` — `os.system(f'start {help_path}/')`,
+   - `astra_box/gui/Pages/RunAstraPage.py:76` — `os.system(f'start notepad ...')`;
+   - `astra_box/gui/Window.py:136,140` — `os.system(f'start {help_path}/')`,
      `os.startfile(url)`;
    - `AstraProfiles.py`/`Config.py`/`Astra.py` — поле `dest` с UNC-путями
      (в коде не используется — артефакт WSL).
@@ -59,7 +59,7 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
     в GUI-лог через `run_headless`, а обрыв делать kill'ом группы процессов
     (окно консоли тогда не нужно вообще).
 
-**Выбор бэкенда:** в `AstraProfile` (`AstraBox/Astra.py`) уже есть поле `type`
+**Выбор бэкенда:** в `AstraProfile` (`astra_box/Astra.py`) уже есть поле `type`
 (default `'WSL'`), сейчас не используется. План: `type: "Local"` для
 Ubuntu-профиля (`home: /home/<user>/ASTRA-6`, `profile: a4`, `dest` не нужен);
 фабрика `create_runner(log, astra_profile)` выбирает класс по `type`

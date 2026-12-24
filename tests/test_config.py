@@ -1,6 +1,6 @@
-"""Headless-тесты ``AstraBox/Config.py``: таймаут расчёта из config.json."""
+"""Headless-тесты ``astra_box/Config.py``: таймаут расчёта из config.json."""
 
-from AstraBox import Config
+from astra_box import Config
 
 
 def test_run_timeout_from_config(monkeypatch):

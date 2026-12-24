@@ -131,4 +131,3 @@ class RacesNavigator(LayerNavigator):
     def last_task_path(self) -> Path:
         """Файл последнего задания: ``<races>/last_task``."""
         return self.path("last_task")
-

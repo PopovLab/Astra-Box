@@ -7,7 +7,7 @@ import asyncio
 import platform
 import shutil
 
-from AstraBox import Astra
+from astra_box import Astra
 
 # replacement strings
 WINDOWS_LINE_ENDING = b'\r\n'

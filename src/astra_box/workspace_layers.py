@@ -27,13 +27,13 @@ from typing import Any, Iterator
 
 from returns.result import Failure, Result, Success
 
-from AstraBox.Models.EquModel import EquModel
-from AstraBox.Models.ExpModel import ExpModel
-from AstraBox.Models.FRTCModel import FRTCModel
-from AstraBox.Models.RaceModel import RaceModel
-from AstraBox.Models.SbrModel import SbrModel
-from AstraBox.Models.SpectrumModel_v2 import SpectrumModel
-from AstraBox.Task import Task
+from astra_box.models.EquModel import EquModel
+from astra_box.models.ExpModel import ExpModel
+from astra_box.models.FRTCModel import FRTCModel
+from astra_box.models.RaceModel import RaceModel
+from astra_box.models.SbrModel import SbrModel
+from astra_box.models.SpectrumModel_v2 import SpectrumModel
+from astra_box.Task import Task
 
 from .navigator import LayerNavigator, RacesNavigator
 

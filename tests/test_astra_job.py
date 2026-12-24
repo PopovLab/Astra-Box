@@ -9,7 +9,7 @@ from pathlib import Path
 
 from returns.result import Failure, Success
 
-from AstraBox.Task import Task
+from astra_box.Task import Task
 from astra_box.workspace_compat import WorkspaceAdapter
 from astra_box.workspace_layers import WorkspaceNavigator
 from astra_box.engine import astra_job

@@ -5,8 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from AstraBox import Config
-from AstraBox.Task import Task
+from astra_box import Config
+from astra_box.Task import Task
 from astra_box.workspace_compat import WorkspaceAdapter
 from astra_box.workspace_layers import WorkspaceNavigator
 from tools import run_task

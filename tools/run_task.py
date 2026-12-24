@@ -25,8 +25,8 @@ from pathlib import Path
 
 from loguru import logger
 
-from AstraBox import Config
-from AstraBox.Task import Task
+from astra_box import Config
+from astra_box.Task import Task
 from astra_box.workspace_compat import WorkspaceAdapter
 from astra_box.workspace_layers import WorkspaceNavigator
 from astra_box.engine.astra_job import TIMEOUT_RC, AstraJob

@@ -8,8 +8,8 @@ from pathlib import Path
 
 from returns.pipeline import is_successful
 
-from AstraBox.Models.FRTCModel import FRTCModel
-from AstraBox.Task import Task
+from astra_box.models.FRTCModel import FRTCModel
+from astra_box.Task import Task
 from astra_box.workspace_compat import (
     FolderAdapter,
     FolderItemAdapter,

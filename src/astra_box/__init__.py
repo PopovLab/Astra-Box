@@ -1,6 +1,10 @@
-"""Новый пакет Astra-Box (рефакторинг).
+"""Пакет Astra-Box: workspace, инфраструктура, движок исполнения и GUI.
 
-Заводится параллельно со старым ``AstraBox/`` (см. ``TODO/done/src-astra-box-navigator.md``).
-Здесь: слой workspace (``navigator``/``workspace_layers``/``workspace_compat``),
-общая инфраструктура (``common``) и движок исполнения (``engine``).
+Структура:
+* ``navigator`` / ``workspace_layers`` / ``workspace_compat`` — слой workspace;
+* ``Astra``/``Config``/``History``/``RaceZip``/``Task``/``models`` — доменные
+  модели и форматы;
+* ``common`` — общая инфраструктура (fsprobe/shell/wsl_discovery);
+* ``engine`` — движок исполнения задач (Job, AstraJob, Kernel, раннеры);
+* ``gui`` — GUI-слой (Tkinter).
 """

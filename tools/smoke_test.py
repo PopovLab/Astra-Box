@@ -38,7 +38,7 @@ def import_package_tree(package_name: str) -> None:
 
 
 def task_roundtrip_check() -> None:
-    from AstraBox.Task import Task
+    from astra_box.Task import Task
 
     t = Task(exp="a.exp", equ="b.equ", title="smoke")
     t2 = Task.load(t.dump())
@@ -48,7 +48,7 @@ def task_roundtrip_check() -> None:
 
 
 def config_check() -> None:
-    import AstraBox.Config as Config
+    import astra_box.Config as Config
 
     cfg = Config.get()
     assert "Astra Profiles" in cfg, "no 'Astra Profiles' section"
@@ -85,7 +85,6 @@ def adapter_check() -> None:
 
 def main() -> int:
     print("[1/5] imports")
-    check("import AstraBox.*", lambda: import_package_tree("AstraBox"))
     check("import astra_box.*", lambda: import_package_tree("astra_box"))
 
     print("[2/5] navigator + adapter")
