@@ -7,7 +7,7 @@ import asyncio
 import platform
 import shutil
 
-from astra_box import Astra
+from astra_box import astra
 
 # replacement strings
 WINDOWS_LINE_ENDING = b'\r\n'
@@ -182,7 +182,7 @@ class WSLRunner():
         asyncio.run(progress_run(ps_cmd, self.log))
 
     def clear_work_folders(self, astra_home, astra_user):
-        for key, folder in Astra.data_folder.items():
+        for key, folder in astra.data_folder.items():
             clear_cmd = f'rm -f {astra_user}/{folder}' + '{v*,*.*}'
             self.exec(astra_home, clear_cmd)
         clear_cmd = f'rm -f {astra_user}/' + '*.mod'

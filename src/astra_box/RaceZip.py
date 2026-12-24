@@ -4,7 +4,7 @@ import zipfile
 from returns.pipeline import is_successful
 from returns.result import Failure
 
-from astra_box import Astra
+from astra_box import astra
 from astra_box.Task import Task
 from astra_box.workspace.compat import WorkspaceAdapter
 
@@ -52,7 +52,7 @@ def create_race_zip(work_space: WorkspaceAdapter, task: Task):
 
         
 def make_folders(zip: ZipFile):
-    for key, folder in Astra.data_folder.items():
+    for key, folder in astra.data_folder.items():
         zip.mkdir(folder)
 
 def model_dump_to_zip(zip, model, file_name):

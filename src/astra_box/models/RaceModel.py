@@ -20,7 +20,7 @@ from astra_box.Task import Task, TaskList
 from astra_box.models.RootModel import RootModel
 import astra_box.models.RadialData as RadialData
 import astra_box.models.DataSeries as DataSeries
-import astra_box.Astra as Astra
+import astra_box.astra as astra
 
 class RaceModel(RootModel):
 
@@ -177,13 +177,13 @@ class RaceModel(RootModel):
         return True if len(list)>0 else False
 
     def check_v2_file(self, folder_name):
-        folder = Astra.data_folder[folder_name]
+        folder = astra.data_folder[folder_name]
         with zipfile.ZipFile(self.race_zip_file) as zip:
             p = zipfile.Path(zip, folder + 'v2')
             return p.exists()
 
     def get_data_files(self, folder_name):
-        folder = Astra.data_folder[folder_name]
+        folder = astra.data_folder[folder_name]
         with zipfile.ZipFile(self.race_zip_file) as zip:
             p = zipfile.Path(zip, folder)
             list = [folder + x.name for x in p.iterdir() if x.is_file() and x.suffix == '.dat']
@@ -191,7 +191,7 @@ class RaceModel(RootModel):
         return list
     
     def read_maxwell_data(self, folder_name):
-        p = pathlib.Path(Astra.data_folder[folder_name])
+        p = pathlib.Path(astra.data_folder[folder_name])
         print(p.suffix)
         print(p.stem)
         if p.suffix != '.bin': return
@@ -200,12 +200,12 @@ class RaceModel(RootModel):
     def equilibrium_files_manager(self):
         """Get the equilibrium files manager."""
         if self._equilibrium_files_manager is None:
-            folder = self.task_suffix(Astra.data_folder['EQUILIBRIUM'])
+            folder = self.task_suffix(astra.data_folder['EQUILIBRIUM'])
             self._equilibrium_files_manager= TimestampFilesManager(self.race_zip_file, folder)
         return self._equilibrium_files_manager
     
     def get_file_list(self, folder_name):
-        folder = self.task_suffix(Astra.data_folder[folder_name])
+        folder = self.task_suffix(astra.data_folder[folder_name])
         length = len(folder)
         with zipfile.ZipFile(self.race_zip_file) as zip:
             list =  [ z.filename for z in zip.filelist if (z.filename.startswith(folder)  and len(z.filename)>length+1 )]

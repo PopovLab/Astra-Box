@@ -7,6 +7,8 @@
 - слой workspace выделен в подпакет `astra_box.workspace`: `navigator.py`,
   `layers.py` (было `workspace_layers.py`), `compat.py` (было
   `workspace_compat.py`) — шаг 1 косметического рефакторинга (snake_case)
+- `Astra.py` → `astra.py` — модуль знания о программе ASTRA (`data_folder`,
+  профили); импорты `astra.data_folder` в `RaceModel`, `RaceZip`, `WSLRunner`
 
 ## [0.3.5] - 2026-12-24
 

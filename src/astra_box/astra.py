@@ -1,3 +1,10 @@
+"""Знание о программе ASTRA (фортрановский бинарник, который мы запускаем).
+
+Раскладка результатов (``data_folder``), профили установки (``AstraProfile``,
+``ProfileList``) и прочие её константы. Импортируется из ``models``, ``engine``
+и ``RaceZip``.
+"""
+
 from pydantic import BaseModel, Field
 
 basic_folder = {

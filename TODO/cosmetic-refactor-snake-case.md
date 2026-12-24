@@ -21,12 +21,17 @@
 - [x] **Шаг 1: `workspace/` подпакет** — `navigator.py`, `layers.py` (было
   `workspace_layers.py`), `compat.py` (было `workspace_compat.py`); импорты
   `astra_box.workspace.*`; логика не менялась.
-- [ ] Шаг 2: `models/` → snake_case (16 файлов).
-- [ ] Шаг 3: корневые доменные модули (`Astra.py`→`astra.py`, `Config.py`→`config.py`,
+- [x] **Шаг 2: `Astra.py` → `astra.py`** — «модуль, который знает всё о программе
+  ASTRA»: остаётся в корне пакета, `data_folder` + модели профилей
+  (`AstraProfile`/`ProfileList`); мёртвый код (`basic_folder` и т.п.) пока
+  не удаляем (решение человека). Импорты `astra.data_folder` в `RaceModel`,
+  `RaceZip`, `WSLRunner`.
+- [ ] Шаг 3: остальные корневые доменные модули (`Config.py`→`config.py`,
   `History.py`→`history.py`, `RaceZip.py`→`race_zip.py`, `Task.py`→`task.py`).
-- [ ] Шаг 4: `gui/` — `app.py`, `window.py`, `widgets/`, `pages/`, `views/`,
+- [ ] Шаг 4: `models/` → snake_case (16 файлов).
+- [ ] Шаг 5: `gui/` — `app.py`, `window.py`, `widgets/`, `pages/`, `views/`,
   `plots/`, `results/`, `dialogs/`.
-- [ ] Шаг 5: финальная проверка (тесты, smoke, ручной GUI-прогон, доки).
+- [ ] Шаг 6: финальная проверка (тесты, smoke, ручной GUI-прогон, доки).
 
 ## Принципы
 
@@ -46,7 +51,7 @@
 ```text
 src/astra_box/
 ├── __init__.py
-├── astra.py                 ← Astra.py      (data_folder: папки результатов ASTRA)
+├── astra.py                 ← Astra.py      (знание о программе ASTRA: data_folder, профили)
 ├── config.py                ← Config.py     (профили ASTRA, Run.timeout)
 ├── history.py               ← History.py
 ├── task.py                  ← Task.py       (Task, TaskList)
@@ -163,8 +168,8 @@ src/astra_box/
 2. **`workspace/` подпакет** (navigator/layers/compat) — делать? Или оставить
    три файла в корне пакета?
 3. **Топ-модули** (`astra.py`, `config.py`, `history.py`, `task.py`,
-   `race_zip.py`) — оставить в корне пакета? (`astra.py` — 40 строк констант
-   `data_folder`, можно убрать в `models/folders.py` или `engine/`.)
+   `race_zip.py`) — решено: оставить в корне пакета; `astra.py` — «знание о
+   программе ASTRA» (не только папки).
 4. **Имена**: `results/` (бывший `RaceTab`) и `plots/` (бывший `ToolBox`) —
    ок? Или `race_tabs/` / `toolbox/`?
 5. **`SpectrumModel_v2.py` → `spectrum_model.py`** — согласен?

@@ -37,7 +37,7 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
    - `astra_box/gui/Pages/RunAstraPage.py:76` — `os.system(f'start notepad ...')`;
    - `astra_box/gui/Window.py:136,140` — `os.system(f'start {help_path}/')`,
      `os.startfile(url)`;
-   - `AstraProfiles.py`/`Config.py`/`Astra.py` — поле `dest` с UNC-путями
+   - `AstraProfiles.py`/`Config.py`/`astra.py` — поле `dest` с UNC-путями
      (в коде не используется — артефакт WSL).
 
 ## Целевая архитектура
@@ -59,7 +59,7 @@ GUI (Tkinter) и headless-CLI (`tools/run_task.py`).
     в GUI-лог через `run_headless`, а обрыв делать kill'ом группы процессов
     (окно консоли тогда не нужно вообще).
 
-**Выбор бэкенда:** в `AstraProfile` (`astra_box/Astra.py`) уже есть поле `type`
+**Выбор бэкенда:** в `AstraProfile` (`astra_box/astra.py`) уже есть поле `type`
 (default `'WSL'`), сейчас не используется. План: `type: "Local"` для
 Ubuntu-профиля (`home: /home/<user>/ASTRA-6`, `profile: a4`, `dest` не нужен);
 фабрика `create_runner(log, astra_profile)` выбирает класс по `type`
