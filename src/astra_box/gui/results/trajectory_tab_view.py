@@ -21,6 +21,8 @@ class TrajectoryView_v2(tk.Frame):
     def __init__(self, master, traj_model: TrajectoryModel) ->None:
         super().__init__(master)  
         self.traj_model = traj_model
+        self._selecting = False
+        self._pending_index = None
         self.traj_model.select_series(0)
 
         plasma_bound = self.traj_model.race_model.read_plasma_bound()
@@ -36,13 +38,23 @@ class TrajectoryView_v2(tk.Frame):
 
     def select_moment(self, index):
         print(index)
-        self.time_stamp = path_to_time(self.traj_model.trajectory_series_list[index])
+        if self._selecting:
+            self._pending_index = index
+            return
+        self._selecting = True
         self.plot.show_loading()
         try:
-            self.traj_model.select_series(index)
-            self.plot.update()
+            while True:
+                self._pending_index = None
+                self.time_stamp = path_to_time(self.traj_model.trajectory_series_list[index])
+                self.traj_model.select_series(index)
+                self.plot.update()
+                if self._pending_index is None:
+                    break
+                index = self._pending_index
         finally:
             self.plot.hide_loading()
+            self._selecting = False
         #traj_series['time'] = time_stamp
         #print_traj_series(self.traj_model.traj_series, self.time_stamp)
         

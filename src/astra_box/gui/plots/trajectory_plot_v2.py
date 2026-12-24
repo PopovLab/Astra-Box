@@ -192,6 +192,9 @@ class TrajectoryPlot_v2(ttk.Frame):
         self.loading_label.place(relx=0.5, rely=0.5, anchor='center')
         self.loading_label.lift()
         self.update_idletasks()
+        # Принудительная перерисовка окна до блокирующего чтения.
+        # (self.update() переопределён ниже в этом классе — зовём Tcl напрямую.)
+        self.tk.call('update')
 
     def hide_loading(self):
         self.loading_label.place_forget()
