@@ -1,7 +1,7 @@
 import tkinter as tk
 import tkinter.ttk as ttk
 
-from astra_box import paths
+from astra_box.appdata import paths
 
 IMAGE_DIR = paths.images_dir()
  

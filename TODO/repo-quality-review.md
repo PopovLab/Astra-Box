@@ -74,7 +74,7 @@
 
 ### 3. ~~Конфиг и пути зависят от cwd~~ (пути исправлены); дубли дефолтов
 
-- Сделано: `astra_box/paths.py` (`repo_root()`, `data_dir()`, `images_dir()`;
+- Сделано: `astra_box/appdata/paths.py` (`repo_root()`, `data_dir()`, `images_dir()`;
   env-override `ASTRA_BOX_DATA_DIR`) — `config.py`, `history.py`, `geo.ini`
   (`window.py`), `Images` (`image_button.py`), `pyproject.toml` (`get_version`)
   больше не зависят от cwd; chdir-хак из `run_task.py` удалён.

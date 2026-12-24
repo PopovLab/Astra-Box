@@ -11,8 +11,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-# src/astra_box/paths.py -> src/astra_box -> src -> корень репозитория
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+# src/astra_box/appdata/paths.py -> appdata -> astra_box -> src -> корень репозитория
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def repo_root() -> Path:

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from astra_box import paths
+from astra_box.appdata import paths
 
 def __history_path() -> Path:
     return paths.data_dir() / 'history.json'

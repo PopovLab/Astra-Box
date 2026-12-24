@@ -5,7 +5,7 @@ import tomllib
 from tkinter import filedialog
 from tkinter import messagebox
 
-from astra_box import history, paths
+from astra_box.appdata import history, paths
 from astra_box.gui.pages.frtc_page import FRTCPage
 from astra_box.gui.pages.spectrum_page import SpectrumPage
 import astra_box.gui.widgets.rack_frame as rack_frame

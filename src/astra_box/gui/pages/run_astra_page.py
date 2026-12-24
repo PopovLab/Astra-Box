@@ -10,7 +10,7 @@ from astra_box.gui.widgets.header_panel import HeaderPanel
 from astra_box.gui.widgets.log_console import LogConsole
 import astra_box.models.astra_profiles
 from astra_box import astra
-import astra_box.config as config
+from astra_box.appdata import config
 from astra_box.gui.widgets.combo_box import ComboBox
 
 import astra_box.gui.widgets.image_button as image_button

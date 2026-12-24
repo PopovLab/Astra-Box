@@ -4,7 +4,7 @@ import tkinter.messagebox as messagebox
 from tkinter import filedialog
 
 from astra_box.gui.window import Windows
-import astra_box.history as history
+from astra_box.appdata import history
 from astra_box.workspace.compat import WorkspaceAdapter
 from astra_box.workspace.layers import WorkspaceNavigator
 

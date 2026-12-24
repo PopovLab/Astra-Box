@@ -24,7 +24,8 @@ from pathlib import Path
 
 from loguru import logger
 
-from astra_box import astra, config
+from astra_box import astra
+from astra_box.appdata import config
 from astra_box.task import Task
 from astra_box.workspace.compat import WorkspaceAdapter
 from astra_box.workspace.layers import WorkspaceNavigator

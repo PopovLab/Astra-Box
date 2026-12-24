@@ -93,9 +93,10 @@ uv run python main.py   # run.bat
 main.py                     точка входа: App.App().mainloop()
 src/astra_box/              единый пакет проекта
 ├── astra.py                знание о программе ASTRA: раскладка результатов/входов, запуск, платформа, имена обмена, профили
-├── config.py               data/config.json — профили ASTRA
-├── paths.py                пути проекта (repo_root/data_dir/images_dir), не зависят от cwd
-├── history.py              data/history.json — недавние workspace
+├── appdata/                пользовательские данные и настройки (без GUI и доменных моделей)
+│   ├── paths.py            пути проекта (repo_root/data_dir/images_dir), не зависят от cwd
+│   ├── config.py           data/config.json — профили ASTRA, таймаут
+│   └── history.py          data/history.json — недавние workspace
 ├── race_zip.py             сборка race_data.zip из моделей workspace
 ├── task.py                 pydantic-модель задания (единица запуска)
 ├── models/                 pydantic-модели файлов и результатов
@@ -173,7 +174,7 @@ docs/                       документация (README.md — описан
 **Профили ASTRA** — `data/config.json` (`config.get_astra_profile`),
 дефолты — `astra_box/models/AstraProfiles.py`.
 
-**История** — `data/history.json` (`astra_box/history.py`).
+**История** — `data/history.json` (`astra_box/appdata/history.py`).
 
 ## Поток запуска расчёта
 

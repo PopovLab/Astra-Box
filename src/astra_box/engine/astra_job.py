@@ -11,7 +11,8 @@ import zipfile
 from loguru import logger
 from returns.pipeline import is_successful
 
-from astra_box import astra, config, race_zip
+from astra_box import astra, race_zip
+from astra_box.appdata import config
 from astra_box.task import Task, TaskList
 from astra_box.engine.runners import wsl
 from astra_box.workspace.compat import WorkspaceAdapter

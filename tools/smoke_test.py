@@ -48,7 +48,7 @@ def task_roundtrip_check() -> None:
 
 
 def config_check() -> None:
-    import astra_box.config as config
+    from astra_box.appdata import config
 
     cfg = config.get()
     assert "Astra Profiles" in cfg, "no 'Astra Profiles' section"

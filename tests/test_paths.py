@@ -1,8 +1,8 @@
-"""Headless-тесты ``astra_box.paths``: пути не зависят от текущего каталога (cwd)."""
+"""Headless-тесты ``astra_box.appdata.paths``: пути не зависят от текущего каталога (cwd)."""
 
 import json
 
-from astra_box import config, history, paths
+from astra_box.appdata import config, history, paths
 
 
 def test_repo_root_contains_pyproject():
