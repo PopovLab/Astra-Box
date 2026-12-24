@@ -12,7 +12,7 @@ from returns.pipeline import is_successful
 from astra_box.models.exp_model import ExpModel
 from astra_box.models.frtc_model import FRTCModel
 from astra_box.models.spectrum_model import SpectrumModel
-from astra_box.task import Task
+from astra_box.run.task import Task
 from astra_box.workspace.navigator import LayerNavigator, RacesNavigator
 from astra_box.workspace.layers import (
     ExpLayer,

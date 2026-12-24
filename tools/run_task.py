@@ -26,7 +26,7 @@ from loguru import logger
 
 from astra_box import astra
 from astra_box.appdata import config
-from astra_box.task import Task
+from astra_box.run.task import Task
 from astra_box.workspace.compat import WorkspaceAdapter
 from astra_box.workspace.layers import WorkspaceNavigator
 from astra_box.engine.astra_job import TIMEOUT_RC, AstraJob

@@ -9,7 +9,7 @@ import threading
 import pytest
 from loguru import logger
 
-from astra_box.task import Task
+from astra_box.run.task import Task
 from astra_box.engine.kernel import Kernel
 
 

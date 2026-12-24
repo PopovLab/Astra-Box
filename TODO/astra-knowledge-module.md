@@ -19,7 +19,7 @@ ASTRA (фортрановский бинарник, который мы запу
 | Запуск: `bash ./run_astra.sh {user} {exp} {equ} {options}`, опции `pause`/`timeout`/`no_pause` | `engine/astra_job.py:75`, `script/run_astra.sh`, `tools/run_task.py` (`no_pause` по умолчанию) |
 | Бинарник/сборка: `.exe/astra`, `Astra/.exe/Checklbu`, платформа `Intel-oneAPI`, `ifort`, `~/intel/oneapi/setvars.sh` | только `script/*.sh`, скилл FRTC_v8 и TODO; в Python-коде отсутствует |
 | Обмен/архив: `race_data.zip`, `unzip -o race_data.zip`, `zip -r race_data.zip dat/lhcd`, `kernel.log` | `engine/astra_job.py:63,92,93,97,105` |
-| Входная раскладка: `exp/…`, `equ/…`, `sbr/…`, `lhcd/parameters.nml`, `lhcd/spectrum.dat`, `frtc_model.json`, `spectrum_model.json`, `task.json` | `race_zip.py:68-109`, `models/frtc_model.py:158`, `models/spectrum_model.py:67`, `models/race_model.py:51,58,59` |
+| Входная раскладка: `exp/…`, `equ/…`, `sbr/…`, `lhcd/parameters.nml`, `lhcd/spectrum.dat`, `frtc_model.json`, `spectrum_model.json`, `task.json` | `run/race_zip.py:68-109`, `models/frtc_model.py:158`, `models/spectrum_model.py:67`, `models/race_model.py:51,58,59` |
 | Чтение результатов по именам: `lhcd/lhcd_time.dat`, `drivencurrent_time.dat`, `dc_result.dat`, `out/lcms.dat`, `spectrum.dat`, `full_spectrum.dat`, `kernel.log` | `models/race_model.py:110,111,132,320`, `gui/results/spectrum_tab_view.py:23,24,51`, `gui/pages/race_page.py:44` |
 | Очистка профиля: `rm -f …` по папкам, `*.mod`, `sbr/*.f90` | `engine/runners/wsl.py: clear_work_folders` |
 
@@ -83,7 +83,7 @@ class AstraProfile(BaseModel): ...
 
 ## Затрагиваемые файлы
 
-`race_zip.py`, `engine/astra_job.py`, `engine/runners/wsl.py`,
+`run/race_zip.py`, `engine/astra_job.py`, `engine/runners/wsl.py`,
 `models/RaceModel.py`, `models/FRTCModel.py`, `models/SpectrumModel_v2.py`,
 `gui/RaceTab/SpectrumTabView.py`, `gui/Pages/RacePage.py`,
 `tools/run_task.py` (дефолт `--options`), тесты (`test_astra_job.py`,
@@ -99,7 +99,7 @@ class AstraProfile(BaseModel): ...
    `BUILD_SCRIPT`, `RACE_ZIP`/`TASK_JSON`/`TASK_LIST_JSON`/`KERNEL_LOG`/
    `FRTC_MODEL_JSON`/`SPECTRUM_MODEL_JSON`, `PROFILE_CLEAR_GLOB`/`MOD_GLOB`/
    `SBR_F90_GLOB`.
-2. **[x] Литералы заменены на `astra.X`**: `race_zip.py`, `engine/astra_job.py`,
+2. **[x] Литералы заменены на `astra.X`**: `run/race_zip.py`, `engine/astra_job.py`,
    `engine/runners/wsl.py`, `models/race_model.py`, `models/frtc_model.py`,
    `models/spectrum_model.py`, `gui/results/spectrum_tab_view.py`,
    `gui/pages/race_page.py`, `gui/pages/run_astra_page.py`, `tools/run_task.py`.

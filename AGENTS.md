@@ -97,8 +97,9 @@ src/astra_box/              единый пакет проекта
 │   ├── paths.py            пути проекта (repo_root/data_dir/images_dir), не зависят от cwd
 │   ├── config.py           data/config.json — профили ASTRA, таймаут
 │   └── history.py          data/history.json — недавние workspace
-├── race_zip.py             сборка race_data.zip из моделей workspace
-├── task.py                 pydantic-модель задания (единица запуска)
+├── run/                    единица запуска и сборка задания
+│   ├── task.py             pydantic-модель задания Task/TaskList
+│   └── race_zip.py         сборка race_data.zip из моделей workspace
 ├── models/                 pydantic-модели файлов и результатов
 ├── workspace/              слой workspace
 │   ├── navigator.py        Navigator / LayerNavigator — только пути и ФС
@@ -167,7 +168,7 @@ docs/                       документация (README.md — описан
 | `races` | `RaceModel` | `.zip` (результаты) |
 | `spectrum_data`, `tmp`, `doc` | — | служебные |
 
-**Task** (`astra_box/task.py`, pydantic) — единица запуска:
+**Task** (`astra_box/run/task.py`, pydantic) — единица запуска:
 `name`, `title`, `exp`, `equ`, `frtc?`, `spectrum?`, `astra_profile`.
 Сохраняется в `races/last_task`, дублируется в `task.json` внутри архива.
 

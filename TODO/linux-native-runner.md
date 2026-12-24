@@ -66,8 +66,9 @@ Ubuntu-профиля (`home: /home/<user>/ASTRA-6`, `profile: a4`, `dest` не 
 (fallback по `platform.system()`).
 
 Прочее:
-- `data/config.json` — путь относительно cwd, как сейчас (`run_task.py` уже
-  делает chdir в корень репозитория).
+- `data/config.json` — читается через `appdata/paths.py` (`paths.data_dir()`,
+  не зависит от cwd, есть env-override `ASTRA_BOX_DATA_DIR`); chdir-хака в
+  `run_task.py` больше нет.
 - `clear_work_folders` с `{v*,*.*}` — bash-глоб, в Ubuntu тот же bash.
 - `DISPLAY`: на Ubuntu ASTRA откроет X-окно нативно; тема
   [`astra-no-display.md`](astra-no-display.md) остаётся для серверов/без

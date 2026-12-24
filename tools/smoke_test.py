@@ -38,7 +38,7 @@ def import_package_tree(package_name: str) -> None:
 
 
 def task_roundtrip_check() -> None:
-    from astra_box.task import Task
+    from astra_box.run.task import Task
 
     t = Task(exp="a.exp", equ="b.equ", title="smoke")
     t2 = Task.load(t.dump())

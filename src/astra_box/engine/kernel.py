@@ -9,7 +9,7 @@ task=..., options=...)``, ``stop()``. Lifecycle и логи — в ``Job``,
 
 import time
 
-from astra_box.task import Task
+from astra_box.run.task import Task
 from astra_box.engine.astra_job import AstraJob
 from astra_box.engine.job import Job
 from astra_box.workspace.compat import WorkspaceAdapter

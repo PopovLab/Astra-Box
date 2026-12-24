@@ -155,7 +155,7 @@
   двойная конвертация (`bind` уже применяет `spectrum_data_to_text`, повторный
   вызов на `unwrap()` упадёт `KeyError`/`TypeError`), `UnboundLocalError` при
   `self.spectrum is None` (`print(res)` до ветвлений). Метод сейчас нигде не
-  вызывается (мёртвый код; рабочий паттерн — `race_zip.py:100-105`), поэтому баг
+  вызывается (мёртвый код; рабочий паттерн — `run/race_zip.py:100-105`), поэтому баг
   не проявляется — сломается при первом же вызове из GUI/экспорта.
   Кандидат №1 для приоритета 5 (`print` → логгер: здесь `print('SpectrumModel.export_to_text')`).
 - Pydantic-предупреждения (10 шт.) из-за `Field(..., unit=...)` — уедут в
@@ -185,7 +185,7 @@
    по метрике обзора — все вхождения `print(` в `src`, число не двигалось с
    v0.3.5+). Конкретные кандидаты: `models/spectrum_model.py:export_to_text`
    (`print('SpectrumModel.export_to_text')` + баг из
-   `spectrum-export-to-text.md`), затем `models/race_model.py`, `race_zip.py`,
+   `spectrum-export-to-text.md`), затем `models/race_model.py`, `run/race_zip.py`,
    `frtc_model.py`; `Task.default_factory` (`datetime_now()` → `print`).
 6. **`linux-native-runner` (LocalRunner)** и развитие `astra.py`.
 7. **Разбиение крупных файлов** (`spectrum_plot.py`, `trajectory_plot_v2.py`,

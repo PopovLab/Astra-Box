@@ -15,7 +15,7 @@ from astra_box.gui.widgets.combo_box import ComboBox
 
 import astra_box.gui.widgets.image_button as image_button
 
-from astra_box.task import Task
+from astra_box.run.task import Task
 from astra_box.engine.kernel import Kernel
 
 class ConfigPanel(ttk.Frame):

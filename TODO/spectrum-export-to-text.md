@@ -65,6 +65,6 @@ def export_to_text(self):
 
 ## Связь
 
-- `src/astra_box/race_zip.py:100-105` — корректный паттерн экспорта `spectrum.dat`.
+- `src/astra_box/run/race_zip.py:100-105` — корректный паттерн экспорта `spectrum.dat`.
 - [`repo-quality-review.md`](repo-quality-review.md) — где всплыло (ruff-чистка
   наследия `models/`).

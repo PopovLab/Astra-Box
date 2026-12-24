@@ -5,7 +5,7 @@ from returns.pipeline import is_successful
 from returns.result import Failure
 
 from astra_box import astra
-from astra_box.task import Task
+from astra_box.run.task import Task
 from astra_box.workspace.compat import WorkspaceAdapter
 
 import traceback

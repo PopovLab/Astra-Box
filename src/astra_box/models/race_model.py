@@ -12,7 +12,7 @@ from astra_box.models.exp_model import ExpModel
 from astra_box.models.frtc_model import FRTCModel
 from astra_box.models.spectrum_model import SpectrumModel
 from astra_box.models.timestamp_files import TimestampFilesManager
-from astra_box.task import Task, TaskList
+from astra_box.run.task import Task, TaskList
 from astra_box.models.root_model import RootModel
 import astra_box.models.radial_data as radial_data
 import astra_box.models.data_series as data_series

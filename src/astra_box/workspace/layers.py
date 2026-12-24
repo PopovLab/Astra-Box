@@ -33,7 +33,7 @@ from astra_box.models.frtc_model import FRTCModel
 from astra_box.models.race_model import RaceModel
 from astra_box.models.sbr_model import SbrModel
 from astra_box.models.spectrum_model import SpectrumModel
-from astra_box.task import Task
+from astra_box.run.task import Task
 
 from .navigator import LayerNavigator, RacesNavigator
 

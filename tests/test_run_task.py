@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from astra_box.appdata import config
-from astra_box.task import Task
+from astra_box.run.task import Task
 from astra_box.workspace.compat import WorkspaceAdapter
 from astra_box.workspace.layers import WorkspaceNavigator
 from tools import run_task
