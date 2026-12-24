@@ -85,8 +85,10 @@
     `gui/widgets/combo_box.py`;
   - ~~`InfoPanel`~~ — устранено: один в `pages/info_panel.py` (`InfoPanel(master, task)`),
     копия из `pages/task_page.py` удалена (`duplicate-classes.md`, п. 3);
-  - `Navigator` — `workspace/navigator.py`, `plots/spectrum_plot.py`,
-    `views/extra_race_view.py`;
+  - ~~`Navigator`~~ — устранено: GUI-дубли удалены; `CrosshairToolbar` в
+    `plots/vertical_toolbar.py` (для `SpectrumChart`), `ZimPlot` — обычный
+    `NavigationToolbar2Tk`; остался только доменный `workspace/navigator.py`
+    (`duplicate-classes.md`, п. 5);
   - ~~`TabViewBasic`~~ — устранено: общий класс в `gui/widgets/tab_view_basic.py`
     (см. [`duplicate-classes.md`](duplicate-classes.md), п. 2);
   - `TrajectoryPlotOptionWindows` — `plots/trajectory_plot.py` и

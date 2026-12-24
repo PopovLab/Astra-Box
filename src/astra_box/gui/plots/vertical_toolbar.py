@@ -25,3 +25,25 @@ class VerticalNavigationToolbar2Tk(NavigationToolbar2Tk):
    # disable showing mouse position in toolbar
    def set_message(self, s):
       pass
+
+
+class CrosshairToolbar(VerticalNavigationToolbar2Tk):
+    """Вертикальный тулбар с хуком ``on_cross(x, y)`` при движении мыши."""
+
+    def __init__(self, canvas, window):
+        super().__init__(canvas, window)
+        self.on_cross = None
+
+    def mouse_move(self, event):
+        if event.button is None:
+            return
+        if event.inaxes and event.inaxes.get_navigate():
+            try:
+                s = event.inaxes.format_coord(event.xdata, event.ydata)
+                if self.on_cross:
+                    self.on_cross(event.xdata, event.ydata)
+                self.set_message(s)
+            except (ValueError, OverflowError):
+                pass
+        else:
+            self.set_message(self.mode)

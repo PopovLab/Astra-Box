@@ -76,7 +76,7 @@ GUI/models: дубли и крупные файлы».
   из `ui_element.py` убран мёртвый комментарий `#return StringBox(...)`.
   `ruff`/`compileall`/`smoke_test`/`pytest` (107) — ok.
 
-### 5. `Navigator` (коллизия имён, matplotlib-тулбары) — `[ ]`
+### 5. `Navigator` (коллизия имён, matplotlib-тулбары) — `[x]` (сделано)
 
 - `workspace/navigator.py:41` — доменный `Navigator` (пути/ФС), оставить как есть.
 - Дубли-тёзки в GUI:
@@ -92,6 +92,16 @@ GUI/models: дубли и крупные файлы».
 - Риск: `extra_race_view` использует горизонтальный `NavigationToolbar2Tk`,
   а `spectrum_plot` — вертикальный; параметризовать базовый класс или сделать
   миксин с `mouse_move`.
+- Сделано (вариант В):
+  - `gui/plots/vertical_toolbar.py` — добавлен `CrosshairToolbar`
+    (вертикальный, `on_cross` + `mouse_move`);
+  - `gui/plots/spectrum_plot.py` — локальный `Navigator` удалён, используется
+    `CrosshairToolbar` (поведение `SpectrumChart.on_cross` то же);
+  - `gui/views/extra_race_view.py` — локальный `Navigator` удалён (он был
+    бесполезен: `on_cross` нигде не назначался), `ZimPlot` использует обычный
+    `NavigationToolbar2Tk`; отладочный `print(s)` в `mouse_move` убран;
+  - `class Navigator` в GUI больше нет (остался только доменный
+    `workspace/navigator.py`). Проверки — ok.
 
 ### 6. `TrajectoryPlotOptionWindows` — `[ ]`
 

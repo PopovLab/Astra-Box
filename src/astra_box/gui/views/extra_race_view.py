@@ -83,25 +83,6 @@ class ExtraRaceView(ttk.Frame):
         return z
 
 
-class Navigator(NavigationToolbar2Tk):
-    on_cross = None
-    def mouse_move(self, event):
-        #self._set_cursor(event)
-        if event.button is None:
-            return
-        if event.inaxes and event.inaxes.get_navigate():
-            try:
-                s = event.inaxes.format_coord(event.xdata, event.ydata)
-                print(s)
-                if self.on_cross:
-                    self.on_cross(event.xdata, event.ydata)
-                self.set_message(s)
-            except (ValueError, OverflowError):
-                pass
-        else:
-            self.set_message(self.mode)
-            
-
 class ZimPlot(ttk.Frame):
     def __init__(self, master, z, title, cmap) -> None:
         super().__init__(master)  
@@ -119,7 +100,7 @@ class ZimPlot(ttk.Frame):
         self.canvas.get_tk_widget().grid(row=1, column=0)
         frame = ttk.Frame(self)
         frame.grid(row=0, column=0, sticky=tk.W)
-        Navigator(self.canvas, frame) 
+        NavigationToolbar2Tk(self.canvas, frame) 
 
     def destroy(self):
         print("ZimPlot destroy")

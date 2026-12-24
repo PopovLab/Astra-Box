@@ -11,7 +11,10 @@ import matplotlib.pyplot as plt
 matplotlib.use('TkAgg') 
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 
-from astra_box.gui.plots.vertical_toolbar import VerticalNavigationToolbar2Tk
+from astra_box.gui.plots.vertical_toolbar import (
+    CrosshairToolbar,
+    VerticalNavigationToolbar2Tk,
+)
 
 
 class Plot3D(ttk.Frame):
@@ -46,27 +49,6 @@ class Plot3D(ttk.Frame):
         if self.fig:
             plt.close(self.fig)
         super().destroy()   
-
-class Navigator(VerticalNavigationToolbar2Tk):
-    def __init__(self, canvas, window):
-        super().__init__(canvas, window)
-        self.on_cross = None
-      
-    def mouse_move(self, event):
-        #self._set_cursor(event)
-        if event.button is None:
-            return
-        if event.inaxes and event.inaxes.get_navigate():
-            try:
-                s = event.inaxes.format_coord(event.xdata, event.ydata)
-                print(s)
-                if self.on_cross:
-                    self.on_cross(event.xdata, event.ydata)
-                self.set_message(s)
-            except (ValueError, OverflowError):
-                pass
-        else:
-            self.set_message(self.mode)
 
 def MinMax(arr):
     return np.amin(arr), np.amax(arr)
@@ -325,7 +307,7 @@ class Plot2DArray(ttk.Frame):
         self.canvas = FigureCanvasTkAgg(self.fig, self)   
         self.canvas.draw()
         self.canvas.get_tk_widget().grid(row=0, column=1, sticky=tk.N + tk.S + tk.E + tk.W)
-        toobar = Navigator(self.canvas, self)        
+        toobar = CrosshairToolbar(self.canvas, self)        
         toobar.on_cross = self.on_cross
         toobar.grid(row=0, column=0, sticky=tk.W)
         self.on_cross(0,0)
