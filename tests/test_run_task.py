@@ -196,3 +196,13 @@ def test_main_missing_workspace_returns_1(tmp_path, monkeypatch):
 
     assert rc == 1
     assert calls == []
+
+def test_main_does_not_change_cwd(tmp_path, monkeypatch):
+    prepare(monkeypatch, tmp_path)
+    make_workspace(tmp_path)
+    monkeypatch.chdir(tmp_path)
+
+    rc = run_task.main(["--workspace", str(tmp_path)])
+
+    assert rc == 0
+    assert Path.cwd() == tmp_path

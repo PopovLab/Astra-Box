@@ -1,11 +1,13 @@
-import os
 import json
+from pathlib import Path
 
-def __history_path():
-    return os.path.join(os.path.abspath('data'), 'history.json')
+from astra_box import paths
 
-def history_exist():
-    return os.path.isfile(__history_path())
+def __history_path() -> Path:
+    return paths.data_dir() / 'history.json'
+
+def history_exist() -> bool:
+    return __history_path().is_file()
 
 def get_last():
     a = get_list()
@@ -14,8 +16,9 @@ def get_last():
     return None
 
 def get_list():
-    if history_exist():
-        with open(__history_path(), 'r') as f:
+    path = __history_path()
+    if path.is_file():
+        with open(path, 'r') as f:
             a = json.loads(f.read())
     else:
         a = []
@@ -25,5 +28,7 @@ def add_new(ws: str):
     a = get_list()
     b = [x for x in a if x!= ws]
     b.append(ws)
-    with open(__history_path(), 'w') as f:
+    path = __history_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'w') as f:
         f.write(json.dumps(b))

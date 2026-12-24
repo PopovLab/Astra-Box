@@ -5,7 +5,7 @@ import tomllib
 from tkinter import filedialog
 from tkinter import messagebox
 
-from astra_box import history
+from astra_box import history, paths
 from astra_box.gui.pages.frtc_page import FRTCPage
 from astra_box.gui.pages.spectrum_page import SpectrumPage
 import astra_box.gui.widgets.rack_frame as rack_frame
@@ -19,14 +19,14 @@ from astra_box.gui.pages.run_astra_page import RunAstraPage
 from astra_box.workspace.compat import WorkspaceAdapter
 
 
-geo_file = "data/geo.ini"
+def geo_file():
+    return paths.data_dir() / "geo.ini"
 
 def load_geometry():
     try:
         # get geometry from file 
-        f = open(geo_file,'r')
-        geo =f.read()
-        f.close()
+        with open(geo_file(), 'r') as f:
+            geo = f.read()
     except OSError:
         print ('error reading geo-file')    
         geo = None
@@ -35,16 +35,16 @@ def load_geometry():
 def save_geometry(geo):
         # save current geometry to the file 
         try:
-            with open(geo_file, 'w') as f:
+            paths.data_dir().mkdir(parents=True, exist_ok=True)
+            with open(geo_file(), 'w') as f:
                 f.write(geo)
                 print('save geo')
-                f.close()
         except OSError:
             print('file error')    
 
 def get_version(pk_name):
     try:
-        with open("pyproject.toml", "rb") as f:
+        with open(paths.repo_root() / "pyproject.toml", "rb") as f:
             pyproject = tomllib.load(f)
         version = pyproject["project"]["version"]
     except Exception:

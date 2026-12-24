@@ -18,7 +18,6 @@
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -124,14 +123,6 @@ def main(argv: list[str] | None = None) -> int:
     if not workspace_root.is_dir():
         print(f"workspace не найден: {workspace_root}", file=sys.stderr)
         return 1
-
-    # Config читает data/config.json относительно cwd: если запуск был не из
-    # корня репозитория — переходим туда (пути к workspace уже абсолютные).
-    if (
-        not (Path.cwd() / "data" / "config.json").exists()
-        and (ROOT / "data" / "config.json").exists()
-    ):
-        os.chdir(ROOT)
 
     workspace = WorkspaceAdapter(WorkspaceNavigator(workspace_root), confirm=lambda _name: True)
     task = make_task(args, workspace)

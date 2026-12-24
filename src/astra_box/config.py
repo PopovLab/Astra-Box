@@ -1,5 +1,7 @@
-import os
 import json
+from pathlib import Path
+
+from astra_box import paths
 
 __instance = {
         'Astra Profiles':{
@@ -15,22 +17,23 @@ __instance = {
             },        
         }
     }
-def get_config_path():
-    return os.path.join(os.path.abspath('data'), 'config.json')
+
+def get_config_path() -> str:
+    return str(paths.data_dir() / 'config.json')
 
 def get():
     global __instance
-    abspath = os.path.join(os.path.abspath('data'), 'config.json')
-    if os.path.exists(abspath):
-        with open(abspath) as json_file:
+    path = get_config_path()
+    if Path(path).is_file():
+        with open(path) as json_file:
             __instance = json.load(json_file)
     return __instance
 
 def save():
     global __instance
-    abspath = os.path.join(os.path.abspath('data'), 'config.json')
-    with open( abspath , "w" ) as json_file:
-        json.dump( __instance , json_file, indent = 2 )
+    paths.data_dir().mkdir(parents=True, exist_ok=True)
+    with open(get_config_path(), "w") as json_file:
+        json.dump(__instance, json_file, indent=2)
 
 
 def get_astra_profile_list():

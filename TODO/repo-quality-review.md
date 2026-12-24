@@ -72,16 +72,17 @@
 - 7 `bare except:` и 19 `pass` в `src` — ошибки глотаются молча
   (`except: return None`), плюс `print` вместо логгера.
 
-### 3. Конфиг и пути зависят от cwd; дубли дефолтов
+### 3. ~~Конфиг и пути зависят от cwd~~ (пути исправлены); дубли дефолтов
 
-- `Config`/`History` читают `data/` относительно текущего каталога
-  (`os.path.abspath('data')`); в `run_task.py` пришлось делать `chdir`-хак.
-  Запуск GUI/скрипта не из корня репо — сюрпризы.
-- Дефолты профилей ASTRA продублированы в трёх местах: `config.py`
+- Сделано: `astra_box/paths.py` (`repo_root()`, `data_dir()`, `images_dir()`;
+  env-override `ASTRA_BOX_DATA_DIR`) — `config.py`, `history.py`, `geo.ini`
+  (`window.py`), `Images` (`image_button.py`), `pyproject.toml` (`get_version`)
+  больше не зависят от cwd; chdir-хак из `run_task.py` удалён.
+- Осталось: дефолты профилей ASTRA продублированы в трёх местах: `config.py`
   (`__instance`), `models/astra_profiles.py` (`default()`), `astra.py`
   (`AstraProfile`). Профили — сырые dict без валидации (`KeyError` при
   опечатке), поле `dest` мёртвое.
-- Глобал `__instance` в `config.py` (мутабельное состояние модуля).
+- Осталось: глобал `__instance` в `config.py` (мутабельное состояние модуля).
 
 ### 4. Незакрытые шаги `core-kernel-refactor` (P2/P3/P5/P6)
 
@@ -122,9 +123,9 @@
 
 1. **~~CI + `ruff`~~** — сделано (`.github/workflows/ci.yml`: `compileall` +
    smoke + pytest + ruff на `windows-latest`; дефолтные правила `E4/E7/E9/F`).
-2. **Пути/конфиг:** один хелпер `data_dir()` (без cwd-зависимости), профили —
-   pydantic-модель с валидацией (заодно оживить `AstraProfile`/`type: WSL|Local`),
-   убрать дубли дефолтов.
+2. **~~Пути/конфиг~~ (пути — сделано):** один хелпер `paths.data_dir()` (без
+   cwd-зависимости); осталось — профили как pydantic-модель с валидацией
+   (заодно оживить `AstraProfile`/`type: WSL|Local`), убрать дубли дефолтов.
 3. **Дочистить `core-kernel-refactor`:** шаг 3 (отмена + Terminate), шаг 4
    (`_run_test` в тесты, `print` в engine, P6), шаг 5 (P3-опрос очереди).
 4. **Чистка дублей и мёртвого кода:** `ComboBox`, `VerticalNavigationToolbar2Tk`,
