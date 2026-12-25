@@ -2,15 +2,38 @@
 
 ## [Unreleased]
 
+### Added
+
+- CI на GitHub Actions (`.github/workflows/ci.yml`, `windows-latest`):
+  `uv sync --frozen` → `compileall` → `tools/smoke_test.py` → `pytest` →
+  `ruff check`; `ruff` в dev-группе и `[tool.ruff]` в `pyproject.toml`
+  (дефолтные `E4/E7/E9/F`, baseline-чистка: неиспользуемые импорты, `bare except` →
+  конкретные исключения и т.п.); те же 4 шага добавлены в DoD `AGENTS.md`
+- пакет `astra_box.appdata`: `paths.py` (пути к `data/`/`Images`/`pyproject.toml`
+  считаются от корня репозитория, не от cwd; env-override `ASTRA_BOX_DATA_DIR`),
+  `config.py`, `history.py`; `config.save()`/`history.add_new()` создают `data/`;
+  из `tools/run_task.py` удалён chdir-хак
+- пакет `astra_box.run`: `task.py` (`Task`/`TaskList`) и `race_zip.py`
+  (сборка `race_data.zip`)
+- `gui/plots/trajectory_plot_options.py` — общее окно настроек для графиков
+  траекторий v1/v2 (`TrajectoryPlotOptionWindows`, `CheckButtun`)
+- `gui/plots/vertical_toolbar.py`: `CrosshairToolbar` — вертикальный тулбар с
+  хуком `on_cross` (для `SpectrumChart`)
+- индикация «Загрузка данных…» при чтении траекторий из архива (при открытии
+  вкладки Trajectory и при переключении момента времени)
+- `tests/test_paths.py` (cwd-независимость путей, env-override, создание
+  каталога данных; всего 107 тестов)
+
 ### Changed
 
 - косметический рефакторинг структуры пакета (`snake_case`):
   - слой workspace выделен в подпакет `astra_box.workspace`: `navigator.py`,
     `layers.py` (было `workspace_layers.py`), `compat.py` (было
     `workspace_compat.py`);
-  - корневые модули: `Astra.py`→`astra.py`, `Config.py`→`config.py`,
-    `History.py`→`history.py`, `RaceZip.py`→`race_zip.py`,
-    `Task.py`→`task.py` (`from astra_box.task import Task`);
+  - модули настроек/данных (`config`, `history`, новый `paths`) — в
+    `astra_box.appdata`; задание и сборка архива (`task`, `race_zip`) — в
+    `astra_box.run`; `Astra.py`→`astra.py`, `RaceZip.py`→`race_zip.py`,
+    `Task.py`→`task.py` и т.д.;
   - `models/` — все модули в snake_case (`exp_model.py`, `frtc_model.py`,
     `spectrum_model.py` вместо `SpectrumModel_v2.py` и т.д.);
   - `gui/` — `app.py`, `window.py` + подпакеты `widgets/`, `pages/`, `views/`,
@@ -20,6 +43,29 @@
   платформа/компилятор, имена файлов обмена/архива, очистка профиля);
   строковые литералы убраны из `race_zip`, `engine/astra_job`, раннера WSL,
   `models` и GUI
+- устранены дубли классов в GUI: `InfoPanel` (один в `gui/pages/info_panel.py`,
+  `(master, task)`), `TabViewBasic` (общий в `gui/widgets/tab_view_basic.py`),
+  `ComboBox`/`VerticalNavigationToolbar2Tk`, `Navigator` (GUI-дубли заменены на
+  `CrosshairToolbar` и обычный `NavigationToolbar2Tk`),
+  `TrajectoryPlotOptionWindows`; удалён мёртвый `gui/widgets/widgets.py`
+- `TrajectoryPlot_v2` — рефакторинг отрисовки: единый `divider`, общий
+  `_draw_ray_collection`, объединённые `draw_power_density*`, `PLOT_FLAGS`,
+  `draw_trajctory`→`draw_trajectory`, убран отладочный `print`
+- `AGENTS.md`: карта кода (appdata/run), DoD с `ruff`, актуальные ссылки на
+  модули
+
+### Fixed
+
+- `ExtraRaceView` (`make_extra`): `np.row_stack` удалён в NumPy 2.0 →
+  `np.vstack` (падало при клике по кнопке профиля)
+- `TrajectoryPlot_v2.draw_graphics`: двойное добавление сегментов (лучи
+  рисовались дважды, цвета не совпадали с линиями)
+- быстродействие `TrajectoryPlot_v2` при большом числе лучей: батчинг
+  маркеров (2 коллекции вместо `2 × N` лучей), numpy-кэш лучей на момент
+  времени, debounce перерисовки слайдеров (60 ms, `after`/`after_cancel`),
+  схлопывание промежуточных выборов момента при загрузке; полный redraw
+  на тестовом архиве (693 луча) ~1.47 s → ~0.32 s (замеры — в
+  `TODO/trajectory-v2-performance.md`)
 
 ## [0.3.5] - 2026-12-24
 
